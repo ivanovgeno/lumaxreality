@@ -85,8 +85,10 @@ export type ListingFilter = {
   city?: string;
   priceMax?: number;
   priceMin?: number;
-  /** the currency the price limits are in; listings priced in another currency are left out */
+  /** the currency the price limits are in */
   priceCurrency?: "CZK" | "EUR";
+  /** CZK per 1 EUR: listings priced in the other currency are converted for the limits; without it they are left out */
+  eurRate?: number | null;
   q?: string;
   statuses?: Status[];
   featured?: boolean;
@@ -110,9 +112,20 @@ export function findListings(f: ListingFilter = {}): Listing[] {
   if (f.city) (where.push("(city = ? OR district = ?)"), args.push(f.city, f.city));
   if (f.featured) where.push("featured = 1");
   if (f.brokerId) (where.push("broker_id = ?"), args.push(f.brokerId));
-  if (f.priceMax) (where.push("(price IS NULL OR price <= ?)"), args.push(f.priceMax));
-  if (f.priceMin) (where.push("price >= ?"), args.push(f.priceMin));
-  if ((f.priceMax || f.priceMin) && f.priceCurrency) (where.push("currency = ?"), args.push(f.priceCurrency));
+  if ((f.priceMax || f.priceMin) && f.priceCurrency) {
+    // the price told in the filter's currency, whichever currency the broker entered
+    let expr = "price";
+    const exprArgs: (string | number)[] = [];
+    if (f.eurRate) {
+      expr = `(CASE WHEN currency = ? THEN price ELSE price ${f.priceCurrency === "EUR" ? "/" : "*"} ? END)`;
+      exprArgs.push(f.priceCurrency, f.eurRate);
+    } else {
+      where.push("currency = ?");
+      args.push(f.priceCurrency);
+    }
+    if (f.priceMax) (where.push(`(price IS NULL OR ${expr} <= ?)`), args.push(...exprArgs, f.priceMax));
+    if (f.priceMin) (where.push(`${expr} >= ?`), args.push(...exprArgs, f.priceMin));
+  } else if (f.priceMax) (where.push("(price IS NULL OR price <= ?)"), args.push(f.priceMax));
   if (f.q) {
     where.push("(title LIKE ? OR city LIKE ? OR district LIKE ? OR number LIKE ?)");
     const q = `%${f.q}%`;

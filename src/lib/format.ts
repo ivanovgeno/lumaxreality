@@ -27,6 +27,36 @@ export function approxCzk(
   return `≈ ${s}${l.price_unit === "month" ? " / měsíc" : ""}`;
 }
 
+/** A crown price told in euros, only as a guide: "≈ 81 000 €" / compact "≈ 81 tis. €". */
+export function approxEur(
+  l: Pick<Listing, "price" | "currency" | "price_unit" | "price_hidden">,
+  rate: number | null,
+  compact = false,
+): string | null {
+  if (l.currency !== "CZK" || l.price_hidden || !l.price || !rate) return null;
+  const eur = l.price / rate;
+  let s: string;
+  if (compact && eur >= 1_000_000) s = `${new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 }).format(eur / 1_000_000)} mil. €`;
+  else if (compact && eur >= 10_000 && l.price_unit !== "month") s = `${nf.format(Math.round(eur / 1000))} tis. €`;
+  else s = `${nf.format(Math.round(eur / (eur >= 10_000 ? 100 : 10)) * (eur >= 10_000 ? 100 : 10))} €`;
+  return `≈ ${s}${l.price_unit === "month" ? " / měsíc" : ""}`;
+}
+
+/**
+ * The guide in the other currency, both ways, exactly as the broker entered the price:
+ * euro prices get crowns everywhere; crown prices get euros on Egyptian listings (Czech buyers need no euros at home).
+ */
+export function priceGuide(
+  l: Pick<Listing, "price" | "currency" | "price_unit" | "price_hidden" | "country">,
+  rate: number | null,
+  compact = false,
+): { approx: string | null; pay: string } | null {
+  if (l.price_hidden || !l.price) return null;
+  if (l.currency === "EUR") return { approx: approxCzk(l, rate, compact), pay: "Platba v eurech" };
+  if (l.country === "EG") return { approx: approxEur(l, rate, compact), pay: "Platba v korunách" };
+  return null;
+}
+
 export const formatArea = (m2: number | null | undefined) => (m2 ? `${nf.format(Math.round(m2))} m²` : null);
 
 export function mainArea(l: Listing): string | null {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cities, findListings } from "@/lib/listings";
 import { parseSearch, withParams, type RawParams } from "@/lib/search";
 import { SearchBar } from "@/components/SearchBar";
+import { eurRate } from "@/lib/rates";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { IconArrow } from "@/components/icons";
@@ -34,6 +35,7 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
     priceMax: price ? filter.priceMax : undefined,
     priceMin: price ? filter.priceMin : undefined,
     priceCurrency: price ? ("EUR" as const) : undefined,
+    eurRate: price ? await eurRate() : undefined,
   };
   const all = findListings({ country: "EG" });
   const sale = findListings(egFilter);

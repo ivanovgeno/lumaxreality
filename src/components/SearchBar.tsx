@@ -1,10 +1,11 @@
 import { CATEGORIES } from "@/lib/codebook";
 import { IconHome, IconPin, IconTag, IconWallet } from "./icons";
 
-const PRICES_CZK = [2_000_000, 4_000_000, 6_000_000, 8_000_000, 10_000_000, 15_000_000];
-const PRICES_EUR = [50_000, 100_000, 150_000, 250_000, 400_000];
-const TOP_CZK = 15_000_000;
-const TOP_EUR = 400_000;
+const PRICES_CZK = [2_000_000, 4_000_000, 6_000_000, 8_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000];
+const PRICES_EUR = [50_000, 100_000, 150_000, 250_000, 400_000, 600_000, 1_000_000, 2_000_000];
+const TOP_CZK = 50_000_000;
+const TOP_EUR = 2_000_000;
+const eur = (p: number) => (p >= 1_000_000 ? `${(p / 1_000_000).toLocaleString("cs-CZ")} mil. €` : `${p.toLocaleString("cs-CZ")} €`);
 
 export type SearchValues = { offer?: string; category?: string; place?: string; price?: string; dostupnost?: string };
 
@@ -96,10 +97,10 @@ export function SearchBar({
             <optgroup label="Egypt (€)">
               {PRICES_EUR.map((p) => (
                 <option key={p} value={`EUR:${p}`}>
-                  do {p.toLocaleString("cs-CZ")} €
+                  do {eur(p)}
                 </option>
               ))}
-              <option value={`EUR:${TOP_EUR}+`}>nad {TOP_EUR.toLocaleString("cs-CZ")} €</option>
+              <option value={`EUR:${TOP_EUR}+`}>nad {eur(TOP_EUR)}</option>
             </optgroup>
           ) : null}
         </select>

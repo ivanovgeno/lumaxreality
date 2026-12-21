@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findListings, getListingBySlug, type Listing } from "@/lib/listings";
-import { approxCzk, formatArea, formatPrice, kindLabel, mainArea, place } from "@/lib/format";
+import { priceGuide, formatArea, formatPrice, kindLabel, mainArea, place } from "@/lib/format";
 import { eurRate } from "@/lib/rates";
 import {
   CONDITIONS,
@@ -46,8 +46,8 @@ export default async function Detail({ params }: Params) {
   if (!visible(l)) notFound();
   const x = l!;
   const sold = x.status === "sold";
-  const rate = x.currency === "EUR" ? await eurRate() : null;
-  const czk = approxCzk(x, rate);
+  const rate = x.currency === "EUR" || x.country === "EG" ? await eurRate() : null;
+  const guide = priceGuide(x, rate);
   const video = videoSource(x.video_url);
   const ownVideo = x.video_file;
   const mp = matterportId(x.tour_url);
@@ -251,12 +251,12 @@ export default async function Detail({ params }: Params) {
           <div className="price-box">
             <div className="label">{sold ? STATUSES.sold : x.status === "reserved" ? "Rezervováno" : "Cena"}</div>
             <div className="price tnum">{formatPrice(x)}</div>
-            {x.currency === "EUR" && !x.price_hidden && x.price ? (
+            {guide ? (
               <div className="price-eur">
-                <span className="pay-eur">Platba v eurech</span>
-                {czk ? (
+                <span className="pay-eur">{guide.pay}</span>
+                {guide.approx ? (
                   <span className="tnum">
-                    {czk} <small>orientačně podle kurzu ČNB {rate!.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })} Kč/€</small>
+                    {guide.approx} <small>orientačně podle kurzu ČNB {rate!.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })} Kč/€</small>
                   </span>
                 ) : null}
               </div>

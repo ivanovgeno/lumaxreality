@@ -5,6 +5,7 @@ import { parseSearch, withParams, type RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
+import { eurRate } from "@/lib/rates";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 export default async function Nabidka({ searchParams }: { searchParams: Promise<RawParams> }) {
   const sp = await searchParams;
-  const { filter, values } = parseSearch(sp);
+  const { filter: parsed, values } = parseSearch(sp);
+  const filter = parsed.priceCurrency ? { ...parsed, eurRate: await eurRate() } : parsed;
   const listings = findListings(filter);
   const base = {
     offer: values.offer,
