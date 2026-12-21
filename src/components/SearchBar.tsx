@@ -12,14 +12,21 @@ export function SearchBar({
   egPlaces,
   values = {},
   id = "hledat",
+  market,
+  action = "/nabidka",
 }: {
   czPlaces: string[];
   egPlaces: string[];
   values?: SearchValues;
   id?: string;
+  /** Limit places and prices to one market (the Egypt page). */
+  market?: "CZ" | "EG";
+  action?: string;
 }) {
+  const cz = market !== "EG";
+  const eg = market !== "CZ";
   return (
-    <form className="search" action="/nabidka" method="get" role="search" aria-label="Hledat nemovitost">
+    <form className="search" action={action} method="get" role="search" aria-label="Hledat nemovitost">
       {values.dostupnost ? <input type="hidden" name="dostupnost" value={values.dostupnost} /> : null}
       <label className="field">
         <IconTag />
@@ -46,22 +53,26 @@ export function SearchBar({
         <span className="sr-only">Lokalita</span>
         <select name="place" defaultValue={values.place ?? ""} id={`${id}-place`}>
           <option value="">Lokalita</option>
-          <optgroup label="Česko">
-            <option value="CZ">Celé Česko</option>
-            {czPlaces.map((c) => (
-              <option key={c} value={`CZ:${c}`}>
-                {c}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Egypt">
-            <option value="EG">Celý Egypt</option>
-            {egPlaces.map((c) => (
-              <option key={c} value={`EG:${c}`}>
-                {c}
-              </option>
-            ))}
-          </optgroup>
+          {cz ? (
+            <optgroup label="Česko">
+              <option value="CZ">Celé Česko</option>
+              {czPlaces.map((c) => (
+                <option key={c} value={`CZ:${c}`}>
+                  {c}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+          {eg ? (
+            <optgroup label="Egypt">
+              <option value="EG">Celý Egypt</option>
+              {egPlaces.map((c) => (
+                <option key={c} value={`EG:${c}`}>
+                  {c}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
         </select>
       </label>
       <label className="field">
@@ -69,20 +80,24 @@ export function SearchBar({
         <span className="sr-only">Cena do</span>
         <select name="price" defaultValue={values.price ?? ""} id={`${id}-price`}>
           <option value="">Cena</option>
-          <optgroup label="Česko (Kč)">
-            {PRICES_CZK.map((p) => (
-              <option key={p} value={`CZK:${p}`}>
-                do {(p / 1_000_000).toLocaleString("cs-CZ")} mil. Kč
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Egypt (€)">
-            {PRICES_EUR.map((p) => (
-              <option key={p} value={`EUR:${p}`}>
-                do {p.toLocaleString("cs-CZ")} €
-              </option>
-            ))}
-          </optgroup>
+          {cz ? (
+            <optgroup label="Česko (Kč)">
+              {PRICES_CZK.map((p) => (
+                <option key={p} value={`CZK:${p}`}>
+                  do {(p / 1_000_000).toLocaleString("cs-CZ")} mil. Kč
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+          {eg ? (
+            <optgroup label="Egypt (€)">
+              {PRICES_EUR.map((p) => (
+                <option key={p} value={`EUR:${p}`}>
+                  do {p.toLocaleString("cs-CZ")} €
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
         </select>
       </label>
       <button className="btn btn-gold" type="submit">

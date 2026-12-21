@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { findListings } from "@/lib/listings";
+import { cities, findListings } from "@/lib/listings";
+import { parseSearch, withParams, type RawParams } from "@/lib/search";
+import { SearchBar } from "@/components/SearchBar";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { IconArrow } from "@/components/icons";
@@ -19,8 +21,20 @@ const STEPS = [
   ["Předání", "Převezmete klíče a se vším, co bude potřeba dál, vám poradíme."],
 ];
 
-export default function Egypt() {
-  const sale = findListings({ country: "EG" });
+export default async function Egypt({ searchParams }: { searchParams: Promise<RawParams> }) {
+  const sp = await searchParams;
+  const { filter, values } = parseSearch(sp);
+  // this page is Egypt only, whatever the query says
+  const place = values.place?.startsWith("EG:") ? values.place : undefined;
+  const price = values.price?.startsWith("EUR:") ? values.price : undefined;
+  const egFilter = { ...filter, country: "EG" as const, city: place ? filter.city : undefined, priceMax: price ? filter.priceMax : undefined };
+  const all = findListings({ country: "EG" });
+  const sale = findListings(egFilter);
+  const filtered = Object.keys(sp).length > 0;
+  const base = { offer: values.offer, category: values.category, place, price, sort: values.sort === "new" ? undefined : values.sort, dostupnost: values.dostupnost };
+  const inMarket = findListings({ ...egFilter, statuses: undefined });
+  const reservedCount = inMarket.filter((l) => l.status === "reserved").length;
+  const link = (patch: Record<string, string | undefined>) => `/egypt${withParams(base, patch)}#nabidka-egypt`;
   return (
     <>
       <section className="page-hero">
@@ -35,7 +49,7 @@ export default function Egypt() {
             s celým postupem koupě vysvětleným česky.
           </p>
           <a href="#nabidka-egypt" className="btn btn-gold">
-            {sale.length} {pluralOffers(sale.length)} v Egyptě
+            {all.length} {pluralOffers(all.length)} v Egyptě
           </a>
         </div>
       </section>
@@ -66,11 +80,53 @@ export default function Egypt() {
               Poradit s výběrem <IconArrow />
             </Link>
           </div>
-          <div className="cards">
-            {sale.map((l, i) => (
-              <ListingCard key={l.id} l={l} priority={i < 4} />
-            ))}
+          <div className="filters">
+            <SearchBar czPlaces={[]} egPlaces={cities("EG")} values={{ ...values, place, price }} id="filtr-eg" market="EG" action="/egypt#nabidka-egypt" />
           </div>
+          <div className="result-bar">
+            <span>
+              <strong className="tnum">{sale.length}</strong> {pluralOffers(sale.length)}
+              {filtered ? (
+                <>
+                  {" "}
+                  · <Link href="/egypt#nabidka-egypt">Zrušit filtr</Link>
+                </>
+              ) : null}
+            </span>
+            <nav className="avail" aria-label="Dostupnost">
+              <Link href={link({ dostupnost: undefined })} aria-current={!values.dostupnost}>
+                Vše <span className="tnum">{inMarket.length}</span>
+              </Link>
+              <Link href={link({ dostupnost: "volne" })} aria-current={values.dostupnost === "volne"}>
+                Volné <span className="tnum">{inMarket.length - reservedCount}</span>
+              </Link>
+              <Link href={link({ dostupnost: "rezervovane" })} aria-current={values.dostupnost === "rezervovane"} data-kind="reserved">
+                Rezervované <span className="tnum">{reservedCount}</span>
+              </Link>
+            </nav>
+            <nav className="sort" aria-label="Řazení">
+              <Link href={link({ sort: undefined })} aria-current={values.sort === "new"}>
+                Nejnovější
+              </Link>
+              <Link href={link({ sort: "price_asc" })} aria-current={values.sort === "price_asc"}>
+                Nejlevnější
+              </Link>
+              <Link href={link({ sort: "price_desc" })} aria-current={values.sort === "price_desc"}>
+                Nejdražší
+              </Link>
+            </nav>
+          </div>
+          {sale.length ? (
+            <div className="cards">
+              {sale.map((l, i) => (
+                <ListingCard key={l.id} l={l} priority={i < 4} />
+              ))}
+            </div>
+          ) : (
+            <p className="empty">
+              Tomuhle filtru teď nic neodpovídá. <Link href="/egypt#nabidka-egypt">Zobrazit celou nabídku v Egyptě</Link> nebo nám napište, co hledáte.
+            </p>
+          )}
         </div>
       </section>
     </>

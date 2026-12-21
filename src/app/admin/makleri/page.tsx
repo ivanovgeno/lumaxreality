@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
-import { allLevels, allUsers } from "@/lib/users";
+import { allLevels, allUsers, paperWarnings } from "@/lib/users";
 import { LevelsEditor } from "./UserForms";
 import { AdminNav } from "../AdminNav";
 import { IconPlus } from "@/components/icons";
@@ -34,6 +34,9 @@ export default async function Makleri() {
                   Aktivní inzeráty
                 </th>
                 <th scope="col">Účet</th>
+                <th scope="col">
+                  <span className="sr-only">Úpravy</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -65,6 +68,18 @@ export default async function Makleri() {
                       {u.active ? "Aktivní" : "Vypnutý"}
                     </span>
                     {u.active && !u.public ? <span className="adm-hint"> · skrytý na webu</span> : null}
+                    {u.active
+                      ? paperWarnings(u).map((w) => (
+                          <span key={w} className="adm-paperwarn">
+                            {w}
+                          </span>
+                        ))
+                      : null}
+                  </td>
+                  <td className="r">
+                    <Link className="btn btn-line btn-sm" href={`/admin/makleri/${u.id}`}>
+                      Upravit
+                    </Link>
                   </td>
                 </tr>
               ))}

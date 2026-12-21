@@ -36,7 +36,7 @@ export function Header() {
       <header className="topbar" data-scrolled={scrolled}>
         <div className="wrap topbar-in">
           <Link href="/" className="brand" aria-label="LUMAX Reality, úvodní stránka">
-            <img src="/brand/logo-wordmark.png" alt="LUMAX Reality" width={792} height={272} />
+            <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
           </Link>
           <nav className="nav" aria-label="Hlavní navigace">
             {NAV.map((n) => (

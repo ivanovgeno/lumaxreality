@@ -17,9 +17,34 @@ export type User = {
   commission_share: number;
   level_id: number | null;
   created_at: string;
-};
+} & Partial<Record<ProfileField, string | null>>;
 
-const COLS = "id, email, name, phone, role, title, photo_url, active, public, session_epoch, commission_share, level_id, created_at";
+/** Shown on the web next to the broker. */
+export const PUBLIC_FIELDS = ["bio", "languages", "region", "instagram", "facebook", "linkedin", "whatsapp"] as const;
+/** Office records the broker keeps up to date too: invoicing for commission payouts, legal qualification and insurance. */
+export const RECORD_FIELDS = ["ico", "dic", "address", "bank_account", "qualification_no", "qualification_until", "insurance", "insurance_until"] as const;
+/** Only the owner sees and edits these. */
+export const OWNER_FIELDS = ["started_at", "internal_note"] as const;
+export type ProfileField = (typeof PUBLIC_FIELDS)[number] | (typeof RECORD_FIELDS)[number] | (typeof OWNER_FIELDS)[number];
+
+const BASE = "id, email, name, phone, role, title, photo_url, active, public, session_epoch, commission_share, level_id, created_at";
+const COLS = [BASE, ...PUBLIC_FIELDS, ...RECORD_FIELDS, ...OWNER_FIELDS].join(", ");
+const PUBLIC_COLS = [BASE, ...PUBLIC_FIELDS].join(", ");
+
+/** Qualification or insurance that has lapsed or lapses within 30 days. */
+export function paperWarnings(u: Pick<User, "qualification_until" | "insurance_until" | "role">, today = new Date()): string[] {
+  const out: string[] = [];
+  const soon = new Date(today.getTime() + 30 * 864e5).toISOString().slice(0, 10);
+  const now = today.toISOString().slice(0, 10);
+  const check = (d: string | null | undefined, what: string) => {
+    if (!d) return;
+    if (d < now) out.push(`${what} vypršelo ${d.split("-").reverse().join(". ")}`);
+    else if (d <= soon) out.push(`${what} vyprší ${d.split("-").reverse().join(". ")}`);
+  };
+  check(u.qualification_until, "Osvědčení");
+  check(u.insurance_until, "Pojištění");
+  return out;
+}
 const plain = <T,>(r: unknown) => (r ? ({ ...(r as object) } as T) : null);
 
 /* ---------- passwords (scrypt, per-user salt) ---------- */
@@ -86,7 +111,7 @@ export function allUsers(): (User & { listings: number; level_name: string | nul
 export function publicBrokers(): User[] {
   ensureOwner();
   return db()
-    .prepare(`SELECT ${COLS} FROM users WHERE active = 1 AND public = 1 ORDER BY role = 'owner' DESC, name`)
+    .prepare(`SELECT ${PUBLIC_COLS} FROM users WHERE active = 1 AND public = 1 ORDER BY role = 'owner' DESC, name`)
     .all()
     .map((r) => ({ ...r })) as never;
 }
@@ -105,13 +130,17 @@ export function authenticate(email: string, password: string): User | null {
   return { ...user } as User;
 }
 
-export type UserInput = { name: string; email: string; phone: string; title: string; role: Role; photo_url: string | null; public: boolean; active: boolean; commission_share?: number; level_id?: number | null };
+export type UserInput = { name: string; email: string; phone: string; title: string; role: Role; photo_url: string | null; public: boolean; active: boolean; commission_share?: number; level_id?: number | null } & Partial<Record<ProfileField, string | null>>;
 
 export function createUser(u: UserInput, password: string): number {
   const r = db()
     .prepare("INSERT INTO users (email, name, phone, role, title, photo_url, public, active, commission_share, level_id, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .run(u.email.trim(), u.name, u.phone, u.role, u.title, u.photo_url, u.public ? 1 : 0, u.active ? 1 : 0, u.commission_share ?? 50, u.level_id ?? null, hashPassword(password));
-  return Number(r.lastInsertRowid);
+  const id = Number(r.lastInsertRowid);
+  const extra = Object.fromEntries([...PUBLIC_FIELDS, ...RECORD_FIELDS, ...OWNER_FIELDS].filter((k) => k in u).map((k) => [k, u[k] ?? null]));
+  if (Object.keys(extra).length)
+    db().prepare(`UPDATE users SET ${Object.keys(extra).map((k) => `${k} = ?`).join(", ")} WHERE id = ?`).run(...(Object.values(extra) as never[]), id);
+  return id;
 }
 
 export function updateUser(id: number, u: Partial<UserInput>) {

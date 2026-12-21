@@ -8,7 +8,7 @@ export default async function Prihlaseni({ searchParams }: { searchParams: Promi
   return (
     <main className="adm-login">
       <div className="form-card">
-        <img src="/brand/logo-wordmark.png" alt="LUMAX Reality" width={792} height={272} />
+        <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
         <h1>Administrace</h1>
         <p>Pro makléře LUMAX Reality. Přístup vám založí majitel kanceláře.</p>
         <LoginForm next={next ?? "/admin"} />

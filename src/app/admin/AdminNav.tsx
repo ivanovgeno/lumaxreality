@@ -10,7 +10,7 @@ export function AdminNav({ active, user }: { active: Section; user: User }) {
     <header className="adm-bar">
       <div className="adm-wrap adm-bar-in">
         <Link href="/admin" className="brand">
-          <img src="/brand/logo-wordmark.png" alt="LUMAX Reality" width={792} height={272} />
+          <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
         </Link>
         <nav aria-label="Administrace">
           <Link href="/admin" aria-current={cur("inzeraty")}>

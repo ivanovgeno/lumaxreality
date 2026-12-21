@@ -1,7 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
-import { publicBrokers } from "@/lib/users";
+import { publicBrokers, type User } from "@/lib/users";
+
+function Socials({ b }: { b: User }) {
+  const links = [
+    b.whatsapp ? { href: `https://wa.me/${b.whatsapp.replace(/[^\d]/g, "")}`, label: "WhatsApp" } : null,
+    b.instagram ? { href: b.instagram, label: "Instagram" } : null,
+    b.facebook ? { href: b.facebook, label: "Facebook" } : null,
+    b.linkedin ? { href: b.linkedin, label: "LinkedIn" } : null,
+  ].filter((l): l is { href: string; label: string } => !!l);
+  if (!links.length) return null;
+  return (
+    <span className="team-social">
+      {links.map((l) => (
+        <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">
+          {l.label}
+        </a>
+      ))}
+    </span>
+  );
+}
 import { CONTACT } from "@/components/site";
 import { IconMail, IconPhone, IconPin } from "@/components/icons";
 
@@ -65,6 +84,10 @@ export default function Kontakt() {
                 <span>{b.title}</span>
                 <a className="tnum" href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a>
                 <a href={`mailto:${b.email}`}>{b.email}</a>
+                {b.region ? <span className="team-meta">{b.region}</span> : null}
+                {b.languages ? <span className="team-meta">Mluví: {b.languages}</span> : null}
+                {b.bio ? <p className="team-bio">{b.bio}</p> : null}
+                <Socials b={b} />
               </li>
             ))}
           </ul>

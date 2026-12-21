@@ -262,6 +262,7 @@ export default async function Detail({ params }: Params) {
                   <a className="tnum" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
                     {x.broker_phone}
                   </a>
+                  {broker?.languages ? <span>Mluví: {broker.languages}</span> : null}
                 </div>
               </div>
               <LeadForm

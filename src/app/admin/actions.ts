@@ -21,8 +21,7 @@ import {
   getLevel,
   setPassword,
   updateUser,
-  type Role,
-} from "@/lib/users";
+  type Role, OWNER_FIELDS, PUBLIC_FIELDS, RECORD_FIELDS, type ProfileField } from "@/lib/users";
 import { dataDir } from "@/lib/db";
 import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
 import { syncAll, syncListing } from "@/lib/portals";
@@ -270,6 +269,34 @@ function readProfile(fd: FormData) {
   };
 }
 
+/** Extended profile: web presentation, invoicing, qualification. Empty fields are stored as null. */
+function readExtras(fd: FormData, fields: readonly ProfileField[]): { data: Partial<Record<ProfileField, string | null>>; error?: string } {
+  const data: Partial<Record<ProfileField, string | null>> = {};
+  for (const f of fields) {
+    if (!fd.has(f)) continue; // a form that does not show the field leaves it untouched
+    let v: string | null = String(fd.get(f) ?? "").trim() || null;
+    if (v && (f === "qualification_until" || f === "insurance_until" || f === "started_at") && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { data, error: "Datum nesedí." };
+    if (v && f === "ico") {
+      v = v.replace(/\s/g, "");
+      if (!/^\d{8}$/.test(v)) return { data, error: "IČO má 8 číslic." };
+    }
+    if (v && f === "dic") v = v.replace(/\s/g, "").toUpperCase();
+    if (v && (f === "instagram" || f === "facebook" || f === "linkedin")) {
+      // a handle or a full link; stored as a link
+      if (!/^https?:\/\//i.test(v)) {
+        const handle = v.replace(/^@/, "");
+        v = f === "instagram" ? `https://www.instagram.com/${handle}` : f === "facebook" ? `https://www.facebook.com/${handle}` : `https://www.linkedin.com/in/${handle}`;
+      }
+      if (!/^https:\/\/([a-z0-9-]+\.)*(instagram|facebook|linkedin)\.com\//i.test(v.replace(/^http:/i, "https:"))) return { data, error: `Odkaz na ${f} nevypadá správně.` };
+      v = v.replace(/^http:/i, "https:");
+    }
+    if (v && f === "languages") v = v.split(/[,;]/).map((s) => s.trim()).filter(Boolean).join(", ");
+    if (v && f === "bio") v = v.slice(0, 1200);
+    data[f] = v;
+  }
+  return { data };
+}
+
 function profileError(p: ReturnType<typeof readProfile>) {
   if (!p.name) return "Vyplňte jméno.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return "E-mail nevypadá správně.";
@@ -308,7 +335,9 @@ export async function saveUserAction(_prev: UserState, fd: FormData): Promise<Us
   if (levelId && !level) return { error: "Vybraná úroveň už neexistuje." };
   const share = level ? level.share_pct : Number(String(fd.get("commission_share") ?? "50").replace(",", "."));
   if (!Number.isFinite(share) || share < 0 || share > 100) return { error: "Podíl z provize musí být 0 až 100 %." };
-  const data = { ...p, role, active, public: fd.get("public") === "on", photo_url: photo, commission_share: share, level_id: level?.id ?? null };
+  const extras = readExtras(fd, [...PUBLIC_FIELDS, ...RECORD_FIELDS, ...OWNER_FIELDS]);
+  if (extras.error) return { error: extras.error };
+  const data = { ...p, ...extras.data, role, active, public: fd.get("public") === "on", photo_url: photo, commission_share: share, level_id: level?.id ?? null };
   try {
     if (existing) {
       updateUser(existing.id, data);
@@ -350,8 +379,10 @@ export async function saveOwnProfileAction(_prev: UserState, fd: FormData): Prom
   } catch (e) {
     return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
   }
+  const extras = readExtras(fd, [...PUBLIC_FIELDS, ...RECORD_FIELDS]); // owner-only fields never come from here
+  if (extras.error) return { error: extras.error };
   try {
-    updateUser(me.id, { ...p, photo_url: photo });
+    updateUser(me.id, { ...p, ...extras.data, photo_url: photo });
   } catch (e) {
     if (e instanceof Error && /UNIQUE/.test(e.message)) return { error: "Tenhle e-mail už má jiný účet." };
     throw e;

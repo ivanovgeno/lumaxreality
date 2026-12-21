@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, readSession } from "./session";
-import { getUser, type User } from "./users";
+import { getUser, type User, OWNER_FIELDS } from "./users";
 import type { Listing } from "./listings";
 
 /** The signed-in, still active user whose session has not been revoked; null otherwise. */
@@ -11,6 +11,8 @@ export async function currentUser(): Promise<User | null> {
   if (!claims) return null;
   const u = getUser(claims.userId);
   if (!u || !u.active || u.session_epoch !== claims.epoch) return null;
+  // the owner's private notes about a broker never travel to that broker's own pages
+  if (u.role !== "owner") for (const f of OWNER_FIELDS) delete u[f];
   return u;
 }
 

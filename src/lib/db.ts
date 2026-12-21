@@ -241,6 +241,11 @@ function migrate(db: DatabaseSync) {
   add("costs", "vat", "INTEGER NOT NULL DEFAULT 0"); // VAT in CZK; amount stays the base without VAT
   add("costs", "supplier", "TEXT");
   add("costs", "invoice_no", "TEXT"); // several services billed on one invoice share a batch id and its receipt
+  // broker profile: shown on the web / office records / owner-only
+  for (const col of ["bio", "languages", "region", "instagram", "facebook", "linkedin", "whatsapp",
+    "ico", "dic", "address", "bank_account", "qualification_no", "qualification_until", "insurance", "insurance_until",
+    "started_at", "internal_note"]) add("users", col, "TEXT");
+  add("documents", "user_id", "INTEGER REFERENCES users(id) ON DELETE CASCADE"); // the broker's own papers (cooperation contract, qualification, insurance)
   add("users", "level_id", "INTEGER REFERENCES levels(id) ON DELETE SET NULL");
   // how each commission was entered: czk | eur | pct (of the agreed price); the CZK result stays in commission_*
   if (add("deals", "seller_mode", "TEXT NOT NULL DEFAULT 'czk'")) db.exec("UPDATE deals SET seller_mode = 'czk'");

@@ -7,7 +7,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <img src="/brand/logo-wordmark.png" alt="LUMAX Reality" width={792} height={272} />
+            <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
             <p>Reality bez stresu. Prodej a pronájem nemovitostí ve Východních Čechách a v Egyptě.</p>
           </div>
           <div>

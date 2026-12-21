@@ -143,14 +143,32 @@ export default function Home() {
       </section>
 
       <section className="section" aria-labelledby="o-nas">
-        <div className="wrap about">
+        <div className="wrap about about-team">
+          {/* place for the whole-team photo; until it exists the slot shows the logo */}
+          <figure className="team-photo" data-empty="true">
+            <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} loading="lazy" />
+          </figure>
           <div>
-            <h2 id="o-nas">Regionální kancelář s vlastním marketingovým týmem</h2>
+            <h2 id="o-nas">Vaše nemovitost v profesionálních rukou</h2>
             <div className="prose">
               <p>
-                LUMAX Reality sídlí v Jaroměři a prodává nemovitosti v celém Královéhradeckém kraji. Fotografie, video,
-                záběry z dronu i kampaně na sociálních sítích děláme sami, takže každá nemovitost dostane stejnou péči, ať
-                stojí milion, nebo patnáct.
+                Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji. Náš tým
+                tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému klientovi.
+              </p>
+              <p>
+                Trh dobře známe hlavně v okolí Jaroměře, Dvora Králové nad Labem, Hradce Králové, Náchoda a Trutnova. Umíme
+                proto odhadnout potenciál každé nemovitosti a zvolit pro ni správnou prodejní strategii.
+              </p>
+              <p>
+                Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby
+                mezi ostatními nabídkami vynikla. Makléřům pomáhá vlastní marketingový tým: profesionální fotografie,
+                videoprohlídky, záběry z dronu, home staging, půdorysy, cílená reklama na sociálních sítích a prezentace na
+                hlavních realitních portálech.
+              </p>
+              <p>
+                Spolupracujeme s prověřenými advokáty, finančními poradci a dalšími odborníky, aby byl obchod bezpečný a hladký,
+                od první schůzky a stanovení ceny přes podpis smluv až po předání nemovitosti. Dostanete{" "}
+                <strong>kompletní realitní servis od A do Z</strong>.
               </p>
               <p>
                 Druhým trhem je pro nás <strong>Egypt</strong>. Klientům, kteří chtějí apartmán nebo vilu u Rudého moře,
@@ -164,7 +182,6 @@ export default function Home() {
                 ),
               )}
             </div>
-          </div>
           <aside className="broker" aria-label="Kontakt na makléře">
             <div className="name">{CONTACT.person}</div>
             <div className="role">{CONTACT.role}</div>
@@ -180,6 +197,7 @@ export default function Home() {
               {CONTACT.street}, {CONTACT.city}
             </address>
           </aside>
+          </div>
         </div>
       </section>
     </>

@@ -23,6 +23,23 @@ export type UserDraft = {
   public?: number;
   commission_share?: number;
   level_id?: number | null;
+  bio?: string | null;
+  languages?: string | null;
+  region?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
+  linkedin?: string | null;
+  whatsapp?: string | null;
+  ico?: string | null;
+  dic?: string | null;
+  address?: string | null;
+  bank_account?: string | null;
+  qualification_no?: string | null;
+  qualification_until?: string | null;
+  insurance?: string | null;
+  insurance_until?: string | null;
+  started_at?: string | null;
+  internal_note?: string | null;
 };
 
 export type LevelOpt = { id: number; name: string; share_pct: number; brokers?: number };
@@ -85,6 +102,100 @@ function ProfileFields({ u }: { u: UserDraft }) {
   );
 }
 
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="adm-fs">
+      <legend>{title}</legend>
+      {hint ? <p className="adm-hint">{hint}</p> : null}
+      {children}
+    </fieldset>
+  );
+}
+
+function WebFields({ u }: { u: UserDraft }) {
+  return (
+    <Section title="Na webu" hint="Zobrazí se v kontaktech a u inzerátů tohoto makléře.">
+      <label className="field-l">
+        <span>Krátce o sobě</span>
+        <textarea name="bio" rows={4} maxLength={1200} defaultValue={u.bio ?? ""} placeholder="Na co se specializujete, jak dlouho v realitách, čím můžete klientovi pomoct." />
+      </label>
+      <div className="adm-grid2">
+        <label className="field-l">
+          <span>Jazyky</span>
+          <input name="languages" defaultValue={u.languages ?? ""} placeholder="čeština, angličtina, němčina" />
+        </label>
+        <label className="field-l">
+          <span>Oblast působnosti</span>
+          <input name="region" defaultValue={u.region ?? ""} placeholder="Hradec Králové, Náchodsko, Hurghada" />
+        </label>
+        <label className="field-l">
+          <span>WhatsApp (číslo)</span>
+          <input name="whatsapp" type="tel" defaultValue={u.whatsapp ?? ""} placeholder="+420 …" />
+        </label>
+        <label className="field-l">
+          <span>Instagram</span>
+          <input name="instagram" defaultValue={u.instagram ?? ""} placeholder="@jmeno nebo odkaz" />
+        </label>
+        <label className="field-l">
+          <span>Facebook</span>
+          <input name="facebook" defaultValue={u.facebook ?? ""} placeholder="odkaz na profil" />
+        </label>
+        <label className="field-l">
+          <span>LinkedIn</span>
+          <input name="linkedin" defaultValue={u.linkedin ?? ""} placeholder="odkaz na profil" />
+        </label>
+      </div>
+    </Section>
+  );
+}
+
+function RecordFields({ u }: { u: UserDraft }) {
+  return (
+    <>
+      <Section title="Fakturační údaje" hint="Pro vyplácení provize. Na webu se nezobrazují.">
+        <div className="adm-grid2">
+          <label className="field-l">
+            <span>IČO</span>
+            <input name="ico" inputMode="numeric" defaultValue={u.ico ?? ""} className="tnum" />
+          </label>
+          <label className="field-l">
+            <span>DIČ</span>
+            <input name="dic" defaultValue={u.dic ?? ""} className="tnum" placeholder="CZ…, nebo nechte prázdné" />
+          </label>
+        </div>
+        <label className="field-l">
+          <span>Fakturační adresa</span>
+          <input name="address" defaultValue={u.address ?? ""} />
+        </label>
+        <label className="field-l">
+          <span>Bankovní účet pro výplatu provize</span>
+          <input name="bank_account" defaultValue={u.bank_account ?? ""} className="tnum" placeholder="123456789/0100" />
+        </label>
+      </Section>
+      <Section title="Odborná způsobilost a pojištění" hint="Zákon o realitním zprostředkování vyžaduje obojí. Před vypršením platnosti se v přehledu makléřů objeví upozornění.">
+        <div className="adm-grid2">
+          <label className="field-l">
+            <span>Číslo osvědčení</span>
+            <input name="qualification_no" defaultValue={u.qualification_no ?? ""} className="tnum" />
+          </label>
+          <label className="field-l">
+            <span>Osvědčení platí do</span>
+            <input name="qualification_until" type="date" defaultValue={u.qualification_until ?? ""} />
+          </label>
+          <label className="field-l">
+            <span>Pojištění odpovědnosti</span>
+            <input name="insurance" defaultValue={u.insurance ?? ""} placeholder="pojišťovna, číslo smlouvy" />
+          </label>
+          <label className="field-l">
+            <span>Pojištění platí do</span>
+            <input name="insurance_until" type="date" defaultValue={u.insurance_until ?? ""} />
+          </label>
+        </div>
+      </Section>
+    </>
+  );
+}
+
 /** Owner: create or edit any account. */
 export function UserForm({
   u,
@@ -104,8 +215,10 @@ export function UserForm({
   return (
     <form action={action} className="adm-card form">
       {u.id ? <input type="hidden" name="id" value={u.id} /> : null}
-      <h2>{isNew ? "Nový makléř" : "Profil a přístup"}</h2>
-      <ProfileFields u={u} />
+      <h2>{isNew ? "Nový makléř" : "Úprava makléře"}</h2>
+      <Section title="Kontakt a fotka">
+        <ProfileFields u={u} />
+      </Section>
       {isNew ? (
         <label className="field-l">
           <span>
@@ -115,6 +228,7 @@ export function UserForm({
           <small className="adm-hint">Předejte ho makléři osobně. Po přihlášení si ho změní v Můj účet.</small>
         </label>
       ) : null}
+      <Section title="Provize a přístup">
       <div className="adm-grid2">
         <label className="field-l">
           <span>Úroveň podle zkušeností</span>
@@ -171,10 +285,25 @@ export function UserForm({
           </select>
         </label>
       ) : null}
+      </Section>
+      <WebFields u={u} />
+      <RecordFields u={u} />
+      <Section title="Interní" hint="Vidí jen majitel kanceláře.">
+        <label className="field-l">
+          <span>Spolupráce od</span>
+          <input name="started_at" type="date" defaultValue={u.started_at ?? ""} />
+        </label>
+        <label className="field-l">
+          <span>Poznámka</span>
+          <textarea name="internal_note" rows={3} defaultValue={u.internal_note ?? ""} />
+        </label>
+      </Section>
       <Msg s={state} />
-      <button className="btn btn-gold" type="submit" disabled={pending}>
-        {pending ? "Ukládám…" : isNew ? "Založit účet" : "Uložit"}
-      </button>
+      <div className="adm-savebar-bottom">
+        <button className="btn btn-gold" type="submit" disabled={pending}>
+          {pending ? "Ukládám…" : isNew ? "Založit účet" : "Uložit změny"}
+        </button>
+      </div>
     </form>
   );
 }
@@ -205,7 +334,11 @@ export function OwnProfileForm({ u }: { u: UserDraft }) {
   return (
     <form action={action} className="adm-card form">
       <h2>Můj profil</h2>
-      <ProfileFields u={u} />
+      <Section title="Kontakt a fotka">
+        <ProfileFields u={u} />
+      </Section>
+      <WebFields u={u} />
+      <RecordFields u={u} />
       <Msg s={state} />
       <button className="btn btn-gold" type="submit" disabled={pending}>
         {pending ? "Ukládám…" : "Uložit profil"}
