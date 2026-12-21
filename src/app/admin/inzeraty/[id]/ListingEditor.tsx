@@ -12,6 +12,8 @@ import {
   FURNISHED,
   OWNERSHIPS,
   PORTALS,
+  POSKI_HANDLED,
+  type PortalKey,
   STATUSES,
 } from "@/lib/codebook";
 import type { Listing } from "@/lib/listings";
@@ -277,14 +279,28 @@ export function ListingEditor({
         <legend>Kam inzerát posílat</legend>
         <div className="adm-checks">
           {Object.entries(PORTALS).map(([k, p]) =>
-            (p.countries as readonly string[]).includes(country) ? (
+            (p.countries as readonly string[]).includes(country) && !(k === "poski" && l.source === "poski") ? (
               <label key={k} className="adm-check">
-                <input type="checkbox" name="portals" value={k} defaultChecked={l.portals ? l.portals.includes(k as never) : true} /> {p.label}
+                <input
+                  type="checkbox"
+                  name="portals"
+                  value={k}
+                  defaultChecked={l.portals ? l.portals.includes(k as never) : k !== "poski"}
+                  disabled={l.source === "poski" && POSKI_HANDLED.includes(k as PortalKey)}
+                />{" "}
+                {p.label}
+                {l.source === "poski" && POSKI_HANDLED.includes(k as PortalKey) ? <small> · posílá Poski REAL</small> : null}
               </label>
             ) : null,
           )}
         </div>
         <p className="adm-hint">Po uložení se aktivní inzerát sám odešle na zaškrtnuté portály. Když ho přepnete na Prodáno nebo Archiv, z portálů se stáhne.</p>
+        {l.source !== "poski" ? (
+          <p className="adm-hint">
+            Poski REAL: inzerát se zkopíruje do Poski, makléř s ním tam může dál pracovat. Na stejný portál ho pak posílejte jen odsud, nebo jen z
+            Poski, aby tam nebyl dvakrát.
+          </p>
+        ) : null}
       </fieldset>
 
       <fieldset className="adm-card">

@@ -5,7 +5,8 @@ import { allExports, portalStatus } from "@/lib/portals";
 import { formatPrice } from "@/lib/format";
 import { COUNTRIES, EXPORT_STATES, PORTALS, STATUSES, type PortalKey } from "@/lib/codebook";
 import { AdminNav } from "./AdminNav";
-import { syncAllAction } from "./actions";
+import { poskiImportAction, syncAllAction } from "./actions";
+import { lastPoskiRuns, poskiFeedConfigured } from "@/lib/poski/import";
 import { isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
 import { IconPlus, IconSync } from "@/components/icons";
@@ -13,7 +14,7 @@ import { IconPlus, IconSync } from "@/components/icons";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Inzeráty · Administrace", robots: { index: false } };
 
-type Sp = Promise<{ stav?: string; zeme?: string; q?: string; makler?: string; odepreno?: string }>;
+type Sp = Promise<{ stav?: string; zeme?: string; q?: string; makler?: string; odepreno?: string; poski?: string }>;
 
 export default async function Admin({ searchParams }: { searchParams: Sp }) {
   const me = await requireUser();
@@ -36,6 +37,8 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
       (!q || `${l.number} ${l.title} ${l.city} ${l.district ?? ""}`.toLowerCase().includes(q)),
   );
   const portals = portalStatus();
+  const poskiRun = owner ? lastPoskiRuns(1)[0] : undefined;
+  const poskiCount = all.filter((l) => l.source === "poski").length;
   const counts = Object.fromEntries(Object.keys(STATUSES).map((s) => [s, all.filter((l) => l.status === s).length]));
 
   return (
@@ -81,6 +84,33 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
           ))}
         </section>
 
+        {owner ? (
+          <section className="adm-poski" aria-label="Poski REAL">
+            <div>
+              <strong>Poski REAL</strong>
+              <span>
+                {poskiFeedConfigured()
+                  ? `Z Poski na web: ${poskiCount} ${poskiCount === 1 ? "nabídka" : poskiCount >= 2 && poskiCount <= 4 ? "nabídky" : "nabídek"} se spravuje v Poski.`
+                  : "Z Poski na web: čeká na odkaz na export (POSKI_FEED_URL)."}
+                {poskiRun
+                  ? ` Poslední načtení ${poskiRun.at.slice(0, 16)}: nové ${poskiRun.created}, změněné ${poskiRun.updated}, stažené ${poskiRun.archived}.`
+                  : ""}
+              </span>
+              {poskiRun?.message ? <small>{poskiRun.message}</small> : null}
+              {sp.poski === "chyba" ? (
+                <small role="alert" data-kind="error">
+                  Načtení se nepovedlo. Důvod je výše.
+                </small>
+              ) : null}
+            </div>
+            <form action={poskiImportAction}>
+              <button className="btn btn-line" type="submit" disabled={!poskiFeedConfigured()}>
+                <IconSync /> Načíst z Poski REAL
+              </button>
+            </form>
+          </section>
+        ) : null}
+
         <form className="adm-filter" method="get">
           <input className="input" name="q" placeholder="Hledat číslo, název, obec…" defaultValue={sp.q} aria-label="Hledat" />
           <select className="input" name="stav" defaultValue={sp.stav ?? ""} aria-label="Stav">
@@ -124,7 +154,7 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
                 <th scope="col">Stav</th>
                 {(Object.keys(PORTALS) as PortalKey[]).map((k) => (
                   <th key={k} scope="col" className="c" title={PORTALS[k].label}>
-                    {k === "sreality" ? "Sreality" : k === "idnes" ? "iDNES" : k === "feed" ? "Feed" : "PF"}
+                    {k === "sreality" ? "Sreality" : k === "idnes" ? "iDNES" : k === "feed" ? "Feed" : k === "poski" ? "Poski" : "PF"}
                   </th>
                 ))}
               </tr>
@@ -140,7 +170,10 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
                         {l.images[0] ? <img src={l.images[0].url} alt="" loading="lazy" /> : <span className="adm-noimg" />}
                         <span>
                           {l.title}
-                          <small>{l.district ? `${l.city} – ${l.district}` : l.city}</small>
+                          <small>
+                            {l.district ? `${l.city} – ${l.district}` : l.city}
+                            {l.source === "poski" ? " · spravuje se v Poski REAL" : ""}
+                          </small>
                         </span>
                       </Link>
                     </td>

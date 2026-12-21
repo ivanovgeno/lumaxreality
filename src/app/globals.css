@@ -1908,7 +1908,7 @@ p {
 }
 .adm-portals {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 10px;
   margin-bottom: var(--s-5);
 }
@@ -1921,6 +1921,34 @@ p {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   font-size: 13px;
+}
+.adm-poski {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin: -12px 0 var(--s-5);
+  background: var(--ink-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.adm-poski > div {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 320px;
+}
+.adm-poski strong {
+  font-size: 14px;
+}
+.adm-poski span,
+.adm-poski small {
+  color: var(--text-3);
+}
+.adm-poski small[data-kind="error"] {
+  color: #e07b6a;
 }
 .adm-portal strong {
   display: block;

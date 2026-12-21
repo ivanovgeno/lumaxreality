@@ -23,3 +23,16 @@ services:
         value: "1"
       - key: LUMAX_DATA_DIR
         value: ./data
+      # Poski REAL (optional): fill in when Poski support issues the access; empty = test mode
+      - key: POSKI_FEED_URL
+        sync: false
+      - key: POSKI_SYNC_TOKEN
+        generateValue: true
+      - key: POSKI_IMPORT_URL
+        sync: false
+      - key: POSKI_CLIENT_ID
+        sync: false
+      - key: POSKI_PASSWORD
+        sync: false
+      - key: POSKI_SOFTWARE_KEY
+        sync: false

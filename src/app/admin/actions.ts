@@ -470,3 +470,26 @@ export async function setStatusAction(fd: FormData) {
   revalidatePath("/", "layout");
   redirect(`/admin/inzeraty/${l.id}?stav=${status}`);
 }
+
+/* ---------- Poski REAL ---------- */
+
+export async function poskiImportAction() {
+  await requireOwner();
+  const { importFromPoski } = await import("@/lib/poski/import");
+  const r = await importFromPoski();
+  revalidatePath("/admin");
+  redirect(`/admin?poski=${r.errors.length && !(r.created + r.updated + r.unchanged) ? "chyba" : "ok"}`);
+}
+
+/** Take a Poski listing into this admin (the import stops overwriting it), or hand it back to Poski. */
+export async function poskiSourceAction(fd: FormData) {
+  await requireOwner();
+  const id = Number(fd.get("id"));
+  const to = fd.get("to") === "poski" ? "poski" : "lumax";
+  const l = getListing(id);
+  if (l?.poski_id) {
+    saveListing({ ...l, id: l.id, source: to });
+    await syncListing(l.id);
+  }
+  revalidatePath(`/admin/inzeraty/${id}`);
+}

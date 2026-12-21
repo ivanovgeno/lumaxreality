@@ -47,6 +47,10 @@ export type Listing = {
   featured: number;
   /** Egypt: sold directly by a Czech owner (a label on the card and the detail) */
   cz_seller: number;
+  /** lumax = edited in this admin; poski = kept in Poski REAL, public fields overwritten by each import */
+  source: "lumax" | "poski";
+  /** id_nabidka in Poski REAL, when the listing came from there */
+  poski_id: string | null;
   broker_id: number | null;
   broker_name: string;
   broker_phone: string;
@@ -214,7 +218,7 @@ const COLUMNS = [
   "hide_street", "lat", "lng", "price", "currency", "price_unit", "price_note", "price_hidden", "title", "description",
   "title_en", "description_en", "area_usable", "area_plot", "area_built", "disposition", "floor", "floors_total",
   "condition", "construction", "ownership", "energy_class", "furnished", "features", "year_built", "video_url",
-  "tour_url", "video_file", "video_orientation", "featured", "cz_seller", "broker_id", "broker_name", "broker_phone", "broker_email", "portals", "published_at", "closed_at",
+  "tour_url", "video_file", "video_orientation", "featured", "cz_seller", "source", "poski_id", "broker_id", "broker_name", "broker_phone", "broker_email", "portals", "published_at", "closed_at",
 ] as const;
 
 function toDb(input: ListingInput): Record<string, unknown> {

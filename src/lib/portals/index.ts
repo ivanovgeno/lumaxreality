@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "../db";
 import { getListing, type Listing } from "../listings";
-import { PORTALS, type ExportState, type PortalKey } from "../codebook";
+import { POSKI_HANDLED, PORTALS, type ExportState, type PortalKey } from "../codebook";
 import { sreality, srealityAdvert } from "./sreality";
 import type { PortalAdapter, SyncResult } from "./types";
 import { universalFeed } from "./feeds";
+import { poski } from "./poski";
 
 /* iDNES Reality: push import with credentials issued to the agency (IDNES_IMPORT_URL, IDNES_LOGIN, IDNES_PASSWORD).
    Until iDNES hands over its import specification and account, this adapter prepares the listing and reports a dry run. */
@@ -61,6 +62,7 @@ export const ADAPTERS: Record<PortalKey, PortalAdapter> = {
   idnes,
   feed: feedAdapter("feed", "/feeds/lumax.xml"),
   propertyfinder: feedAdapter("propertyfinder", "/feeds/propertyfinder.xml"),
+  poski,
 };
 
 export type ExportRow = {
@@ -118,7 +120,11 @@ export async function syncListing(listingId: number): Promise<ExportRow[]> {
     const wanted = publicNow && l.portals.includes(key) && (meta.countries as readonly string[]).includes(l.country);
     const prev = current.get(key);
     try {
-      if (wanted) {
+      if (l.source === "poski" && POSKI_HANDLED.includes(key)) {
+        // Poski REAL publishes this one itself. Nothing is taken down from here: on a shared portal account
+        // (same agency, same listing number) a delete from this website would remove Poski's own advert.
+        record(l.id, key, "skip", { state: "skipped", message: key === "poski" ? "Inzerát pochází z Poski REAL." : "Na tento portál posílá Poski REAL." });
+      } else if (wanted) {
         record(l.id, key, "upsert", await adapter.upsert(l));
       } else if (prev && prev.state !== "removed" && prev.state !== "skipped") {
         record(l.id, key, "remove", await adapter.remove(l, prev.remote_id));

@@ -106,7 +106,7 @@ export function srealityAdvert(l: Listing): Record<string, RpcValue> {
   return a;
 }
 
-async function imageBytes(url: string): Promise<Buffer> {
+export async function imageBytes(url: string): Promise<Buffer> {
   if (url.startsWith("/media/")) {
     const rel = decodeURIComponent(url.slice("/media/".length));
     return fs.readFileSync(path.join(process.env.LUMAX_DATA_DIR ?? path.join(process.cwd(), "data"), "uploads", rel));
@@ -116,20 +116,21 @@ async function imageBytes(url: string): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-class Session {
+/** Login session of the Sreality-style import interface (Sreality, Poski REAL import v1): the session id rotates on every call. */
+export class Session {
   private sid = "";
-  constructor(private clientId: number, private password: string, private softwareKey: string) {}
+  constructor(private clientId: number, private password: string, private softwareKey: string, private url: string = URL_RPC) {}
   private rotate() {
     this.sid = this.sid.slice(0, 48) + md5(this.sid + md5(this.password) + this.softwareKey);
   }
   async rpc(method: string, ...params: RpcValue[]) {
     this.rotate();
-    const r = (await call(URL_RPC, method, [this.sid, ...params])) as { status: number; statusMessage: string; output?: unknown[] };
+    const r = (await call(this.url, method, [this.sid, ...params])) as { status: number; statusMessage: string; output?: unknown[] };
     if (r.status < 200 || r.status >= 300) throw new Error(`${method}: ${r.status} ${r.statusMessage}`);
     return r;
   }
   async open() {
-    const r = (await call(URL_RPC, "getHash", [new Int(this.clientId)])) as { status: number; statusMessage: string; output: { sessionId: string }[] };
+    const r = (await call(this.url, "getHash", [new Int(this.clientId)])) as { status: number; statusMessage: string; output: { sessionId: string }[] };
     if (r.status !== 200) throw new Error(`getHash: ${r.status} ${r.statusMessage}`);
     this.sid = r.output[0].sessionId;
     await this.rpc("login");

@@ -5,7 +5,7 @@ import { getListing } from "@/lib/listings";
 import { exportsOf } from "@/lib/portals";
 import { EXPORT_STATES, PORTALS, type PortalKey } from "@/lib/codebook";
 import { AdminNav } from "../../AdminNav";
-import { deleteListingAction, setStatusAction, syncListingAction } from "../../actions";
+import { deleteListingAction, poskiSourceAction, setStatusAction, syncListingAction } from "../../actions";
 import { canEdit, isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
 import { ListingEditor } from "./ListingEditor";
@@ -76,6 +76,27 @@ export default async function EditListing({
           <p className="form-msg" data-kind="ok" role="status" style={{ marginBottom: 16 }}>
             Uloženo. Stav na portálech je níže.
           </p>
+        ) : null}
+        {l?.poski_id ? (
+          <div className="adm-poski" role="note">
+            <div>
+              <strong>{l.source === "poski" ? "Spravuje se v Poski REAL" : "Převzato z Poski REAL do správy na webu"}</strong>
+              <span>
+                {l.source === "poski"
+                  ? `Texty, cenu, adresu, parametry, fotky a stav měňte v Poski REAL (nabídka ${l.poski_id}). Při dalším načtení se sem přepíšou a úpravy těchto údajů tady by se ztratily. Obchod, provize, náklady, doklady, prohlídky a štítky zůstávají jen tady.`
+                  : `Import z Poski tuhle nabídku (${l.poski_id}) nepřepisuje, upravujete ji tady.`}
+              </span>
+            </div>
+            {owner ? (
+              <form action={poskiSourceAction}>
+                <input type="hidden" name="id" value={l.id} />
+                <input type="hidden" name="to" value={l.source === "poski" ? "lumax" : "poski"} />
+                <button className="btn btn-line" type="submit">
+                  {l.source === "poski" ? "Převzít do správy na webu" : "Vrátit do správy v Poski"}
+                </button>
+              </form>
+            ) : null}
+          </div>
         ) : null}
         <div className="adm-edit">
           <ListingEditor key={l?.updated_at ?? "novy"} l={l ?? {}} isOwner={owner} me={meOpt} brokers={brokers} forecast={forecast} eurRate={rate} sharePct={sharePct} />

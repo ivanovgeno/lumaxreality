@@ -78,7 +78,11 @@ export const PORTALS = {
   idnes: { label: "Reality.iDNES.cz", kind: "push", countries: ["CZ", "EG"] },
   feed: { label: "XML feed (Reality.cz, RealityMix a další)", kind: "feed", countries: ["CZ", "EG"] },
   propertyfinder: { label: "Property Finder Egypt", kind: "feed", countries: ["EG"] },
+  poski: { label: "Poski REAL", kind: "push", countries: ["CZ", "EG"] },
 } as const;
+
+/** Portals Poski REAL publishes to by itself: for a listing kept in Poski, this website leaves them alone so nothing appears twice. */
+export const POSKI_HANDLED: PortalKey[] = ["sreality", "idnes", "poski"];
 export type PortalKey = keyof typeof PORTALS;
 
 export const EXPORT_STATES = {
