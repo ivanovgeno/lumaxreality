@@ -3153,6 +3153,10 @@ p {
   gap: var(--s-4);
   justify-items: start;
 }
+/* Video and tour now sit above the description, so the text needs its own breathing room. */
+.media-sec + .prose {
+  margin-top: var(--s-8);
+}
 .media-frame {
   width: 100%;
   aspect-ratio: 16 / 9;
