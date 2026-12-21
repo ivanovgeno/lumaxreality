@@ -4437,3 +4437,33 @@ video.media-frame[data-shape="portrait"] {
 .chip-cz.chip-top {
   top: 12px;
 }
+
+/* ---------- photo tiles: the dark overlay always covers the zoomed photo to the very edge ----------
+   On hover the photo scales on its own GPU layer while the card lifts, and at fractional pixel
+   ratios its edge used to round one pixel past the overlay, leaving a light rim. The tile now
+   composites as one layer, and every overlay sits above the photo and overhangs the clipped edge. */
+.card-media,
+.market,
+.split-tile,
+.gallery button,
+.tour-start {
+  isolation: isolate;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.card-media::after {
+  z-index: 1;
+  inset: 45% -2px -2px -2px;
+}
+.market::after {
+  z-index: 1;
+  inset: -2px;
+}
+.split-tile::before,
+.tour-start::before {
+  inset: -2px;
+}
+.gallery .more {
+  z-index: 1;
+  inset: -2px;
+}
