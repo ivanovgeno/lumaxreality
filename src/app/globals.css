@@ -1,22 +1,25 @@
-/* LUMAX Reality — black and gold, one sans, real photography leads. */
+/* LUMAX Reality — black and gold per the brand manual: Playfair Display headings, Montserrat text, real photography leads. */
 
 :root {
-  --ink: #0b0b0b;
-  --ink-2: #121211;
-  --ink-3: #1a1916;
-  --ink-4: #26241f;
-  --line: rgba(219, 194, 148, 0.2);
+  /* brand manual: backgrounds #000000 / #1A1A1B / #212121 */
+  --ink: #000000;
+  --ink-2: #1a1a1b;
+  --ink-3: #212121;
+  --ink-4: #2c2c2d;
+  --line: rgba(219, 194, 146, 0.2);
   --line-soft: rgba(245, 243, 239, 0.1);
-  --gold: #dbc294;
-  --gold-hi: #e9d6b0;
-  --gold-deep: #b89a63;
+  /* brand manual gold: #DBC292 main, #ECD6A4 light, #AB8D67 muted ochre */
+  --gold: #dbc292;
+  --gold-hi: #ecd6a4;
+  --gold-deep: #ab8d67;
   --text: #f5f3ef;
   --text-2: #c9c4ba;
   --text-3: #9d978c;
   --danger: #ef8f7a;
   --ok: #9fd3a8;
 
-  --font: var(--font-open-sans), "Open Sans", system-ui, sans-serif;
+  --font: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
 
   --wrap: 1328px;
   --gutter: clamp(20px, 5vw, 104px);
@@ -111,9 +114,10 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-display);
   line-height: 1.15;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -242,7 +246,7 @@ p {
   top: 0;
   z-index: 50;
   height: var(--bar);
-  background: rgba(11, 11, 11, 0.94);
+  background: rgba(0, 0, 0, 0.94);
   backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.3s;
@@ -405,9 +409,9 @@ p {
   inset: 0;
   /* even 15 % veil over the whole photo so the headline and search read clearly, plus the edge shading */
   background:
-    linear-gradient(180deg, rgba(11, 11, 11, 0.45) 0%, rgba(11, 11, 11, 0) 26%),
-    linear-gradient(0deg, rgba(11, 11, 11, 0.35) 0%, rgba(11, 11, 11, 0) 30%),
-    rgba(11, 11, 11, 0.15);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 26%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 30%),
+    rgba(0, 0, 0, 0.15);
   pointer-events: none;
 }
 .market:hover img,
@@ -470,12 +474,12 @@ p {
   width: min(1100px, 92vw);
   height: 420px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(11, 11, 11, 0.5), rgba(11, 11, 11, 0));
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
 }
 .hero h1 {
   font-size: clamp(44px, 5.15vw, 79px);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   line-height: 1;
   text-align: center;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
@@ -496,7 +500,7 @@ p {
   width: min(976px, 100%);
   min-height: 68px;
   padding: 8px 8px 8px 12px;
-  background: rgba(11, 11, 11, 0.92);
+  background: rgba(0, 0, 0, 0.92);
   border: 1px solid var(--gold-deep);
   border-radius: var(--pill);
   box-shadow: var(--shadow);
@@ -612,7 +616,7 @@ p {
     content: none;
   }
   .market::after {
-    background: linear-gradient(0deg, rgba(11, 11, 11, 0.75) 0%, rgba(11, 11, 11, 0) 55%);
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 55%);
   }
   .hero h1 {
     font-size: clamp(40px, 11vw, 64px);
@@ -722,7 +726,7 @@ p {
   content: "";
   position: absolute;
   inset: 45% 0 0 0;
-  background: linear-gradient(0deg, rgba(11, 11, 11, 0.92) 0%, rgba(11, 11, 11, 0.55) 45%, rgba(11, 11, 11, 0) 100%);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0) 100%);
 }
 .chip {
   position: absolute;
@@ -732,7 +736,7 @@ p {
   padding: 4px 12px;
   border-radius: var(--pill);
   border: 1px solid var(--gold-deep);
-  background: rgba(11, 11, 11, 0.82);
+  background: rgba(0, 0, 0, 0.82);
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
@@ -843,7 +847,7 @@ p {
 .sell h2 {
   font-size: clamp(30px, 3vw, 46px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   margin-bottom: var(--s-4);
 }
 .sell h2 em {
@@ -927,7 +931,7 @@ p {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, rgba(11, 11, 11, 0.94) 8%, rgba(11, 11, 11, 0.55) 48%, rgba(11, 11, 11, 0.05) 80%);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.94) 8%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0.05) 80%);
 }
 .split-tile h3 {
   font-size: clamp(26px, 2.4vw, 36px);
@@ -963,7 +967,7 @@ p {
 .about h2 {
   font-size: clamp(28px, 2.6vw, 40px);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin-bottom: var(--s-5);
 }
 .prose {
@@ -1079,7 +1083,7 @@ p {
 .page-head h1 {
   font-size: clamp(32px, 3.4vw, 52px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 .page-head p {
   margin-top: var(--s-3);
@@ -1206,7 +1210,7 @@ p {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(11, 11, 11, 0.6);
+  background: rgba(0, 0, 0, 0.6);
   font-weight: 600;
   font-size: 18px;
 }
@@ -1290,7 +1294,7 @@ p {
 .detail h1 {
   font-size: clamp(26px, 2.5vw, 38px);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin-bottom: 12px;
 }
 .detail .where {
@@ -1656,13 +1660,13 @@ p {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(11, 11, 11, 0.9) 0%, rgba(11, 11, 11, 0.6) 45%, rgba(11, 11, 11, 0.15) 100%),
-    linear-gradient(0deg, rgba(11, 11, 11, 1) 0%, rgba(11, 11, 11, 0) 40%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0.15) 100%),
+    linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 40%);
 }
 .page-hero h1 {
   font-size: clamp(36px, 4.4vw, 64px);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   line-height: 1.05;
   max-width: 16ch;
   margin-bottom: var(--s-4);
@@ -3174,7 +3178,7 @@ video.media-frame {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(11, 11, 11, 0.55);
+  background: rgba(0, 0, 0, 0.55);
 }
 .tour-start:hover img {
   transform: scale(1.015);
@@ -3305,7 +3309,7 @@ video.media-frame[data-shape="portrait"] {
   top: 50%;
   transform: translateY(-50%);
   padding: 8px 12px;
-  background: rgba(11, 11, 11, 0.78);
+  background: rgba(0, 0, 0, 0.78);
   border-top: 1px solid var(--gold);
   border-bottom: 1px solid var(--gold);
   color: var(--gold);
@@ -3366,7 +3370,7 @@ video.media-frame[data-shape="portrait"] {
   margin-bottom: var(--s-5);
   border: 1px solid var(--gold);
   border-radius: var(--radius-sm);
-  background: rgba(219, 194, 148, 0.07);
+  background: rgba(219, 194, 146, 0.07);
 }
 .status-banner strong {
   grid-row: span 2;
@@ -3443,7 +3447,7 @@ video.media-frame[data-shape="portrait"] {
 .adm-flow button[aria-pressed="true"] {
   cursor: default;
   border-color: var(--gold);
-  background: rgba(219, 194, 148, 0.1);
+  background: rgba(219, 194, 146, 0.1);
 }
 .adm-flow button[aria-pressed="true"] strong {
   color: var(--gold);
@@ -4061,7 +4065,7 @@ video.media-frame[data-shape="portrait"] {
   font-size: clamp(32px, 3.6vw, 54px);
   font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   max-width: 14ch;
   text-wrap: balance;
 }
@@ -4280,7 +4284,7 @@ video.media-frame[data-shape="portrait"] {
   top: 44px;
   background: var(--gold);
   border-color: var(--gold);
-  color: #0b0b0b;
+  color: #000000;
   font-weight: 600;
 }
 .cz-seller {
@@ -4291,7 +4295,7 @@ video.media-frame[data-shape="portrait"] {
   padding: 4px 12px;
   border-radius: var(--pill);
   background: var(--gold);
-  color: #0b0b0b;
+  color: #000000;
   font-size: 14px;
   font-weight: 600;
 }
@@ -4300,7 +4304,7 @@ video.media-frame[data-shape="portrait"] {
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--gold-deep);
   border-radius: var(--radius-sm);
-  background: rgba(219, 194, 148, 0.05);
+  background: rgba(219, 194, 146, 0.05);
 }
 .adm-flag span {
   display: grid;
@@ -4333,7 +4337,7 @@ video.media-frame[data-shape="portrait"] {
 .footer .social a:hover,
 .footer .social a:focus-visible {
   background: var(--gold);
-  color: #0b0b0b;
+  color: #000000;
 }
 .footer .social svg {
   width: 20px;
@@ -4350,7 +4354,7 @@ video.media-frame[data-shape="portrait"] {
   height: 52px;
   border: 1px solid var(--gold-deep);
   border-radius: 50%;
-  background: rgba(11, 11, 11, 0.88);
+  background: rgba(0, 0, 0, 0.88);
   color: var(--gold);
   box-shadow: var(--shadow);
   cursor: pointer;
@@ -4367,7 +4371,7 @@ video.media-frame[data-shape="portrait"] {
 .to-top:hover,
 .to-top:focus-visible {
   background: var(--gold);
-  color: #0b0b0b;
+  color: #000000;
 }
 .to-top svg {
   width: 22px;
@@ -4408,7 +4412,7 @@ video.media-frame[data-shape="portrait"] {
     grid-template-columns: 1fr 1.4fr;
     gap: 8px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(11, 11, 11, 0.94);
+    background: rgba(0, 0, 0, 0.94);
     border-top: 1px solid var(--line-soft);
   }
   .mobile-cta .btn {
@@ -4466,4 +4470,18 @@ video.media-frame[data-shape="portrait"] {
 .gallery .more {
   z-index: 1;
   inset: -2px;
+}
+
+/* the admin is a working tool: one sans throughout, the serif stays on the public site */
+.adm-main :is(h1, h2, h3, h4),
+.adm-nav :is(h1, h2, h3, h4),
+.adm-login :is(h1, h2, h3, h4) {
+  font-family: var(--font);
+}
+/* figures stay in the sans with tabular digits, even inside headings */
+.card-price,
+.price-box .price,
+.price-inline strong,
+.tnum {
+  font-family: var(--font);
 }

@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Open_Sans } from "next/font/google";
+import { Montserrat, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const openSans = Open_Sans({
+// brand manual: Playfair Display for headings, Montserrat for everything else (Cinzel only inside the logo)
+const montserrat = Montserrat({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-open-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -21,11 +28,11 @@ export const metadata: Metadata = {
   ...(process.env.SITE_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" className={openSans.variable}>
+    <html lang="cs" className={`${montserrat.variable} ${playfair.variable}`}>
       <body>{children}</body>
     </html>
   );
