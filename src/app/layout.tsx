@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "Realitní kancelář LUMAX Reality: prodej a pronájem nemovitostí v Královéhradeckém kraji a v Egyptě (Hurghada, Sahl Hasheesh). Profesionální foto, video a kompletní servis od prvního setkání po předání.",
   openGraph: { type: "website", locale: "cs_CZ", siteName: "LUMAX Reality" },
   icons: { icon: "/brand/logo.png" },
+  ...(process.env.SITE_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b0b", colorScheme: "dark" };

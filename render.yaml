@@ -1,0 +1,25 @@
+# Free test copy on Render (https://render.com): New → Blueprint → pick this repository.
+# The free plan has no persistent disk: the database and uploads reset whenever the service
+# restarts or goes to sleep (after ~15 min without visitors). The listings come back from data/seed.json.
+services:
+  - type: web
+    name: lumax-reality-test
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ADMIN_EMAIL
+        value: dlabola@lumaxreality.cz
+      - key: ADMIN_PASSWORD # asked for when the Blueprint is created; this is the owner's login
+        sync: false
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: SITE_NOINDEX # keeps the test copy out of Google
+        value: "1"
+      - key: LUMAX_DATA_DIR
+        value: ./data

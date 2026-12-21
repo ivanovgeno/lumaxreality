@@ -41,3 +41,12 @@ Soubor `.env.local` se do Gitu nikdy nenahrává.
 Složka `data/` obsahuje jen výchozí nabídku (`seed.json`, `legacy-listings.json`). Databáze, nahrané fotky a videa (`data/uploads`) a doklady (`data/private`) vznikají za běhu a v repozitáři nejsou: zálohujte je zvlášť.
 
 Administrace je na `/admin`.
+
+## Testovací verze zdarma (Render)
+
+1. Na [render.com](https://render.com) se přihlaste přes GitHub.
+2. **New → Blueprint**, vyberte repozitář `lumaxreality` a potvrďte. Nastavení si Render vezme ze souboru `render.yaml`.
+3. Zadejte `ADMIN_PASSWORD`, heslo pro přihlášení majitele do `/admin`.
+4. Po sestavení (asi 3–5 minut) je web na adrese `https://lumax-reality-test.onrender.com` nebo podobné.
+
+Omezení bezplatné verze: po 15 minutách bez návštěvy server usne a první načtení pak trvá asi minutu. Při uspání nebo novém nasazení se databáze a nahrané soubory smažou a vrátí se výchozí nabídka. Testovací kopie je skrytá před vyhledávači (`SITE_NOINDEX=1`).
