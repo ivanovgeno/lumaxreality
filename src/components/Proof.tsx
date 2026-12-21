@@ -55,7 +55,7 @@ export function ReviewsSection({ id = "recenze" }: { id?: string }) {
         ) : null}
         {items.length ? (
           <ul className="reviews">
-            {items.slice(0, 6).map((x, i) => (
+            {items.map((x, i) => (
               <li key={i}>
                 <Stars value={x.rating || 5} />
                 <blockquote>{x.text}</blockquote>
@@ -67,6 +67,7 @@ export function ReviewsSection({ id = "recenze" }: { id?: string }) {
             ))}
           </ul>
         ) : null}
+        {r.url ? <p className="reviews-note">Recenze jsou převzaté doslova z našeho profilu na Googlu. Google ani my neověřujeme, zda je napsali skuteční klienti.</p> : null}
       </div>
     </section>
   );

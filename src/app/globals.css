@@ -4846,11 +4846,12 @@ video.media-frame[data-shape="portrait"] {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--s-4);
+  columns: 3 280px; /* lengths differ a lot, so cards stack tightly instead of leaving holes in rows */
+  column-gap: var(--s-4);
 }
 .reviews li {
+  break-inside: avoid;
+  margin-bottom: var(--s-4);
   display: grid;
   gap: var(--s-3);
   align-content: start;
@@ -4861,9 +4862,15 @@ video.media-frame[data-shape="portrait"] {
 }
 .reviews blockquote {
   margin: 0;
+  white-space: pre-line;
   font-size: 15px;
   line-height: 1.6;
   color: var(--text);
+}
+.reviews-note {
+  margin: var(--s-2) 0 0;
+  font-size: 13px;
+  color: var(--text-3);
 }
 .reviews footer {
   display: flex;
@@ -4874,6 +4881,23 @@ video.media-frame[data-shape="portrait"] {
 }
 .reviews footer strong {
   color: var(--text-2);
+}
+@media (max-width: 700px) {
+  /* nine full reviews under each other would be an endless scroll: swipe through them instead */
+  .reviews {
+    columns: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--s-3);
+  }
+  .reviews li {
+    flex: 0 0 86%;
+    margin-bottom: 0;
+    scroll-snap-align: start;
+  }
 }
 
 .reels-lede {

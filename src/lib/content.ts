@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import captured from "../../data/content.json";
 
 /* Web content the office edits in the admin (Administrace → Web). Nothing here is invented:
    every block stays hidden on the website until the office fills it in. */
@@ -34,7 +35,7 @@ export type CaseStudy = {
 type Shape = { reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy };
 
 const DEFAULTS: Shape = {
-  reviews: { rating: null, count: null, url: "", items: [] },
+  reviews: captured.reviews, // the real Google reviews; what the office saves in the admin replaces them
   stats: [],
   reels: [],
   mortgage: { rate: null, ltv: 80, years: 30, advisor: "", phone: "", url: "" },

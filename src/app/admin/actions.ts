@@ -533,7 +533,7 @@ export async function saveReviewsAction(_p: WebState, fd: FormData): Promise<Web
   if (rating !== null && (rating < 1 || rating > 5)) return { error: "Hodnocení musí být mezi 1 a 5." };
   if (httpUrl(url) === null) return { error: "Odkaz na Google musí začínat https://." };
   const items = parseRows<Record<string, unknown>>(fd, "items")
-    .map((r) => ({ author: cut(r.author, 80), text: cut(r.text, 800), date: cut(r.date, 40), rating: Math.min(5, Math.max(1, Number(r.rating) || 5)) }))
+    .map((r) => ({ author: cut(r.author, 80), text: cut(r.text, 1500), date: cut(r.date, 40), rating: Math.min(5, Math.max(1, Number(r.rating) || 5)) }))
     .filter((r) => r.author && r.text)
     .slice(0, 12);
   setContent("reviews", { rating, count: count !== null ? Math.round(count) : null, url, items });
