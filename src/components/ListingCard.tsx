@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { Listing } from "@/lib/listings";
-import { formatPrice, mainArea, shortPlace } from "@/lib/format";
+import { approxCzk, formatPrice, mainArea, shortPlace } from "@/lib/format";
+import { eurRate } from "@/lib/rates";
 import { COUNTRIES, OFFERS } from "@/lib/codebook";
 import { IconArea, IconPin } from "./icons";
 
-export function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
+export async function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
   const img = l.images[0];
+  const czk = approxCzk(l, l.currency === "EUR" ? await eurRate() : null, true);
   const area = mainArea(l);
   return (
     <Link href={`/nemovitost/${l.slug}`} className="card" data-reserved={l.status === "reserved" ? "true" : undefined}>
@@ -26,7 +28,14 @@ export function ListingCard({ l, priority = false }: { l: Listing; priority?: bo
         {l.offer === "rent" ? (
           <span className="chip chip-right">{OFFERS.rent}</span>
         ) : null}
-        <span className="card-price tnum">{formatPrice(l)}</span>
+        <span className="card-price tnum">
+          {formatPrice(l)}
+          {l.currency === "EUR" && !l.price_hidden && l.price ? (
+            <small className="card-czk">
+              {czk ? `${czk} · ` : ""}platba v eurech
+            </small>
+          ) : null}
+        </span>
       </div>
       <div className="card-body">
         <h3 className="card-title">{l.title}</h3>

@@ -175,6 +175,18 @@ function migrate(db: DatabaseSync) {
   CREATE INDEX IF NOT EXISTS deals_broker ON deals(broker_id, signed_at);
 
   -- Money spent: tied to a listing it is taken off that listing's commission before the split.
+  -- Internal only: the commission the office expects from a listing before any deal exists.
+  -- Kept out of the listings table so it can never reach the web, the feeds or the portals.
+  CREATE TABLE IF NOT EXISTS listing_forecast (
+    listing_id   INTEGER PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE,
+    seller_mode  TEXT NOT NULL DEFAULT 'pct',
+    seller_value REAL,
+    buyer_mode   TEXT NOT NULL DEFAULT 'czk',
+    buyer_value  REAL,
+    note         TEXT,
+    updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
   CREATE TABLE IF NOT EXISTS costs (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     broker_id   INTEGER NOT NULL REFERENCES users(id),

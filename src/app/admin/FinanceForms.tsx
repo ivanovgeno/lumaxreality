@@ -232,6 +232,53 @@ function CostLines() {
 
 /* ---------- deal ---------- */
 
+/** Inside the listing editor: the commission the office expects, before any deal. Never shown on the web. */
+export function ExpectedCommission({
+  initial,
+  price,
+  currency,
+  eurRate,
+  sharePct,
+}: {
+  initial: { seller_mode: CommissionMode; seller_value: number | null; buyer_mode: CommissionMode; buyer_value: number | null; note: string | null } | null;
+  price: number | null;
+  currency: PriceCurrency;
+  eurRate: number | null;
+  sharePct: number;
+}) {
+  const [sellerMode, setSellerMode] = useState<CommissionMode>(initial?.seller_mode ?? "pct");
+  const [sellerVal, setSellerVal] = useState(initial?.seller_value ? String(initial.seller_value).replace(".", ",") : "");
+  const [buyerMode, setBuyerMode] = useState<CommissionMode>(initial?.buyer_mode ?? "czk");
+  const [buyerVal, setBuyerVal] = useState(initial?.buyer_value ? String(initial.buyer_value).replace(".", ",") : "");
+  const s = commissionCzk(sellerMode, parse(sellerVal), price, currency, eurRate);
+  const b = commissionCzk(buyerMode, parse(buyerVal), price, currency, eurRate);
+  const gross = (s ?? 0) + (b ?? 0);
+  return (
+    <fieldset className="adm-card adm-expect">
+      <legend>Očekávaná provize</legend>
+      <p className="adm-lock">Jen pro kancelář: nikde na webu ani na portálech se nezobrazí.</p>
+      <p className="adm-hint">
+        Kolik z této zakázky čekáme. Ve Výkonu se ukáže jako očekávaný výdělek a do výsledků se nepočítá. Jakmile zapíšete
+        skutečný obchod, nahradí ho skutečná čísla. Procenta se počítají z ceny uložené v inzerátu{" "}
+        {price ? `(${nf.format(price)} ${currency === "EUR" ? "€" : "Kč"})` : ""}.
+      </p>
+      <div className="adm-grid2">
+        <CommissionField side="exp_seller" label="Od prodávajícího" mode={sellerMode} setMode={setSellerMode} value={sellerVal} setValue={setSellerVal} czk={s} priceMissing={!price} />
+        <CommissionField side="exp_buyer" label="Od kupujícího" mode={buyerMode} setMode={setBuyerMode} value={buyerVal} setValue={setBuyerVal} czk={b} priceMissing={!price} />
+      </div>
+      {gross > 0 ? (
+        <p className="adm-expect-sum tnum">
+          Očekáváme <strong>{kc(gross)}</strong> · podíl makléře {sharePct} % ≈ {kc((gross * sharePct) / 100)} (před odečtem nákladů)
+        </p>
+      ) : null}
+      <label className="field-l">
+        <span>Poznámka</span>
+        <input name="exp_note" defaultValue={initial?.note ?? ""} placeholder="např. ústně domluveno 3 %, smlouva se podepíše v březnu" />
+      </label>
+    </fieldset>
+  );
+}
+
 function CommissionField({
   side,
   label,
@@ -242,7 +289,7 @@ function CommissionField({
   czk,
   priceMissing,
 }: {
-  side: "seller" | "buyer";
+  side: string;
   label: string;
   mode: CommissionMode;
   setMode: (m: CommissionMode) => void;

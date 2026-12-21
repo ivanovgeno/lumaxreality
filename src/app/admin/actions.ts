@@ -23,6 +23,8 @@ import {
   updateUser,
   type Role, OWNER_FIELDS, PUBLIC_FIELDS, RECORD_FIELDS, type ProfileField } from "@/lib/users";
 import { dataDir } from "@/lib/db";
+import { saveForecast } from "@/lib/forecast";
+import { isMode, type CommissionMode } from "@/lib/commission";
 import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
 import { syncAll, syncListing } from "@/lib/portals";
 import { getLead, setLeadHandled } from "@/lib/leads";
@@ -209,7 +211,28 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
     return { error: `Soubory se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
   }
 
+  // expected commission: internal, stored apart from the listing
+  const fcNum = (k: string) => {
+    const n = Number(String(fd.get(k) ?? "").replace(/[\s\u00a0]/g, "").replace(",", "."));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const fcMode = (k: string, dflt: CommissionMode) => (isMode(fd.get(k)) ? (fd.get(k) as CommissionMode) : dflt);
+  for (const k of ["exp_seller_value", "exp_buyer_value"]) {
+    const raw = String(fd.get(k) ?? "").trim();
+    if (raw && fcNum(k) === null) return { error: "Očekávaná provize: pište částku nebo procento jako číslo." };
+  }
+  const forecast = {
+    seller_mode: fcMode("exp_seller_mode", "pct"),
+    seller_value: fcNum("exp_seller_value"),
+    buyer_mode: fcMode("exp_buyer_mode", "czk"),
+    buyer_value: fcNum("exp_buyer_value"),
+    note: str(fd.get("exp_note")),
+  };
+  if (forecast.seller_mode === "pct" && (forecast.seller_value ?? 0) > 100) return { error: "Očekávaná provize: procento musí být do 100." };
+  if (forecast.buyer_mode === "pct" && (forecast.buyer_value ?? 0) > 100) return { error: "Očekávaná provize: procento musí být do 100." };
+
   const saved = saveListing(input);
+  if (fd.has("exp_seller_value")) saveForecast(saved.id, forecast);
   setImages(saved.id, [...kept, ...uploaded.map((url) => ({ url, alt: title }))]);
   setImages(saved.id, [...keptPlans, ...uploadedPlans.map((url) => ({ url, alt: `Půdorys – ${title}` }))], "plan");
   await syncListing(saved.id);
@@ -437,9 +460,9 @@ export async function setStatusAction(fd: FormData) {
   const me = await requireUser();
   const l = getListing(Number(fd.get("id")));
   const status = String(fd.get("status"));
-  if (!l || !canEdit(me, l) || !["active", "reserved", "sold"].includes(status)) return;
-  setListingStatus(l.id, status as "active" | "reserved" | "sold");
-  await syncListing(l.id); // reserved stays on the portals, realised is taken off
+  if (!l || !canEdit(me, l) || !["active", "reserved", "sold", "paused", "cancelled"].includes(status)) return;
+  setListingStatus(l.id, status as "active" | "reserved" | "sold" | "paused" | "cancelled");
+  await syncListing(l.id); // reserved stays on the portals; realised, odloženo and storno are taken off
   revalidatePath("/", "layout");
   redirect(`/admin/inzeraty/${l.id}?stav=${status}`);
 }

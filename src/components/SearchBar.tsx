@@ -3,6 +3,8 @@ import { IconHome, IconPin, IconTag, IconWallet } from "./icons";
 
 const PRICES_CZK = [2_000_000, 4_000_000, 6_000_000, 8_000_000, 10_000_000, 15_000_000];
 const PRICES_EUR = [50_000, 100_000, 150_000, 250_000, 400_000];
+const TOP_CZK = 15_000_000;
+const TOP_EUR = 400_000;
 
 export type SearchValues = { offer?: string; category?: string; place?: string; price?: string; dostupnost?: string };
 
@@ -87,6 +89,7 @@ export function SearchBar({
                   do {(p / 1_000_000).toLocaleString("cs-CZ")} mil. Kč
                 </option>
               ))}
+              <option value={`CZK:${TOP_CZK}+`}>nad {(TOP_CZK / 1_000_000).toLocaleString("cs-CZ")} mil. Kč</option>
             </optgroup>
           ) : null}
           {eg ? (
@@ -96,6 +99,7 @@ export function SearchBar({
                   do {p.toLocaleString("cs-CZ")} €
                 </option>
               ))}
+              <option value={`EUR:${TOP_EUR}+`}>nad {TOP_EUR.toLocaleString("cs-CZ")} €</option>
             </optgroup>
           ) : null}
         </select>

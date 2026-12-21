@@ -27,7 +27,14 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
   // this page is Egypt only, whatever the query says
   const place = values.place?.startsWith("EG:") ? values.place : undefined;
   const price = values.price?.startsWith("EUR:") ? values.price : undefined;
-  const egFilter = { ...filter, country: "EG" as const, city: place ? filter.city : undefined, priceMax: price ? filter.priceMax : undefined };
+  const egFilter = {
+    ...filter,
+    country: "EG" as const,
+    city: place ? filter.city : undefined,
+    priceMax: price ? filter.priceMax : undefined,
+    priceMin: price ? filter.priceMin : undefined,
+    priceCurrency: price ? ("EUR" as const) : undefined,
+  };
   const all = findListings({ country: "EG" });
   const sale = findListings(egFilter);
   const filtered = Object.keys(sp).length > 0;

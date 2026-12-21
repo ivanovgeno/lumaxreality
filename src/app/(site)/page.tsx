@@ -142,61 +142,83 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="o-nas">
-        <div className="wrap about about-team">
-          {/* place for the whole-team photo; until it exists the slot shows the logo */}
+      <section className="section about-x" aria-labelledby="o-nas">
+        <div className="wrap">
+          {/* whole-team photo goes here; until it exists the frame shows the logo */}
           <figure className="team-photo" data-empty="true">
             <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} loading="lazy" />
+            <figcaption>Tým LUMAX Reality</figcaption>
           </figure>
-          <div>
-            <h2 id="o-nas">Vaše nemovitost v profesionálních rukou</h2>
+
+          <div className="about-intro">
+            <div>
+              <p className="eyebrow">O nás</p>
+              <h2 id="o-nas">Vaše nemovitost v profesionálních rukou</h2>
+            </div>
             <div className="prose">
-              <p>
-                Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji. Náš tým
-                tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému klientovi.
+              <p className="lead">
+                Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji. Náš tým tvoří
+                makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému klientovi.
               </p>
               <p>
-                Trh dobře známe hlavně v okolí Jaroměře, Dvora Králové nad Labem, Hradce Králové, Náchoda a Trutnova. Umíme
-                proto odhadnout potenciál každé nemovitosti a zvolit pro ni správnou prodejní strategii.
-              </p>
-              <p>
-                Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby
-                mezi ostatními nabídkami vynikla. Makléřům pomáhá vlastní marketingový tým: profesionální fotografie,
-                videoprohlídky, záběry z dronu, home staging, půdorysy, cílená reklama na sociálních sítích a prezentace na
-                hlavních realitních portálech.
-              </p>
-              <p>
-                Spolupracujeme s prověřenými advokáty, finančními poradci a dalšími odborníky, aby byl obchod bezpečný a hladký,
-                od první schůzky a stanovení ceny přes podpis smluv až po předání nemovitosti. Dostanete{" "}
-                <strong>kompletní realitní servis od A do Z</strong>.
-              </p>
-              <p>
-                Druhým trhem je pro nás <strong>Egypt</strong>. Klientům, kteří chtějí apartmán nebo vilu u Rudého moře,
-                ukážeme nemovitosti osobně i na videu, vysvětlíme celý postup koupě a zajistíme právní kontrolu.
+                Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
+                ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první
+                schůzky a stanovení ceny přes podpis smluv až po předání nemovitosti.
               </p>
             </div>
+          </div>
+
+          <ul className="pillars">
+            <li>
+              <span className="pillar-n tnum">01</span>
+              <h3>Znalost regionu</h3>
+              <p>
+                Trh dobře známe hlavně v okolí Jaroměře, Dvora Králové nad Labem, Hradce Králové, Náchoda a Trutnova. Umíme proto
+                odhadnout potenciál nemovitosti a zvolit správnou prodejní strategii.
+              </p>
+            </li>
+            <li>
+              <span className="pillar-n tnum">02</span>
+              <h3>Vlastní marketingový tým</h3>
+              <p>
+                Profesionální fotografie, videoprohlídky, záběry z dronu, home staging, půdorysy, cílená reklama na sociálních sítích
+                a prezentace na hlavních realitních portálech.
+              </p>
+            </li>
+            <li>
+              <span className="pillar-n tnum">03</span>
+              <h3>Prověření partneři</h3>
+              <p>
+                Spolupracujeme s prověřenými advokáty, finančními poradci a dalšími odborníky, aby byl obchod bezpečný a hladký.
+              </p>
+            </li>
+            <li>
+              <span className="pillar-n tnum">04</span>
+              <h3>Egypt</h3>
+              <p>
+                Apartmány a vily u Rudého moře ukážeme osobně i na videu, vysvětlíme celý postup koupě a zajistíme právní kontrolu.
+              </p>
+            </li>
+          </ul>
+
+          <div className="about-foot">
             <div className="areas" aria-label="Lokality">
-              {["Jaroměř", "Dvůr Králové n. L.", "Hradec Králové", "Náchod", "Trutnov", "Hurghada", "Sahl Hasheesh", "El Gouna"].map(
-                (a) => (
-                  <span key={a}>{a}</span>
-                ),
-              )}
+              {["Jaroměř", "Dvůr Králové n. L.", "Hradec Králové", "Náchod", "Trutnov", "Hurghada", "Sahl Hasheesh", "El Gouna"].map((a) => (
+                <span key={a}>{a}</span>
+              ))}
             </div>
-          <aside className="broker" aria-label="Kontakt na makléře">
-            <div className="name">{CONTACT.person}</div>
-            <div className="role">{CONTACT.role}</div>
-            <a className="row tnum" href={CONTACT.phoneHref}>
-              <IconPhone /> {CONTACT.phone}
-            </a>
-            <a className="row" href={`mailto:${CONTACT.email}`}>
-              <IconMail /> {CONTACT.email}
-            </a>
-            <address>
-              {CONTACT.company}
-              <br />
-              {CONTACT.street}, {CONTACT.city}
-            </address>
-          </aside>
+            <div className="about-contact">
+              <div>
+                <strong>{CONTACT.person}</strong>
+                <span>{CONTACT.role}</span>
+              </div>
+              <a className="tnum" href={CONTACT.phoneHref}>
+                <IconPhone /> {CONTACT.phone}
+              </a>
+              <a href={`mailto:${CONTACT.email}`}>
+                <IconMail /> {CONTACT.email}
+              </a>
+            </div>
           </div>
         </div>
       </section>

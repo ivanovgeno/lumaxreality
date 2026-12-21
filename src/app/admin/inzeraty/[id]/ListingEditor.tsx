@@ -17,6 +17,10 @@ import {
 import type { Listing } from "@/lib/listings";
 import { IconDown, IconTrash, IconUp } from "@/components/icons";
 import { MatterportField, PlansField, VideoField } from "./MediaFields";
+import { ExpectedCommission } from "../../FinanceForms";
+import type { CommissionMode } from "@/lib/commission";
+
+export type ForecastDraft = { seller_mode: CommissionMode; seller_value: number | null; buyer_mode: CommissionMode; buyer_value: number | null; note: string | null } | null;
 
 type Draft = Partial<Listing>;
 
@@ -52,7 +56,23 @@ function Input({ name, label, value, type = "text", hint, required, inputMode }:
 
 export type BrokerOption = { id: number; name: string; phone: string; active: number };
 
-export function ListingEditor({ l, isOwner, me, brokers }: { l: Draft; isOwner: boolean; me: BrokerOption; brokers: BrokerOption[] }) {
+export function ListingEditor({
+  l,
+  isOwner,
+  me,
+  brokers,
+  forecast,
+  eurRate,
+  sharePct,
+}: {
+  l: Draft;
+  isOwner: boolean;
+  me: BrokerOption;
+  brokers: BrokerOption[];
+  forecast: ForecastDraft;
+  eurRate: number | null;
+  sharePct: number;
+}) {
   const [state, action, pending] = useActionState<SaveState, FormData>(saveListingAction, null);
   const [images, setImages] = useState<{ url: string; alt?: string | null }[]>(l.images?.map((i) => ({ url: i.url, alt: i.alt })) ?? []);
   const [newFiles, setNewFiles] = useState<string[]>([]);
@@ -144,6 +164,8 @@ export function ListingEditor({ l, isOwner, me, brokers }: { l: Draft; isOwner: 
           <input type="checkbox" name="price_hidden" defaultChecked={!!l.price_hidden} /> Neuvádět cenu („Cena na vyžádání“)
         </label>
       </fieldset>
+
+      <ExpectedCommission initial={forecast} price={l.price ?? null} currency={l.currency === "EUR" ? "EUR" : "CZK"} eurRate={eurRate} sharePct={sharePct} />
 
       <fieldset className="adm-card">
         <legend>Lokalita</legend>

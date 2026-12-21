@@ -25,6 +25,9 @@ import { BrokerBars, CostBars, MonthlyChart } from "../Charts";
 import { CostAddForm } from "../FinanceForms";
 import { deleteCostAction, payoutAction } from "../finance-actions";
 import { IconPlus } from "@/components/icons";
+import { forecastRows } from "@/lib/forecast";
+import { eurRate } from "@/lib/rates";
+import { STATUSES } from "@/lib/codebook";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Výkon a provize · Administrace", robots: { index: false } };
@@ -63,6 +66,8 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
     .map((l) => ({ id: l.id, label: `${l.number} · ${l.title.length > 50 ? l.title.slice(0, 48) + "…" : l.title}` }));
   const q = (p: Period) => `/admin/vykon?obdobi=${p}${owner && brokerId ? `&makler=${brokerId}` : ""}`;
   const personal = !!brokerId;
+  const expected = forecastRows(brokerId, await eurRate());
+  const exp = expected.reduce((a, r) => ({ gross: a.gross + r.gross, net: a.net + r.net, broker: a.broker + r.broker_amount, office: a.office + r.office_amount }), { gross: 0, net: 0, broker: 0, office: 0 });
 
   return (
     <>
@@ -151,6 +156,89 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
             <small>čistá provize / proběhlé prohlídky</small>
           </div>
         </dl>
+
+        <section className="adm-sec adm-expected" aria-labelledby="ocek-h">
+          <div className="viz-head">
+            <h2 id="ocek-h">
+              Očekávaný výdělek <span className="adm-tag">zatím nepotvrzeno</span>
+            </h2>
+            <p className="adm-hint">
+              Z rozjednaných zakázek, u kterých je v inzerátu zadaná očekávaná provize a ještě nemají zapsaný obchod. Do výsledků výše se
+              nepočítá. Platí pro dnešek, ne pro vybrané období.
+            </p>
+          </div>
+          {expected.length ? (
+            <>
+              <dl className="adm-kpis adm-kpis-expected tnum">
+                <div>
+                  <dt>Očekávaná provize</dt>
+                  <dd>{money(exp.gross)}</dd>
+                  <small>
+                    {expected.length} {expected.length === 1 ? "zakázka" : expected.length <= 4 ? "zakázky" : "zakázek"}
+                  </small>
+                </div>
+                <div>
+                  <dt>Po odečtu nákladů</dt>
+                  <dd>{money(exp.net)}</dd>
+                  <small>náklady už zapsané u zakázek</small>
+                </div>
+                <div data-key="broker">
+                  <dt>{personal ? "Očekávaný podíl makléře" : "Očekávané podíly makléřů"}</dt>
+                  <dd>{money(exp.broker)}</dd>
+                  <small>podle dnešního podílu makléře</small>
+                </div>
+                <div>
+                  <dt>Očekávaně kanceláři</dt>
+                  <dd>{money(exp.office)}</dd>
+                  <small>zbytek po podílu makléře</small>
+                </div>
+              </dl>
+              <div className="adm-table-wrap">
+                <table className="adm-table tnum">
+                  <thead>
+                    <tr>
+                      <th scope="col">Zakázka</th>
+                      <th scope="col">Stav</th>
+                      {!personal ? <th scope="col">Makléř</th> : null}
+                      <th scope="col" className="r">Provize</th>
+                      <th scope="col" className="r">Náklady</th>
+                      <th scope="col" className="r">Makléři</th>
+                      <th scope="col" className="r">Kanceláři</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {expected.map((r) => (
+                      <tr key={r.listing.id}>
+                        <td>
+                          <Link href={`/admin/inzeraty/${r.listing.id}`}>
+                            {r.listing.number} · {r.listing.title.length > 46 ? r.listing.title.slice(0, 44) + "…" : r.listing.title}
+                          </Link>
+                          {r.incomplete ? <small className="adm-hint"> · doplňte cenu nebo kurz, částka je neúplná</small> : null}
+                        </td>
+                        <td>
+                          <span className="adm-status" data-status={r.listing.status}>
+                            {STATUSES[r.listing.status]}
+                          </span>
+                        </td>
+                        {!personal ? <td>{r.listing.broker_name}</td> : null}
+                        <td className="r">{money(r.gross)}</td>
+                        <td className="r">{r.costs ? `−${money(r.costs)}` : "–"}</td>
+                        <td className="r">
+                          {money(r.broker_amount)} <small className="adm-hint">({r.share_pct} %)</small>
+                        </td>
+                        <td className="r">{money(r.office_amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <p className="adm-empty">
+              Zatím nic. Očekávanou provizi zadáte v inzerátu v sekci <strong>Očekávaná provize</strong>.
+            </p>
+          )}
+        </section>
 
         <section className="adm-sec viz-sec" aria-labelledby="graf-h">
           <div className="viz-head">

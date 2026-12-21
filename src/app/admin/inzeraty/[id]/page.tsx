@@ -9,6 +9,9 @@ import { deleteListingAction, setStatusAction, syncListingAction } from "../../a
 import { canEdit, isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
 import { ListingEditor } from "./ListingEditor";
+import { getForecast } from "@/lib/forecast";
+import { eurRate as todayEurRate } from "@/lib/rates";
+import { getUser } from "@/lib/users";
 import { CostAddForm, ViewingAddForm } from "../../FinanceForms";
 import { DocUploadForm } from "../../DocForms";
 import { deleteDocAction } from "../../doc-actions";
@@ -44,6 +47,10 @@ export default async function EditListing({
   const receipts = receiptsByCost(costs.map((c) => c.id));
   const batches = batchSizes(costs.map((c) => c.id));
   const done = views.filter((v) => v.status === "done").length;
+  const fc = l ? getForecast(l.id) : null;
+  const forecast = fc ? { seller_mode: fc.seller_mode, seller_value: fc.seller_value, buyer_mode: fc.buyer_mode, buyer_value: fc.buyer_value, note: fc.note } : null;
+  const rate = await todayEurRate();
+  const sharePct = (l?.broker_id ? getUser(l.broker_id)?.commission_share : me.commission_share) ?? 50;
 
   return (
     <>
@@ -58,7 +65,11 @@ export default async function EditListing({
               ? "Označeno jako rezervované. Na webu je to vidět na kartě i v detailu, na portálech inzerát zůstává."
               : stav === "sold"
                 ? "Realizováno. Inzerát zmizel z nabídky, je na stránce Realizováno a stáhl se z portálů."
-                : "Zpátky v nabídce jako volné."}
+                : stav === "paused"
+                  ? "Odloženo. Inzerát zmizel z webu i z portálů, v administraci zůstává."
+                  : stav === "cancelled"
+                    ? "Storno. Inzerát zmizel z webu i z portálů a jeho očekávaná provize se už nepočítá."
+                    : "Zpátky v nabídce jako volné."}
           </p>
         ) : null}
         {ulozeno ? (
@@ -67,7 +78,7 @@ export default async function EditListing({
           </p>
         ) : null}
         <div className="adm-edit">
-          <ListingEditor key={l?.updated_at ?? "novy"} l={l ?? {}} isOwner={owner} me={meOpt} brokers={brokers} />
+          <ListingEditor key={l?.updated_at ?? "novy"} l={l ?? {}} isOwner={owner} me={meOpt} brokers={brokers} forecast={forecast} eurRate={rate} sharePct={sharePct} />
           {l ? (
             <aside className="adm-side">
               <div className="adm-card">
@@ -78,6 +89,8 @@ export default async function EditListing({
                       ["active", "Volné", "V nabídce, na webu i na portálech"],
                       ["reserved", "Rezervováno", "Zůstává v nabídce s výrazným štítkem"],
                       ["sold", "Realizováno", "Přesune se na stránku Realizováno, stáhne se z portálů"],
+                      ["paused", "Odloženo", "Jen interně: zmizí z webu i portálů, později obnovíte"],
+                      ["cancelled", "Storno", "Jen interně: zakázka padla, zmizí z webu i portálů"],
                     ] as const
                   ).map(([k, label, hint]) => (
                     <form key={k} action={setStatusAction}>
@@ -90,8 +103,12 @@ export default async function EditListing({
                     </form>
                   ))}
                 </div>
-                {l.status === "draft" || l.status === "archived" ? (
-                  <p className="adm-hint">Inzerát je teď {l.status === "draft" ? "rozpracovaný" : "v archivu"} a na webu není vidět.</p>
+                {l.status === "draft" || l.status === "archived" || l.status === "paused" || l.status === "cancelled" ? (
+                  <p className="adm-hint">
+                    Inzerát je teď{" "}
+                    {l.status === "draft" ? "rozpracovaný" : l.status === "archived" ? "v archivu" : l.status === "paused" ? "odložený" : "stornovaný"} a na
+                    webu ani na portálech není vidět.
+                  </p>
                 ) : null}
               </div>
               <div className="adm-card">

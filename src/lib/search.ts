@@ -18,12 +18,17 @@ export function parseSearch(sp: RawParams) {
     if (rest.length) city = rest.join(":");
   }
   let priceMax: number | undefined;
+  let priceMin: number | undefined;
+  let priceCurrency: "CZK" | "EUR" | undefined;
   const price = one(sp.price);
   if (price) {
-    const [cur, n] = price.split(":");
-    const v = Number(n);
+    const [cur, n = ""] = price.split(":");
+    const over = n.endsWith("+"); // "EUR:400000+" = above 400 000 €
+    const v = Number(over ? n.slice(0, -1) : n);
     if (Number.isFinite(v) && v > 0) {
-      priceMax = v;
+      if (over) priceMin = v;
+      else priceMax = v;
+      priceCurrency = cur === "EUR" ? "EUR" : "CZK";
       if (!country) country = cur === "EUR" ? "EG" : "CZ";
     }
   }
@@ -33,7 +38,7 @@ export function parseSearch(sp: RawParams) {
   // availability: everything on offer, only free, or only reserved
   const dostupnost = one(sp.dostupnost) === "volne" || one(sp.dostupnost) === "rezervovane" ? one(sp.dostupnost) : undefined;
   const statuses: ListingFilter["statuses"] = dostupnost === "volne" ? ["active"] : dostupnost === "rezervovane" ? ["reserved"] : undefined;
-  const filter: ListingFilter = { offer, category, country, city, priceMax, sort, q, statuses };
+  const filter: ListingFilter = { offer, category, country, city, priceMax, priceMin, priceCurrency, sort, q, statuses };
   return { filter, values: { offer, category, place, price, sort, country, q, dostupnost } };
 }
 

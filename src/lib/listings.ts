@@ -84,6 +84,9 @@ export type ListingFilter = {
   category?: Category;
   city?: string;
   priceMax?: number;
+  priceMin?: number;
+  /** the currency the price limits are in; listings priced in another currency are left out */
+  priceCurrency?: "CZK" | "EUR";
   q?: string;
   statuses?: Status[];
   featured?: boolean;
@@ -108,6 +111,8 @@ export function findListings(f: ListingFilter = {}): Listing[] {
   if (f.featured) where.push("featured = 1");
   if (f.brokerId) (where.push("broker_id = ?"), args.push(f.brokerId));
   if (f.priceMax) (where.push("(price IS NULL OR price <= ?)"), args.push(f.priceMax));
+  if (f.priceMin) (where.push("price >= ?"), args.push(f.priceMin));
+  if ((f.priceMax || f.priceMin) && f.priceCurrency) (where.push("currency = ?"), args.push(f.priceCurrency));
   if (f.q) {
     where.push("(title LIKE ? OR city LIKE ? OR district LIKE ? OR number LIKE ?)");
     const q = `%${f.q}%`;
@@ -154,7 +159,7 @@ export function getListing(id: number): Listing | null {
 
 export function allListings(brokerId?: number): Listing[] {
   ensureSeeded();
-  return (db().prepare(`SELECT * FROM listings ${brokerId ? "WHERE broker_id = ?" : ""} ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserved' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END, number DESC`).all(...(brokerId ? [brokerId] : [])) as unknown as Row[]).map((r) => hydrate(r));
+  return (db().prepare(`SELECT * FROM listings ${brokerId ? "WHERE broker_id = ?" : ""} ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserved' THEN 1 WHEN 'draft' THEN 2 WHEN 'paused' THEN 3 WHEN 'sold' THEN 4 ELSE 5 END, number DESC`).all(...(brokerId ? [brokerId] : [])) as unknown as Row[]).map((r) => hydrate(r));
 }
 
 export function cities(country?: Country): string[] {

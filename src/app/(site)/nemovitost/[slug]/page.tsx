@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findListings, getListingBySlug, type Listing } from "@/lib/listings";
-import { formatArea, formatPrice, kindLabel, mainArea, place } from "@/lib/format";
+import { approxCzk, formatArea, formatPrice, kindLabel, mainArea, place } from "@/lib/format";
+import { eurRate } from "@/lib/rates";
 import {
   CONDITIONS,
   CONSTRUCTIONS,
@@ -10,8 +11,7 @@ import {
   FEATURES,
   FURNISHED,
   OWNERSHIPS,
-  STATUSES,
-} from "@/lib/codebook";
+  STATUSES, VISIBLE_STATUSES } from "@/lib/codebook";
 import { Gallery } from "@/components/Gallery";
 import { TourViewer } from "@/components/TourViewer";
 import { isPdf, matterportEmbed, matterportId, videoSource } from "@/lib/media";
@@ -24,7 +24,8 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
-const visible = (l: Listing | null) => l && l.status !== "draft" && l.status !== "archived";
+// whitelist: a new internal status (odloženo, storno…) must never open a public page
+const visible = (l: Listing | null) => l && VISIBLE_STATUSES.includes(l.status);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const l = getListingBySlug((await params).slug);
@@ -45,6 +46,8 @@ export default async function Detail({ params }: Params) {
   if (!visible(l)) notFound();
   const x = l!;
   const sold = x.status === "sold";
+  const rate = x.currency === "EUR" ? await eurRate() : null;
+  const czk = approxCzk(x, rate);
   const video = videoSource(x.video_url);
   const ownVideo = x.video_file;
   const mp = matterportId(x.tour_url);
@@ -248,6 +251,16 @@ export default async function Detail({ params }: Params) {
           <div className="price-box">
             <div className="label">{sold ? STATUSES.sold : x.status === "reserved" ? "Rezervováno" : "Cena"}</div>
             <div className="price tnum">{formatPrice(x)}</div>
+            {x.currency === "EUR" && !x.price_hidden && x.price ? (
+              <div className="price-eur">
+                <span className="pay-eur">Platba v eurech</span>
+                {czk ? (
+                  <span className="tnum">
+                    {czk} <small>orientačně podle kurzu ČNB {rate!.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })} Kč/€</small>
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
             {x.price_note ? <div className="note">{x.price_note}</div> : null}
             <div className="num tnum">Číslo zakázky {x.number}</div>
           </div>

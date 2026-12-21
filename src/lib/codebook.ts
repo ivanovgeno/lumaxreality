@@ -22,9 +22,16 @@ export const STATUSES = {
   active: "Aktivní",
   reserved: "Rezervováno",
   sold: "Realizováno",
+  paused: "Odloženo",
+  cancelled: "Storno",
   archived: "Archiv",
 } as const;
 export type Status = keyof typeof STATUSES;
+
+/** Statuses that exist only inside the office: never on the web, in the feeds or on the portals. */
+export const INTERNAL_STATUSES: Status[] = ["draft", "paused", "cancelled", "archived"];
+/** What the public detail page may show (realised listings stay as references). */
+export const VISIBLE_STATUSES: Status[] = ["active", "reserved", "sold"];
 
 export const CONDITIONS = {
   new: "Novostavba",
