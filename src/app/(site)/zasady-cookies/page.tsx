@@ -45,7 +45,7 @@ export default function Cookies() {
         <p>Některé části stránek načítáme od jiných poskytovatelů. Ti mohou zpracovávat vaši IP adresu a ukládat vlastní cookies podle svých zásad:</p>
         <ul>
           <li>
-            <strong>Mapa u nemovitosti:</strong> OpenStreetMap.
+            <strong>Mapa u nemovitosti a na stránce Kontakt:</strong> OpenStreetMap.
           </li>
           <li>
             <strong>Video u nemovitosti:</strong> YouTube v režimu se zvýšenou ochranou soukromí, Vimeo nebo náš vlastní server.

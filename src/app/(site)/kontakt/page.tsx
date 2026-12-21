@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
+import { MapFrame } from "@/components/LocationMap";
+import { ReviewsSection } from "@/components/Proof";
 import { publicBrokers, type User } from "@/lib/users";
+import { CONTACT } from "@/components/site";
+import { IconExternal, IconMail, IconPhone, IconPin } from "@/components/icons";
 
 function Socials({ b }: { b: User }) {
   const links = [
@@ -21,15 +25,16 @@ function Socials({ b }: { b: User }) {
     </span>
   );
 }
-import { CONTACT } from "@/components/site";
-import { IconMail, IconPhone, IconPin } from "@/components/icons";
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kontakt", description: "LUMAX Reality, Na Zavadilce 795, Jaroměř. +420 733 509 348." };
+
+const MAPY = "https://mapy.cz/zakladni?q=Na%20Zavadilce%20795%2C%20Jarom%C4%9B%C5%99";
+const ROUTE = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`LUMAX Reality, ${CONTACT.street}, ${CONTACT.city}`)}`;
 
 export default function Kontakt() {
   const team = publicBrokers();
   return (
+    <>
     <div className="wrap">
       <header className="page-head">
         <nav className="crumbs" aria-label="Drobečková navigace">
@@ -51,7 +56,7 @@ export default function Kontakt() {
             </a>
             <a
               className="row"
-              href="https://mapy.cz/zakladni?q=Na%20Zavadilce%20795%2C%20Jarom%C4%9B%C5%99"
+              href={MAPY}
               rel="noopener"
               target="_blank"
             >
@@ -70,13 +75,35 @@ export default function Kontakt() {
           <LeadForm kind="contact" />
         </div>
       </div>
-      {team.length > 1 ? (
+      <section className="section" aria-labelledby="kde" id="mapa" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <h2 id="kde">Kde nás najdete</h2>
+          <span className="rule" aria-hidden="true" />
+        </div>
+        <div className="office-map">
+          <MapFrame close spot={CONTACT.spot} place={`${CONTACT.street}, ${CONTACT.city}`} />
+          <div className="loc-note">
+            <span>
+              {CONTACT.street}, {CONTACT.city}
+            </span>
+            <span className="office-links">
+              <a href={MAPY} target="_blank" rel="noopener">
+                Otevřít na Mapy.cz <IconExternal />
+              </a>
+              <a href={ROUTE} target="_blank" rel="noopener">
+                Naplánovat trasu <IconExternal />
+              </a>
+            </span>
+          </div>
+        </div>
+      </section>
+      {team.length ? (
         <section className="section" aria-labelledby="tym" style={{ paddingTop: 0 }}>
           <div className="section-head">
             <h2 id="tym">Náš tým</h2>
             <span className="rule" aria-hidden="true" />
           </div>
-          <ul className="team">
+          <ul className="team" data-solo={team.length === 1 ? "true" : undefined}>
             {team.map((b) => (
               <li key={b.id}>
                 {b.photo_url ? <img src={b.photo_url} alt={b.name} loading="lazy" /> : <span className="team-ph" aria-hidden="true">{b.name.slice(0, 1)}</span>}
@@ -94,5 +121,7 @@ export default function Kontakt() {
         </section>
       ) : null}
     </div>
+    <ReviewsSection />
+    </>
   );
 }

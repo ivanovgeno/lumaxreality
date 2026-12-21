@@ -4578,12 +4578,12 @@ video.media-frame[data-shape="portrait"] {
   background: var(--ink-3);
 }
 .loc-map iframe {
-  /* 60px taller and pulled up: the embed's zoom buttons (which would not react) stay out of view, the attribution stays */
+  /* 72px taller and pulled up: the embed's zoom buttons (which would not react) stay out of view, the attribution stays */
   position: absolute;
-  top: -60px;
+  top: -72px;
   left: 0;
   width: 100%;
-  height: calc(100% + 60px);
+  height: calc(100% + 72px);
   border: 0;
   pointer-events: none;
   /* light OpenStreetMap tiles toned to the dark site */
@@ -4592,7 +4592,7 @@ video.media-frame[data-shape="portrait"] {
 .loc-mark {
   position: absolute;
   left: 50%;
-  top: calc(50% - 30px);
+  top: calc(50% - 36px);
   pointer-events: none;
 }
 .loc-map[data-exact="true"] .loc-mark {
@@ -5219,4 +5219,45 @@ video.media-frame[data-shape="portrait"] {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ---------- contact: office map, team of one ---------- */
+
+.office-map {
+  display: grid;
+  gap: var(--s-3);
+}
+.office-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+@media (min-width: 900px) {
+  .office-map .loc-map {
+    aspect-ratio: 21 / 8;
+  }
+  /* one broker so far: photo beside the text, not a lonely card in an empty row */
+  .team[data-solo="true"] {
+    grid-template-columns: 1fr;
+  }
+  .team[data-solo="true"] li {
+    grid-template-columns: 280px 1fr;
+    column-gap: clamp(32px, 4vw, 56px);
+    grid-auto-rows: max-content;
+    align-content: center;
+    font-size: 16px;
+  }
+  .team[data-solo="true"] li > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .team[data-solo="true"] li > img,
+  .team[data-solo="true"] li > .team-ph {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    margin-bottom: 0;
+  }
+  .team[data-solo="true"] strong {
+    font-size: 24px;
+  }
 }

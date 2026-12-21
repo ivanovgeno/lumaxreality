@@ -7,6 +7,7 @@ export const CONTACT = {
   email: "dlabola@lumaxreality.cz",
   street: "Na Zavadilce 795",
   city: "551 01 Jaroměř",
+  spot: { lat: 50.3455485, lng: 15.910449, exact: true }, // the office on Google Maps
   ico: "24983748",
   instagram: "https://www.instagram.com/lumaxreality.cz/",
   // empty = the icon is not shown; fill in the profile links when they are known
