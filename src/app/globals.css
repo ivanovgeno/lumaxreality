@@ -4994,9 +4994,9 @@ video.media-frame[data-shape="portrait"] {
 .case-quote {
   margin: var(--s-6) 0 0;
   padding: var(--s-5) var(--s-6);
-  border-left: 2px solid var(--gold);
+  border: 1px solid var(--line);
   background: var(--ink-2);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
 }
 .case-quote p {
   font-family: var(--font-display);
