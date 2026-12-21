@@ -135,15 +135,19 @@ export function ListingEditor({
           </label>
           <Select name="disposition" label="Dispozice" value={l.disposition} options={DISPOSITIONS} empty="—" />
         </div>
+        {country === "EG" ? (
+          <label className="adm-check adm-flag">
+            <input type="checkbox" name="cz_seller" defaultChecked={!!l.cz_seller} />
+            <span>
+              <strong>Přímo od českého prodávajícího</strong>
+              <small>Na webu se u nabídky ukáže zlatý štítek „Český majitel“.</small>
+            </span>
+          </label>
+        ) : null}
         <label className="field-l">
           <span>Popis</span>
           <textarea name="description" defaultValue={l.description ?? ""} rows={10} />
         </label>
-        {country === "EG" ? (
-          <label className="adm-check">
-            <input type="checkbox" name="cz_seller" defaultChecked={!!l.cz_seller} /> Přímo od českého prodávajícího (štítek „Český majitel“ na webu)
-          </label>
-        ) : null}
         {isOwner ? (
           <label className="adm-check">
             <input type="checkbox" name="featured" defaultChecked={!!l.featured} /> Doporučená nabídka (přednost na úvodní stránce)

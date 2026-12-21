@@ -4296,3 +4296,18 @@ video.media-frame[data-shape="portrait"] {
   font-size: 13px;
   font-weight: 700;
 }
+.adm-flag {
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-sm);
+  background: rgba(219, 194, 148, 0.05);
+}
+.adm-flag span {
+  display: grid;
+  gap: 2px;
+}
+.adm-flag small {
+  font-size: 12px;
+  color: var(--text-3);
+}

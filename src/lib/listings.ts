@@ -320,7 +320,7 @@ export function ensureSeeded() {
       features: (s.features as Feature[]) ?? [],
       year_built: (s.year_built as number) ?? null,
       featured: (s.featured as number) ?? 0,
-      cz_seller: 0,
+      cz_seller: s.cz_seller ? 1 : 0,
       portals: s.country === "EG" ? ["sreality", "idnes", "feed", "propertyfinder"] : ["sreality", "idnes", "feed"],
       published_at: published,
       closed_at: status === "sold" ? published : null,
