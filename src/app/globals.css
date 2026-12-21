@@ -772,6 +772,7 @@ p {
   gap: 8px;
 }
 .card-title {
+  font-family: var(--font); /* listing names read as text, in Montserrat like the rest of the body copy */
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
