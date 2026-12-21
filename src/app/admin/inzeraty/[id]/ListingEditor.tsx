@@ -139,6 +139,11 @@ export function ListingEditor({
           <span>Popis</span>
           <textarea name="description" defaultValue={l.description ?? ""} rows={10} />
         </label>
+        {country === "EG" ? (
+          <label className="adm-check">
+            <input type="checkbox" name="cz_seller" defaultChecked={!!l.cz_seller} /> Přímo od českého prodávajícího (štítek „Český majitel“ na webu)
+          </label>
+        ) : null}
         {isOwner ? (
           <label className="adm-check">
             <input type="checkbox" name="featured" defaultChecked={!!l.featured} /> Doporučená nabídka (přednost na úvodní stránce)

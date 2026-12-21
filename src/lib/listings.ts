@@ -45,6 +45,8 @@ export type Listing = {
   video_url: string | null;
   tour_url: string | null;
   featured: number;
+  /** Egypt: sold directly by a Czech owner (a label on the card and the detail) */
+  cz_seller: number;
   broker_id: number | null;
   broker_name: string;
   broker_phone: string;
@@ -212,7 +214,7 @@ const COLUMNS = [
   "hide_street", "lat", "lng", "price", "currency", "price_unit", "price_note", "price_hidden", "title", "description",
   "title_en", "description_en", "area_usable", "area_plot", "area_built", "disposition", "floor", "floors_total",
   "condition", "construction", "ownership", "energy_class", "furnished", "features", "year_built", "video_url",
-  "tour_url", "video_file", "video_orientation", "featured", "broker_id", "broker_name", "broker_phone", "broker_email", "portals", "published_at", "closed_at",
+  "tour_url", "video_file", "video_orientation", "featured", "cz_seller", "broker_id", "broker_name", "broker_phone", "broker_email", "portals", "published_at", "closed_at",
 ] as const;
 
 function toDb(input: ListingInput): Record<string, unknown> {
@@ -318,6 +320,7 @@ export function ensureSeeded() {
       features: (s.features as Feature[]) ?? [],
       year_built: (s.year_built as number) ?? null,
       featured: (s.featured as number) ?? 0,
+      cz_seller: 0,
       portals: s.country === "EG" ? ["sreality", "idnes", "feed", "propertyfinder"] : ["sreality", "idnes", "feed"],
       published_at: published,
       closed_at: status === "sold" ? published : null,

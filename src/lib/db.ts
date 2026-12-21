@@ -248,6 +248,7 @@ function migrate(db: DatabaseSync) {
   add("images", "kind", "TEXT NOT NULL DEFAULT 'photo'"); // photo | plan (floor plan, image or PDF)
   add("listings", "video_file", "TEXT");
   add("listings", "video_orientation", "TEXT NOT NULL DEFAULT 'landscape'"); // landscape (16:9) | portrait (9:16) // uploaded video under /media, besides or instead of video_url
+  add("listings", "cz_seller", "INTEGER NOT NULL DEFAULT 0"); // Egypt: sold directly by a Czech owner
   add("costs", "batch", "TEXT");
   add("costs", "vat_rate", "INTEGER NOT NULL DEFAULT 0"); // 21 | 12 | 0
   add("costs", "vat", "INTEGER NOT NULL DEFAULT 0"); // VAT in CZK; amount stays the base without VAT

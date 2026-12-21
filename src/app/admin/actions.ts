@@ -183,6 +183,7 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
     tour_url: tourUrl,
     // only the owner decides what is featured on the homepage
     featured: isOwner(me) ? (fd.get("featured") === "on" ? 1 : 0) : (existing?.featured ?? 0),
+    cz_seller: country === "EG" && fd.get("cz_seller") === "on" ? 1 : 0,
     broker_id: broker.id,
     broker_name: broker.name,
     broker_phone: broker.phone,

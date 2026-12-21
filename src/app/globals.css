@@ -4274,3 +4274,25 @@ video.media-frame[data-shape="portrait"] {
   font-weight: 700;
   color: var(--gold);
 }
+
+/* ---------- Egypt: sold directly by a Czech owner ---------- */
+
+.chip-cz {
+  top: 42px;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b0b0b;
+  font-weight: 700;
+}
+.cz-seller {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--s-3);
+  padding: 4px 12px;
+  border-radius: var(--pill);
+  background: var(--gold);
+  color: #0b0b0b;
+  font-size: 13px;
+  font-weight: 700;
+}

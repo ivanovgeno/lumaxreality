@@ -22,6 +22,11 @@ export async function ListingCard({ l, priority = false }: { l: Listing; priorit
           />
         ) : null}
         <span className="chip">{COUNTRIES[l.country]}</span>
+        {l.country === "EG" && l.cz_seller ? (
+          <span className="chip chip-cz" title="Přímo od českého prodávajícího">
+            Český majitel
+          </span>
+        ) : null}
         {l.status === "reserved" ? (
           <span className="reserved-band">Rezervováno</span>
         ) : null}

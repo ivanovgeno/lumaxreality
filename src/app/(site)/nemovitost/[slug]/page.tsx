@@ -123,6 +123,7 @@ export default async function Detail({ params }: Params) {
               <p>{x.offer === "rent" ? "Tuto nemovitost jsme už pronajali." : "Tuto nemovitost jsme už prodali."} Podívejte se na aktuální nabídku.</p>
             </div>
           ) : null}
+          {x.country === "EG" && x.cz_seller ? <p className="cz-seller">Přímo od českého prodávajícího</p> : null}
           <h1>{x.title}</h1>
           <p className="where">
             <IconPin /> {place(x)}
