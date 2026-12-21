@@ -12,6 +12,8 @@ type Props = {
   submitLabel?: string;
   withProperty?: boolean;
   doneText?: string;
+  /** reserved listing: the buyer can ask for similar offers by e-mail (a separate, unticked consent) */
+  offerSimilar?: boolean;
 };
 
 export function LeadForm({
@@ -21,6 +23,7 @@ export function LeadForm({
   submitLabel = "Odeslat",
   withProperty = false,
   doneText = "Děkujeme, zprávu máme. Ozveme se vám co nejdříve.",
+  offerSimilar = false,
 }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitLead, null);
   const f = state?.fields ?? {};
@@ -84,6 +87,12 @@ export function LeadForm({
         <span>Zpráva</span>
         <textarea name="message" defaultValue={f.message ?? defaultMessage} />
       </label>
+      {offerSimilar ? (
+        <label className="consent">
+          <input type="checkbox" name="similar" defaultChecked={f.similar === "on"} />
+          <span>Posílejte mi e-mailem i podobné nabídky. Odhlásit se můžete jedním kliknutím v každém e-mailu.</span>
+        </label>
+      ) : null}
       <label className="consent">
         <input type="checkbox" name="consent" />
         <span>

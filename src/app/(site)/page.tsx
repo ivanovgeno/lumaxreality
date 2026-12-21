@@ -5,6 +5,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
 import { CONTACT } from "@/components/site";
 import { IconArrow, IconCheck, IconMail, IconPhone, IconPin } from "@/components/icons";
+import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
 
 export const dynamic = "force-dynamic";
 
@@ -130,6 +131,9 @@ export default function Home() {
                 Odhad ceny zdarma
               </Link>
             </div>
+            <Link href="/jak-prodavame" className="link-arrow sell-more">
+              Jak prodáváme <IconArrow />
+            </Link>
           </div>
           <ul className="service-list">
             {SERVICES.map((s) => (
@@ -141,6 +145,8 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      <ReelsSection />
 
       <section className="section about-x" aria-labelledby="o-nas">
         <div className="wrap">
@@ -167,6 +173,8 @@ export default function Home() {
               </p>
             </div>
           </div>
+
+          <Stats className="stats-band" />
 
           <ul className="pillars">
             <li>
@@ -222,6 +230,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <ReviewsSection />
     </>
   );
 }

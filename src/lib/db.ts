@@ -260,6 +260,38 @@ function migrate(db: DatabaseSync) {
     archived INTEGER NOT NULL DEFAULT 0,
     message TEXT
   )`);
+  db.exec(`
+  -- Editable web content (reviews, figures, reels, mortgage calculator, case study): key -> JSON
+  CREATE TABLE IF NOT EXISTS site_content (
+    key        TEXT PRIMARY KEY,
+    value      TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- Buyers who asked to be told about new listings matching a search ("hlídací pes")
+  CREATE TABLE IF NOT EXISTS watchdogs (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    email        TEXT NOT NULL COLLATE NOCASE,
+    name         TEXT,
+    query        TEXT NOT NULL,                 -- the /nabidka search string, e.g. country=CZ&category=house
+    label        TEXT NOT NULL,                 -- human summary of the search
+    source       TEXT NOT NULL DEFAULT 'search',-- search | reserved (asked on a reserved listing)
+    listing_id   INTEGER REFERENCES listings(id) ON DELETE SET NULL,
+    token        TEXT NOT NULL UNIQUE,          -- unsubscribe link
+    active       INTEGER NOT NULL DEFAULT 1,
+    last_sent_at TEXT,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS watchdogs_active ON watchdogs(active, email);
+
+  -- Place names turned into map coordinates once (OpenStreetMap Nominatim), so a page view never waits twice
+  CREATE TABLE IF NOT EXISTS geocode_cache (
+    q          TEXT PRIMARY KEY,
+    lat        REAL,
+    lng        REAL,
+    at         TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  `);
   add("costs", "batch", "TEXT");
   add("costs", "vat_rate", "INTEGER NOT NULL DEFAULT 0"); // 21 | 12 | 0
   add("costs", "vat", "INTEGER NOT NULL DEFAULT 0"); // VAT in CZK; amount stays the base without VAT

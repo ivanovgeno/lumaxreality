@@ -6,6 +6,8 @@ import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
 import { eurRate } from "@/lib/rates";
+import { WatchdogForm } from "@/components/WatchdogForm";
+import { cleanQuery, describeQuery } from "@/lib/watchdogs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -35,6 +37,7 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
   const avail = (d?: string) => `/nabidka${withParams(base, { dostupnost: d })}`;
   const countryTab = (c?: "CZ" | "EG") =>
     withParams(base, { country: c, place: undefined, price: undefined, offer: c === "EG" ? undefined : base.offer });
+  const watchQuery = cleanQuery({ ...values, country: values.country ?? filter.country });
   const heading =
     filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v Česku" : "Nabídka nemovitostí";
 
@@ -112,6 +115,9 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
           </Link>
         </div>
       )}
+      <div className="watchdog-wrap">
+        <WatchdogForm key={watchQuery} query={watchQuery} label={describeQuery(watchQuery)} />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,92 @@
+import "server-only";
+import { db } from "./db";
+
+/* Web content the office edits in the admin (Administrace → Web). Nothing here is invented:
+   every block stays hidden on the website until the office fills it in. */
+
+export type Review = { author: string; rating: number; text: string; date: string };
+export type Reviews = { rating: number | null; count: number | null; url: string; items: Review[] };
+
+export type Stat = { value: string; label: string };
+
+/** url: an uploaded video under /media, or an Instagram / TikTok / YouTube link */
+export type Reel = { url: string; title: string };
+
+export type Mortgage = {
+  rate: number | null; // % p.a., the calculator stays hidden until it is set
+  ltv: number; // default loan-to-value, %
+  years: number;
+  advisor: string;
+  phone: string;
+  url: string;
+};
+
+export type CaseStudy = {
+  listing_id: number | null; // a realised listing whose photos and video tell the story
+  title: string;
+  story: string;
+  before: string[]; // photos before the preparation
+  facts: Stat[]; // e.g. "34 dní" / "od zveřejnění po rezervaci"
+  quote: string;
+  quote_author: string;
+};
+
+type Shape = { reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy };
+
+const DEFAULTS: Shape = {
+  reviews: { rating: null, count: null, url: "", items: [] },
+  stats: [],
+  reels: [],
+  mortgage: { rate: null, ltv: 80, years: 30, advisor: "", phone: "", url: "" },
+  case: { listing_id: null, title: "", story: "", before: [], facts: [], quote: "", quote_author: "" },
+};
+
+export type ContentKey = keyof Shape;
+
+export function getContent<K extends ContentKey>(key: K): Shape[K] {
+  const row = db().prepare("SELECT value FROM site_content WHERE key = ?").get(key) as { value: string } | undefined;
+  if (!row) return structuredClone(DEFAULTS[key]);
+  try {
+    const v = JSON.parse(row.value);
+    const d = DEFAULTS[key];
+    return (Array.isArray(d) ? (Array.isArray(v) ? v : d) : { ...d, ...v }) as Shape[K];
+  } catch {
+    return structuredClone(DEFAULTS[key]);
+  }
+}
+
+export function setContent<K extends ContentKey>(key: K, value: Shape[K]) {
+  db()
+    .prepare(
+      "INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+    )
+    .run(key, JSON.stringify(value));
+}
+
+/** Monthly annuity payment. */
+export function monthlyPayment(loan: number, ratePct: number, years: number): number {
+  const n = years * 12;
+  const r = ratePct / 100 / 12;
+  if (!r) return loan / n;
+  return (loan * r) / (1 - Math.pow(1 + r, -n));
+}
+
+/* ---------- reels: what a pasted link points to ---------- */
+
+export type ReelSource =
+  | { kind: "file"; src: string }
+  | { kind: "instagram"; embed: string; href: string }
+  | { kind: "tiktok"; embed: string; href: string }
+  | { kind: "youtube"; embed: string; href: string };
+
+export function reelSource(url: string): ReelSource | null {
+  const u = url.trim();
+  if (u.startsWith("/media/")) return { kind: "file", src: u };
+  const ig = u.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|reels|p)\/([\w-]+)/i);
+  if (ig) return { kind: "instagram", embed: `https://www.instagram.com/reel/${ig[1]}/embed`, href: `https://www.instagram.com/reel/${ig[1]}/` };
+  const tt = u.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/i);
+  if (tt) return { kind: "tiktok", embed: `https://www.tiktok.com/embed/v2/${tt[1]}`, href: u };
+  const yt = u.match(/(?:youtube\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/)|youtu\.be\/)([\w-]{11})/i);
+  if (yt) return { kind: "youtube", embed: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1&autoplay=1`, href: `https://www.youtube.com/shorts/${yt[1]}` };
+  return null;
+}

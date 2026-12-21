@@ -18,7 +18,11 @@ import { isPdf, matterportEmbed, matterportId, videoSource } from "@/lib/media";
 import { getUser } from "@/lib/users";
 import { LeadForm } from "@/components/LeadForm";
 import { ListingCard } from "@/components/ListingCard";
-import { IconCheck, IconMail, IconPhone, IconPin, IconPlay } from "@/components/icons";
+import { IconCheck, IconCube, IconMail, IconPhone, IconPin, IconPlay } from "@/components/icons";
+import { LocationMap } from "@/components/LocationMap";
+import { MortgageCalc } from "@/components/MortgageCalc";
+import { mapSpot } from "@/lib/geocode";
+import { getContent, monthlyPayment } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -51,12 +55,20 @@ export default async function Detail({ params }: Params) {
   const video = videoSource(x.video_url);
   const ownVideo = x.video_file;
   const mp = matterportId(x.tour_url);
-  const jumps = [
-    ownVideo || video ? { href: "#video", label: "Video" } : null,
-    x.tour_url ? { href: "#prohlidka-3d", label: "3D prohlídka" } : null,
-    x.plans.length ? { href: "#pudorys", label: x.plans.length > 1 ? `Půdorysy (${x.plans.length})` : "Půdorys" } : null,
-  ].filter((j): j is { href: string; label: string } => !!j);
   const broker = x.broker_id ? getUser(x.broker_id) : null;
+  const spot = await mapSpot(x);
+  // mortgage: Czech sale with a public total price, once the office has set the rate
+  const m = getContent("mortgage");
+  const mortgage =
+    !sold && x.country === "CZ" && x.offer === "sale" && x.currency === "CZK" && x.price_unit === "total" && x.price && !x.price_hidden && m.rate
+      ? { ...m, rate: m.rate, price: x.price }
+      : null;
+  const jumps = [
+    x.plans.length ? { href: "#pudorys", label: x.plans.length > 1 ? `Půdorysy (${x.plans.length})` : "Půdorys" } : null,
+    spot ? { href: "#mapa", label: "Mapa" } : null,
+    mortgage ? { href: "#hypoteka", label: "Hypotéka" } : null,
+  ].filter((j): j is { href: string; label: string } => !!j);
+  const fromMonthly = mortgage ? monthlyPayment((mortgage.price * mortgage.ltv) / 100, mortgage.rate, mortgage.years) : null;
 
   const params_: [string, string | null][] = [
     ["Číslo zakázky", x.number],
@@ -107,6 +119,20 @@ export default async function Detail({ params }: Params) {
         <div className="gallery-wrap">
           <Gallery images={x.images} title={x.title} />
           {x.status === "reserved" ? <span className="reserved-band">Rezervováno</span> : null}
+          {ownVideo || video || x.tour_url ? (
+            <div className="gallery-media">
+              {ownVideo || video ? (
+                <a href="#video">
+                  <IconPlay /> Video
+                </a>
+              ) : null}
+              {x.tour_url ? (
+                <a href="#prohlidka-3d">
+                  <IconCube /> 3D prohlídka
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -160,40 +186,6 @@ export default async function Detail({ params }: Params) {
             </nav>
           ) : null}
 
-          <div className="prose">
-            {x.description
-              .split(/\n{2,}|\n/)
-              .filter(Boolean)
-              .map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-          </div>
-
-          {x.features.length ? (
-            <>
-              <h2>Vybavení</h2>
-              <div className="feature-tags">
-                {x.features.map((f) => (
-                  <span key={f}>
-                    <IconCheck /> {FEATURES[f]}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : null}
-
-          <h2>Parametry</h2>
-          <dl className="params tnum">
-            {params_
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-          </dl>
-
           {ownVideo || video ? (
             <section id="video" className="media-sec" aria-labelledby="video-h">
               <h2 id="video-h">Video</h2>
@@ -235,6 +227,40 @@ export default async function Detail({ params }: Params) {
             </section>
           ) : null}
 
+          <div className="prose">
+            {x.description
+              .split(/\n{2,}|\n/)
+              .filter(Boolean)
+              .map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+          </div>
+
+          {x.features.length ? (
+            <>
+              <h2>Vybavení</h2>
+              <div className="feature-tags">
+                {x.features.map((f) => (
+                  <span key={f}>
+                    <IconCheck /> {FEATURES[f]}
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          <h2>Parametry</h2>
+          <dl className="params tnum">
+            {params_
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+
           {x.plans.length ? (
             <section id="pudorys" className="media-sec" aria-labelledby="plan-h">
               <h2 id="plan-h">{x.plans.length > 1 ? "Půdorysy" : "Půdorys"}</h2>
@@ -256,6 +282,10 @@ export default async function Detail({ params }: Params) {
               </ul>
             </section>
           ) : null}
+          {spot ? <LocationMap spot={spot} place={place(x)} country={x.country} /> : null}
+          {mortgage ? (
+            <MortgageCalc price={mortgage.price} rate={mortgage.rate} ltv={mortgage.ltv} years={mortgage.years} advisor={mortgage.advisor} phone={mortgage.phone} url={mortgage.url} />
+          ) : null}
         </article>
 
         <aside className="aside">
@@ -273,6 +303,11 @@ export default async function Detail({ params }: Params) {
               </div>
             ) : null}
             {x.price_note ? <div className="note">{x.price_note}</div> : null}
+            {fromMonthly ? (
+              <a className="price-mortgage tnum" href="#hypoteka">
+                Splátka hypotéky cca {Math.round(fromMonthly).toLocaleString("cs-CZ")} Kč měsíčně
+              </a>
+            ) : null}
             <div className="num tnum">Číslo zakázky {x.number}</div>
           </div>
           {!sold ? (
@@ -294,6 +329,7 @@ export default async function Detail({ params }: Params) {
                 listingId={x.id}
                 defaultMessage={x.status === "reserved" ? `Dobrý den, nemovitost č. ${x.number} je rezervovaná. Pokud by se uvolnila, mám zájem.` : `Dobrý den, mám zájem o nemovitost č. ${x.number}. Prosím o více informací.`}
                 submitLabel="Odeslat poptávku"
+                offerSimilar={x.status === "reserved"}
               />
             </div>
           ) : (

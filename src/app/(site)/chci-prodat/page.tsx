@@ -2,21 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
 import { CONTACT } from "@/components/site";
-import { IconCheck, IconPhone } from "@/components/icons";
+import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
+import { SELL_STEPS as STEPS } from "@/components/sell-steps";
+import { ReviewsSection, Stats } from "@/components/Proof";
+
+// reviews and figures come from the admin, so the page renders per request
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Chci prodat nemovitost",
   description: "Prodej nebo pronájem nemovitosti s LUMAX Reality: odhad ceny zdarma, profesionální foto a video, inzerce na všech portálech.",
 };
 
-const STEPS = [
-  ["Schůzka a odhad ceny", "Přijedeme, nemovitost projdeme a podle prodaných nemovitostí v okolí navrhneme reálnou cenu."],
-  ["Příprava", "Prověříme dokumenty a katastr, doporučíme drobné úpravy, případně home staging."],
-  ["Foto, video, dron", "Nemovitost nafotí a natočí náš vlastní tým. Připravíme půdorysy a podle potřeby virtuální prohlídku."],
-  ["Inzerce", "Inzerát zveřejníme na webu, na Sreality, iDNES a dalších portálech a spustíme kampaň na sociálních sítích."],
-  ["Prohlídky a vyjednávání", "Zájemce prověříme, prohlídky vedeme my a o každé nabídce víte hned."],
-  ["Smlouvy a předání", "Kupní smlouvu, úschovu i návrh na vklad zajistí ověřený advokát. Předání nemovitosti sepíšeme s vámi."],
-];
 
 export default function ChciProdat() {
   return (
@@ -32,11 +29,15 @@ export default function ChciProdat() {
             Nemovitost připravíme, nafotíme, natočíme a nabídneme těm správným lidem. Vy víte o každém kroku a nic
             nepodepisujete naslepo.
           </p>
+          <Link href="/jak-prodavame" className="link-arrow">
+            Podívejte se, jak prodáváme <IconArrow />
+          </Link>
         </div>
       </section>
 
       <div className="wrap two-col section">
         <section aria-labelledby="postup">
+          <Stats className="stats-top" />
           <h2 id="postup" className="h2">
             Jak prodej probíhá
           </h2>
@@ -69,6 +70,7 @@ export default function ChciProdat() {
           </a>
         </aside>
       </div>
+      <ReviewsSection />
     </>
   );
 }

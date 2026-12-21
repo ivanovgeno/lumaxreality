@@ -493,3 +493,113 @@ export async function poskiSourceAction(fd: FormData) {
   }
   revalidatePath(`/admin/inzeraty/${id}`);
 }
+
+/* ---------- web content (owner): reviews, figures, reels, mortgage calculator, case study ---------- */
+
+export type WebState = { error?: string; ok?: string; before?: string[] } | null;
+
+const parseRows = <T,>(fd: FormData, key: string): T[] => {
+  try {
+    const v = JSON.parse(String(fd.get(key) ?? "[]"));
+    return Array.isArray(v) ? (v as T[]) : [];
+  } catch {
+    return [];
+  }
+};
+const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+const httpUrl = (v: string) => (v && !/^https?:\/\//i.test(v) ? null : v);
+const webDone = (msg: string): WebState => {
+  revalidatePath("/", "layout");
+  return { ok: msg };
+};
+
+export async function saveReviewsAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const rating = num(fd.get("rating"));
+  const count = num(fd.get("count"));
+  const url = cut(fd.get("url"), 500);
+  if (rating !== null && (rating < 1 || rating > 5)) return { error: "Hodnocení musí být mezi 1 a 5." };
+  if (httpUrl(url) === null) return { error: "Odkaz na Google musí začínat https://." };
+  const items = parseRows<Record<string, unknown>>(fd, "items")
+    .map((r) => ({ author: cut(r.author, 80), text: cut(r.text, 800), date: cut(r.date, 40), rating: Math.min(5, Math.max(1, Number(r.rating) || 5)) }))
+    .filter((r) => r.author && r.text)
+    .slice(0, 12);
+  setContent("reviews", { rating, count: count !== null ? Math.round(count) : null, url, items });
+  return webDone("Recenze jsou uložené.");
+}
+
+export async function saveStatsAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const rows = parseRows<Record<string, unknown>>(fd, "items")
+    .map((r) => ({ value: cut(r.value, 24), label: cut(r.label, 70) }))
+    .filter((r) => r.value && r.label);
+  if (rows.length > 6) return { error: "Na web se vejdou nejvýš 4 až 6 čísel." };
+  setContent("stats", rows);
+  return webDone("Čísla jsou uložená.");
+}
+
+export async function saveReelsAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent, reelSource } = await import("@/lib/content");
+  const rows = parseRows<Record<string, unknown>>(fd, "items")
+    .map((r) => ({ url: cut(r.url, 500), title: cut(r.title, 80) }))
+    .filter((r) => r.url);
+  const bad = rows.find((r) => !reelSource(r.url));
+  if (bad) return { error: `Tento odkaz neumíme přehrát: ${bad.url}. Vložte odkaz na reel z Instagramu, video z TikToku nebo YouTube Shorts, nebo video nahrajte.` };
+  setContent("reels", rows.slice(0, 8));
+  return webDone("Videa jsou uložená.");
+}
+
+export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const rate = num(fd.get("rate"));
+  const ltv = num(fd.get("ltv")) ?? 80;
+  const years = num(fd.get("years")) ?? 30;
+  const url = cut(fd.get("url"), 500);
+  if (rate !== null && (rate <= 0 || rate > 20)) return { error: "Sazba musí být mezi 0 a 20 %." };
+  if (ltv < 50 || ltv > 90) return { error: "Výše úvěru musí být mezi 50 a 90 % ceny." };
+  if (![15, 20, 25, 30].includes(years)) return { error: "Doba splácení: 15, 20, 25 nebo 30 let." };
+  if (httpUrl(url) === null) return { error: "Odkaz na poradce musí začínat https://." };
+  setContent("mortgage", { rate, ltv, years, advisor: cut(fd.get("advisor"), 80), phone: cut(fd.get("phone"), 30), url });
+  return webDone(rate ? "Kalkulačka je uložená a zobrazuje se u českých nabídek na prodej." : "Uloženo. Bez sazby se kalkulačka na webu nezobrazí.");
+}
+
+export async function saveCaseAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const listingId = num(fd.get("listing_id"));
+  if (listingId && !getListing(listingId)) return { error: "Vybraná nemovitost neexistuje." };
+  const kept = parseRows<string>(fd, "before").filter((u) => typeof u === "string" && u.startsWith("/media/"));
+  const added = await storeUploads(fd.getAll("before_files") as File[]);
+  const facts = parseRows<Record<string, unknown>>(fd, "facts")
+    .map((r) => ({ value: cut(r.value, 24), label: cut(r.label, 70) }))
+    .filter((r) => r.value && r.label)
+    .slice(0, 4);
+  setContent("case", {
+    listing_id: listingId || null,
+    title: cut(fd.get("title"), 120),
+    story: cut(fd.get("story"), 3000),
+    before: [...kept, ...added].slice(0, 6),
+    facts,
+    quote: cut(fd.get("quote"), 600),
+    quote_author: cut(fd.get("quote_author"), 80),
+  });
+  return { ...webDone("Příklad prodeje je uložený."), before: [...kept, ...added].slice(0, 6) };
+}
+
+export async function watchdogActiveAction(fd: FormData) {
+  await requireOwner();
+  const { setWatchdogActive } = await import("@/lib/watchdogs");
+  setWatchdogActive(Number(fd.get("id")), fd.get("active") === "1");
+  revalidatePath("/admin/poptavky");
+}
+
+export async function watchdogSentAction(fd: FormData) {
+  await requireOwner();
+  const { markSent } = await import("@/lib/watchdogs");
+  markSent(Number(fd.get("id")));
+  revalidatePath("/admin/poptavky");
+}

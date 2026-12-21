@@ -16,6 +16,10 @@ export default function Gdpr() {
           proto, abychom vyřídili váš dotaz nebo poptávku.
         </p>
         <p>
+          Pokud si zapnete upozornění na nové nabídky, zpracováváme váš e-mail a parametry hledání na základě vašeho souhlasu, dokud
+          upozornění nezrušíte. Zrušit ho můžete odkazem v každém e-mailu.
+        </p>
+        <p>
           Údaje nepředáváme třetím stranám pro marketing. Kdykoli můžete požádat o jejich výpis, opravu nebo výmaz na{" "}
           <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
         </p>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { User } from "@/lib/users";
 import { logout } from "./actions";
 
-type Section = "inzeraty" | "poptavky" | "vykon" | "makleri" | "ucet";
+type Section = "inzeraty" | "poptavky" | "vykon" | "makleri" | "web" | "ucet";
 
 export function AdminNav({ active, user }: { active: Section; user: User }) {
   const cur = (s: Section) => (active === s ? "page" : undefined);
@@ -25,6 +25,11 @@ export function AdminNav({ active, user }: { active: Section; user: User }) {
           {user.role === "owner" ? (
             <Link href="/admin/makleri" aria-current={cur("makleri")}>
               Makléři
+            </Link>
+          ) : null}
+          {user.role === "owner" ? (
+            <Link href="/admin/web" aria-current={cur("web")}>
+              Web
             </Link>
           ) : null}
           <Link href="/" target="_blank">

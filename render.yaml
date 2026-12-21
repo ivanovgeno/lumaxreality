@@ -36,3 +36,13 @@ services:
         sync: false
       - key: POSKI_SOFTWARE_KEY
         sync: false
+      # Hlídací pes: daily e-mail with new listings (POST /hlidaci-pes/odeslat with this token from a scheduler)
+      - key: WATCHDOG_TOKEN
+        generateValue: true
+      # E-mails through Resend (resend.com); without them the office sends by hand from Administrace → Poptávky
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false

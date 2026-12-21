@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { allLeads } from "@/lib/leads";
 import { AdminNav } from "../AdminNav";
-import { leadHandledAction } from "../actions";
+import { leadHandledAction, watchdogActiveAction, watchdogSentAction } from "../actions";
+import { allWatchdogs, digest, mailConfigured, newMatches } from "@/lib/watchdogs";
+import { eurRate } from "@/lib/rates";
 import { isOwner, requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,13 @@ export default async function Poptavky() {
   const owner = isOwner(me);
   const leads = allLeads(owner ? undefined : me.id);
   const open = leads.filter((l) => !l.handled).length;
+  const rate = owner ? await eurRate() : null;
+  const dogs = owner ? allWatchdogs().map((w) => ({ w, fresh: w.active ? newMatches(w, rate) : [] })) : [];
+  const activeDogs = dogs.filter((d) => d.w.active);
+  // buyer database: how many people wait for each kind of property
+  const demand = Object.entries(
+    activeDogs.reduce<Record<string, number>>((acc, d) => ((acc[d.w.label] = (acc[d.w.label] ?? 0) + 1), acc), {}),
+  ).sort((a, b) => b[1] - a[1]);
   return (
     <>
       <AdminNav active="poptavky" user={me} />
@@ -59,6 +68,77 @@ export default async function Poptavky() {
             );
           })}
         </ul>
+
+        {owner ? (
+          <section className="adm-dogs" aria-labelledby="hlidaci-psi">
+            <div className="adm-head">
+              <h2 id="hlidaci-psi">Hlídací psi</h2>
+              <span className="tnum">{activeDogs.length} {activeDogs.length === 1 ? "aktivní zájemce" : activeDogs.length >= 2 && activeDogs.length <= 4 ? "aktivní zájemci" : "aktivních zájemců"}</span>
+            </div>
+            <p className="adm-hint">
+              Kupující, kteří chtějí dostávat nové nabídky podle svého hledání nebo podobné jako rezervovaná nemovitost.{" "}
+              {mailConfigured()
+                ? "E-maily se posílají automaticky každý den."
+                : "Automatické e-maily zatím nejsou zapnuté, nabídky můžete poslat tlačítkem Napsat e-mail."}
+            </p>
+            {demand.length ? (
+              <ul className="adm-demand">
+                {demand.slice(0, 8).map(([label, n]) => (
+                  <li key={label}>
+                    <strong className="tnum">{n}</strong> {label}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {!dogs.length ? <p className="adm-empty">Zatím nikdo. Formulář je pod výsledky hledání v Nabídce a u rezervovaných nemovitostí.</p> : null}
+            <ul className="adm-leads">
+              {dogs.map(({ w, fresh }) => {
+                const mail = fresh.length ? digest(w, fresh) : null;
+                return (
+                  <li key={w.id} data-handled={w.active ? "false" : "true"}>
+                    <div className="adm-lead-head">
+                      <span className="adm-status" data-status={w.active ? "active" : "archived"}>
+                        {w.source === "reserved" ? "Podobné nabídky" : "Hledání"}
+                      </span>
+                      <strong>{w.email}</strong>
+                      <time className="tnum">{w.created_at.slice(0, 16)}</time>
+                      {fresh.length ? <span className="adm-hint tnum">{fresh.length} nových nabídek k odeslání</span> : null}
+                    </div>
+                    <div className="adm-lead-body">
+                      <Link href={`/nabidka?${w.query}`} target="_blank">
+                        {w.label}
+                      </Link>
+                      {w.name ? <span>{w.name}</span> : null}
+                      {w.last_sent_at ? <span className="tnum">Naposledy posláno {w.last_sent_at.slice(0, 16)}</span> : null}
+                    </div>
+                    <div className="adm-inline-row">
+                      {mail ? (
+                        <>
+                          <a className="btn btn-gold adm-sm" href={`mailto:${w.email}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text)}`}>
+                            Napsat e-mail
+                          </a>
+                          <form action={watchdogSentAction}>
+                            <input type="hidden" name="id" value={w.id} />
+                            <button className="btn btn-line adm-sm" type="submit">
+                              Označit jako odesláno
+                            </button>
+                          </form>
+                        </>
+                      ) : null}
+                      <form action={watchdogActiveAction}>
+                        <input type="hidden" name="id" value={w.id} />
+                        <input type="hidden" name="active" value={w.active ? "0" : "1"} />
+                        <button className="btn btn-line adm-sm" type="submit">
+                          {w.active ? "Vypnout" : "Znovu zapnout"}
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </main>
     </>
   );

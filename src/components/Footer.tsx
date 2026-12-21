@@ -42,6 +42,7 @@ export function Footer() {
             <ul>
               <li><Link href="/chci-prodat">Chci prodat nemovitost</Link></li>
               <li><Link href="/chci-prodat#odhad">Odhad ceny zdarma</Link></li>
+              <li><Link href="/jak-prodavame">Jak prodáváme</Link></li>
               <li><Link href="/sluzby">Služby a marketing</Link></li>
               <li><a href={CONTACT.blog} rel="noopener">Realitní zpravodaj</a></li>
             </ul>
@@ -59,6 +60,8 @@ export function Footer() {
           <span>© {new Date().getFullYear()} {CONTACT.company} · IČO {CONTACT.ico}</span>
           <nav aria-label="Právní informace">
             <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
+            <Link href="/zasady-cookies">Cookies</Link>
+            <Link href="/obchodni-podminky">Obchodní podmínky</Link>
             <Link href="/admin">Administrace</Link>
           </nav>
         </div>
