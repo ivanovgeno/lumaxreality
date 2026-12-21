@@ -8,7 +8,7 @@ export const CONTACT = {
   street: "Na Zavadilce 795",
   city: "551 01 Jaroměř",
   ico: "24983748",
-  instagram: "https://www.instagram.com/lumaxreality/",
+  instagram: "https://www.instagram.com/lumaxreality.cz/",
   // empty = the icon is not shown; fill in the profile links when they are known
   facebook: "https://www.facebook.com/lumaxreality",
   tiktok: "https://www.tiktok.com/@lumaxreality.cz",
