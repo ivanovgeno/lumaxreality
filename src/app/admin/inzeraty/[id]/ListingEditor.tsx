@@ -135,6 +135,13 @@ export function ListingEditor({
           </label>
           <Select name="disposition" label="Dispozice" value={l.disposition} options={DISPOSITIONS} empty="—" />
         </div>
+        {l.status === "sold" ? (
+          <label className="field-l adm-narrow">
+            <span>Datum realizace</span>
+            <input type="month" name="closed_month" defaultValue={l.closed_at ? l.closed_at.slice(0, 7) : ""} />
+            <small>Měsíc prodeje nebo pronájmu, ukáže se na stránce Realizováno. Prázdné = bez data.</small>
+          </label>
+        ) : null}
         {country === "EG" ? (
           <label className="adm-check adm-flag">
             <input type="checkbox" name="cz_seller" defaultChecked={!!l.cz_seller} />

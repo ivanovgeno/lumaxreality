@@ -5,7 +5,8 @@ import { eurRate } from "@/lib/rates";
 import { COUNTRIES, OFFERS } from "@/lib/codebook";
 import { IconArea, IconPin } from "./icons";
 
-export async function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
+/** showCountry: off where the whole list is one country (the Egypt page, a country tab, similar listings) */
+export async function ListingCard({ l, priority = false, showCountry = true }: { l: Listing; priority?: boolean; showCountry?: boolean }) {
   const img = l.images[0];
   const guide = priceGuide(l, l.currency === "EUR" || l.country === "EG" ? await eurRate() : null, true);
   const area = mainArea(l);
@@ -21,9 +22,9 @@ export async function ListingCard({ l, priority = false }: { l: Listing; priorit
             decoding="async"
           />
         ) : null}
-        <span className="chip">{COUNTRIES[l.country]}</span>
+        {showCountry ? <span className="chip">{COUNTRIES[l.country]}</span> : null}
         {l.country === "EG" && l.cz_seller ? (
-          <span className="chip chip-cz" title="Přímo od českého prodávajícího">
+          <span className={showCountry ? "chip chip-cz" : "chip chip-cz chip-top"} title="Přímo od českého prodávajícího">
             Český majitel
           </span>
         ) : null}

@@ -128,6 +128,16 @@ export default async function Detail({ params }: Params) {
           <p className="where">
             <IconPin /> {place(x)}
           </p>
+          {/* on phones the price box sits far below, so the price is repeated under the title */}
+          <div className="price-inline tnum" aria-hidden="true">
+            <strong>{formatPrice(x)}</strong>
+            {guide ? (
+              <span>
+                {guide.approx ? `${guide.approx} · ` : ""}
+                {guide.pay.toLowerCase()}
+              </span>
+            ) : null}
+          </div>
           <dl className="facts-row tnum">
             {facts
               .filter(([, v]) => v)
@@ -300,6 +310,17 @@ export default async function Detail({ params }: Params) {
         </aside>
       </div>
 
+      {!sold ? (
+        <div className="mobile-cta">
+          <a className="btn btn-line" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
+            <IconPhone /> Zavolat
+          </a>
+          <a className="btn btn-gold" href="#poptavka">
+            {x.status === "reserved" ? "Chci být první" : "Mám zájem"}
+          </a>
+        </div>
+      ) : null}
+
       {similar.length ? (
         <section className="section-tight" aria-labelledby="podobne" style={{ paddingTop: 0 }}>
           <div className="wrap">
@@ -309,7 +330,7 @@ export default async function Detail({ params }: Params) {
             </div>
             <div className="cards">
               {similar.map((s) => (
-                <ListingCard key={s.id} l={s} />
+                <ListingCard key={s.id} l={s} showCountry={false} />
               ))}
             </div>
           </div>

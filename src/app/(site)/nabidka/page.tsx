@@ -100,7 +100,7 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
       {listings.length ? (
         <div className="cards section-tight" style={{ paddingTop: 0 }}>
           {listings.map((l, i) => (
-            <ListingCard key={l.id} l={l} priority={i < 4} />
+            <ListingCard key={l.id} l={l} priority={i < 4} showCountry={!filter.country} />
           ))}
         </div>
       ) : (

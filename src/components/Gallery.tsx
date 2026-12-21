@@ -5,6 +5,9 @@ import { IconArrow, IconArrowLeft, IconClose } from "./icons";
 
 type Img = { url: string; alt: string | null };
 
+/** 1 fotografie, 2–4 fotografie, 5 a víc fotografií */
+const photosWord = (k: number) => (k >= 1 && k <= 4 ? "fotografie" : "fotografií");
+
 export function Gallery({ images, title }: { images: Img[]; title: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const n = images.length;
@@ -34,7 +37,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
         {shown.map((im, i) => (
           <button key={im.url} type="button" onClick={() => setOpen(i)} aria-label={`Zobrazit fotografii ${i + 1} z ${n}`}>
             <img src={im.url} alt={im.alt ?? title} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
-            {i === shown.length - 1 && n > shown.length ? <span className="more tnum">+{n - shown.length} fotografií</span> : null}
+            {i === shown.length - 1 && n > shown.length ? <span className="more tnum">+{n - shown.length} {photosWord(n - shown.length)}</span> : null}
           </button>
         ))}
       </div>

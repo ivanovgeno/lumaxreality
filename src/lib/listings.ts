@@ -240,7 +240,8 @@ export function saveListing(input: ListingInput & { id?: number }): Listing {
     number,
     slug,
     ...(becomingPublic && !existing?.published_at ? { published_at: new Date().toISOString() } : {}),
-    ...(becomingClosed ? { closed_at: new Date().toISOString() } : {}),
+    // a date given by the caller (the editor, the import) wins over "today"
+    ...(becomingClosed && !("closed_at" in input) ? { closed_at: new Date().toISOString() } : {}),
     ...(input.status === "active" || input.status === "reserved" ? { closed_at: null } : {}),
   });
   if (existing) {
@@ -323,7 +324,7 @@ export function ensureSeeded() {
       cz_seller: s.cz_seller ? 1 : 0,
       portals: s.country === "EG" ? ["sreality", "idnes", "feed", "propertyfinder"] : ["sreality", "idnes", "feed"],
       published_at: published,
-      closed_at: status === "sold" ? published : null,
+      closed_at: null, // the real date of the deal is unknown for imported ones; the office fills it in
     });
     if (s.images?.length) setImages(l.id, s.images.map((p) => ({ url: imgUrl(p), alt: s.title })));
   };

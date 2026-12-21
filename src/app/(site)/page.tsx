@@ -48,7 +48,7 @@ export default function Home() {
         </Link>
         <div className="hero-center">
           <h1>
-            Reality <em>bez stresu.</em>
+            Reality <em>bez stresu</em>
           </h1>
           <SearchBar czPlaces={czPlaces} egPlaces={egPlaces} id="hero" />
         </div>

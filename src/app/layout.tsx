@@ -13,7 +13,7 @@ const site = process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "LUMAX Reality — Reality bez stresu.", template: "%s | LUMAX Reality" },
+  title: { default: "LUMAX Reality — Reality bez stresu", template: "%s | LUMAX Reality" },
   description:
     "Realitní kancelář LUMAX Reality: prodej a pronájem nemovitostí v Královéhradeckém kraji a v Egyptě (Hurghada, Sahl Hasheesh). Profesionální foto, video a kompletní servis od prvního setkání po předání.",
   openGraph: { type: "website", locale: "cs_CZ", siteName: "LUMAX Reality" },

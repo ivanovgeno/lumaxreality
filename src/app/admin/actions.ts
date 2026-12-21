@@ -143,7 +143,10 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
     return { error: "Matterport: vložte odkaz na prohlídku (my.matterport.com/show/?m=…) nebo ID modelu." };
   const tourUrl = mpId ? matterportUrl(mpId) : tourRaw;
 
+  const closedMonth = str(fd.get("closed_month"));
+  if (closedMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(closedMonth)) return { error: "Datum realizace: vyberte měsíc a rok." };
   const input: ListingInput & { id?: number } = {
+    ...(fd.has("closed_month") ? { closed_at: closedMonth ? `${closedMonth}-15T12:00:00.000Z` : null } : {}),
     id,
     status: (status in STATUSES ? status : "draft") as ListingInput["status"],
     offer: fd.get("offer") === "rent" ? "rent" : "sale",

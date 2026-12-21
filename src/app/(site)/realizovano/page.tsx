@@ -11,6 +11,8 @@ const when = (iso: string | null) => (iso ? `${MONTHS[Number(iso.slice(5, 7)) - 
 
 export default function Realizovano() {
   const done = findListings({ statuses: ["sold"] });
+  // the date column shows only once the office has filled in real dates
+  const dated = done.some((l) => l.closed_at);
   return (
     <div className="wrap">
       <header className="page-head">
@@ -28,7 +30,7 @@ export default function Realizovano() {
               <th scope="col">Lokalita</th>
               <th scope="col">Plocha</th>
               <th scope="col">Obchod</th>
-              <th scope="col">Kdy</th>
+              {dated ? <th scope="col">Kdy</th> : null}
               <th scope="col" className="r">
                 Cena
               </th>
@@ -43,7 +45,7 @@ export default function Realizovano() {
                 <td>{l.city}</td>
                 <td>{mainArea(l) ?? "—"}</td>
                 <td>{l.offer === "rent" ? "Pronajato" : "Prodáno"}</td>
-                <td>{when(l.closed_at ?? l.published_at)}</td>
+                {dated ? <td>{when(l.closed_at)}</td> : null}
                 <td className="r">{formatPrice(l)}</td>
               </tr>
             ))}

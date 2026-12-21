@@ -129,7 +129,7 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
           {sale.length ? (
             <div className="cards">
               {sale.map((l, i) => (
-                <ListingCard key={l.id} l={l} priority={i < 4} />
+                <ListingCard key={l.id} l={l} priority={i < 4} showCountry={false} />
               ))}
             </div>
           ) : (
