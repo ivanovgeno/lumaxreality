@@ -11,7 +11,7 @@ export const CONTACT = {
   instagram: "https://www.instagram.com/lumaxreality/",
   // empty = the icon is not shown; fill in the profile links when they are known
   facebook: "https://www.facebook.com/lumaxreality",
-  tiktok: process.env.NEXT_PUBLIC_TIKTOK_URL ?? "",
+  tiktok: "https://www.tiktok.com/@lumaxreality.cz",
   blog: "https://www.black-reality.cz/",
 };
 
