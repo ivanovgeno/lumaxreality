@@ -48,6 +48,7 @@ export type Deal = {
   paid_at: string | null;
   payout_at: string | null;
   note: string | null;
+  auto: number; // 1 = founded automatically when the listing was realised (see realise.ts)
   created_at: string;
 };
 

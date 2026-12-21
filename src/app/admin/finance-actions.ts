@@ -9,6 +9,8 @@ import { getListing, setListingStatus } from "@/lib/listings";
 import { db } from "@/lib/db";
 import { MAX_DOC, docMime, moveReceipts, removeFilesOf, storeDoc } from "@/lib/documents";
 import { syncListing } from "@/lib/portals";
+import { eurRate } from "@/lib/rates";
+import { creditCommission } from "@/lib/realise";
 import { isVatRate, splitVat, type VatRate } from "@/lib/cost-categories";
 import { commissionCzk, isMode, needsRate, type CommissionMode, type PriceCurrency } from "@/lib/commission";
 import {
@@ -148,6 +150,7 @@ export async function saveDealAction(_prev: FinState, fd: FormData): Promise<Fin
     paid_at: isDate(paid_at) ? paid_at : null,
     payout_at: isDate(payout_at) ? payout_at : null,
     note: str(fd.get("note")),
+    auto: 0, // saved by hand: from now on nothing recalculates it
   });
 
   // the listing follows the deal: reservation → Rezervováno, closing → Realizováno, cancelled reservation → back on offer
@@ -170,6 +173,15 @@ export async function saveDealAction(_prev: FinState, fd: FormData): Promise<Fin
   refresh(listing?.id ?? existing?.listing_id);
   if (!id) redirect(`/admin/obchody/${dealId}?ulozeno=1`);
   return { ok: "Obchod uložen." };
+}
+
+/** A listing realised earlier whose expected commission never reached the earnings. */
+export async function creditCommissionAction(fd: FormData) {
+  const me = await requireUser();
+  const l = getListing(Number(fd.get("id")));
+  if (!l || l.status !== "sold" || !canEdit(me, l)) return;
+  creditCommission(l.id, await eurRate(), me.id);
+  refresh(l.id);
 }
 
 export async function payoutAction(fd: FormData) {

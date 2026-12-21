@@ -23,7 +23,9 @@ import {
   updateUser,
   type Role, OWNER_FIELDS, PUBLIC_FIELDS, RECORD_FIELDS, type ProfileField } from "@/lib/users";
 import { dataDir } from "@/lib/db";
-import { saveForecast } from "@/lib/forecast";
+import { getForecast, saveForecast } from "@/lib/forecast";
+import { followStatus } from "@/lib/realise";
+import { eurRate } from "@/lib/rates";
 import { isMode, type CommissionMode } from "@/lib/commission";
 import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
 import { syncAll, syncListing } from "@/lib/portals";
@@ -235,8 +237,15 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
   if (forecast.seller_mode === "pct" && (forecast.seller_value ?? 0) > 100) return { error: "Očekávaná provize: procento musí být do 100." };
   if (forecast.buyer_mode === "pct" && (forecast.buyer_value ?? 0) > 100) return { error: "Očekávaná provize: procento musí být do 100." };
 
+  const rate = await eurRate();
+  const fcBefore = existing ? getForecast(existing.id) : null;
   const saved = saveListing(input);
-  if (fd.has("exp_seller_value")) saveForecast(saved.id, forecast);
+  let commissionChanged = false;
+  if (fd.has("exp_seller_value")) {
+    saveForecast(saved.id, forecast);
+    commissionChanged = (["seller_mode", "seller_value", "buyer_mode", "buyer_value"] as const).some((k) => (fcBefore?.[k] ?? null) !== (forecast[k] ?? null));
+  }
+  followStatus(saved.id, existing?.status, rate, me.id, commissionChanged);
   setImages(saved.id, [...kept, ...uploaded.map((url) => ({ url, alt: title }))]);
   setImages(saved.id, [...keptPlans, ...uploadedPlans.map((url) => ({ url, alt: `Půdorys – ${title}` }))], "plan");
   await syncListing(saved.id);
@@ -465,7 +474,9 @@ export async function setStatusAction(fd: FormData) {
   const l = getListing(Number(fd.get("id")));
   const status = String(fd.get("status"));
   if (!l || !canEdit(me, l) || !["active", "reserved", "sold", "paused", "cancelled"].includes(status)) return;
+  const rate = status === "sold" ? await eurRate() : null;
   setListingStatus(l.id, status as "active" | "reserved" | "sold" | "paused" | "cancelled");
+  followStatus(l.id, l.status, rate, me.id); // realised: the expected commission becomes a deal and shows in Výkon
   await syncListing(l.id); // reserved stays on the portals; realised, odloženo and storno are taken off
   revalidatePath("/", "layout");
   redirect(`/admin/inzeraty/${l.id}?stav=${status}`);

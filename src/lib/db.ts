@@ -310,6 +310,7 @@ function migrate(db: DatabaseSync) {
   if (add("deals", "buyer_value", "REAL")) db.exec("UPDATE deals SET buyer_value = commission_buyer");
   add("deals", "price_currency", "TEXT NOT NULL DEFAULT 'CZK'");
   add("deals", "eur_rate", "REAL");
+  add("deals", "auto", "INTEGER NOT NULL DEFAULT 0"); // 1 = founded by marking the listing as realised, not yet touched by hand
   const levels = (db.prepare("SELECT COUNT(*) AS n FROM levels").get() as { n: number }).n;
   if (!levels) {
     const ins = db.prepare("INSERT INTO levels (name, share_pct, sort) VALUES (?, ?, ?)");

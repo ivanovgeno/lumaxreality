@@ -3,6 +3,8 @@ import { db } from "../db";
 import { DISPOSITIONS, ENERGY, type Category, type Country, type Feature, type Offer, type Status } from "../codebook";
 import { getListing, saveListing, setImages, imagesOf, type Listing, type ListingInput } from "../listings";
 import { syncListing } from "../portals";
+import { eurRate } from "../rates";
+import { followStatus } from "../realise";
 import { child, children, key, num, parseXml, text, type XNode } from "./xml";
 
 /*
@@ -187,6 +189,7 @@ export async function importFromPoski(xml?: string): Promise<ImportReport> {
     report.errors.push(...feed.errors.map((e) => `Poski: ${e}`));
     const seen = new Set<string>();
     const touched: number[] = [];
+    const rate = await eurRate();
 
     for (const entry of feed.listings) {
       if ("error" in entry) {
@@ -218,6 +221,7 @@ export async function importFromPoski(xml?: string): Promise<ImportReport> {
       if (!existing && input.status === "sold") data.closed_at = null; // the date of the deal is not in the export
       const before = existing ? JSON.stringify(pick(existing, data)) + imagesOf(existing.id).map((i) => i.url).join("|") : "";
       const saved = saveListing(data);
+      if (existing) followStatus(saved.id, existing.status, rate); // sold in Poski: the commission kept here goes to Výkon
       const urls = photos.map((p) => p.url);
       if (!existing || imagesOf(saved.id).map((i) => i.url).join("|") !== urls.join("|")) {
         setImages(saved.id, photos.map((p) => ({ url: p.url, alt: p.alt ?? saved.title })));

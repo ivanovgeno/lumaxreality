@@ -7,6 +7,7 @@ import { allUsers } from "@/lib/users";
 import { deductibleByListing, getDeal, money } from "@/lib/finance";
 import { eurRate } from "@/lib/rates";
 import { describeCommission } from "@/lib/commission";
+import { getForecast } from "@/lib/forecast";
 import { AdminNav } from "../../AdminNav";
 import { DealForm } from "../../FinanceForms";
 import { deleteDealAction } from "../../finance-actions";
@@ -29,19 +30,22 @@ export default async function Obchod({
   if (id !== "novy" && !d) notFound();
   if (d && !owner && d.broker_id !== me.id) notFound();
 
-  const listings = allListings(owner ? undefined : me.id).map((l) => ({
+  const mine = allListings(owner ? undefined : me.id);
+  const listings = mine.map((l) => ({
     id: l.id,
+    broker: l.broker_id,
     price: l.price_unit === "total" ? l.price : null,
     currency: l.currency,
     label: `${l.number} · ${l.title.length > 60 ? l.title.slice(0, 58) + "…" : l.title}${owner ? ` (${l.broker_name})` : ""}`,
   }));
+  const prefill = Number(sp.inzerat) || null;
+  const from = d ? null : (mine.find((l) => l.id === prefill) ?? null);
+  const fc = from ? getForecast(from.id) : null;
   const brokers = owner
     ? allUsers()
-        .filter((u) => u.active || u.id === d?.broker_id)
+        .filter((u) => u.active || u.id === (d ?? from)?.broker_id)
         .map((u) => ({ id: u.id, label: u.name, share: u.commission_share }))
     : [];
-  const prefill = Number(sp.inzerat) || null;
-  const listingOk = prefill && listings.some((l) => l.id === prefill) ? prefill : null;
   const locked = !!d && d.status === "payout" && !owner;
 
   return (
@@ -66,7 +70,15 @@ export default async function Obchod({
         </div>
         <div className="adm-edit">
           <DealForm
-            d={d ?? { listing_id: listingOk, broker_id: owner ? undefined : me.id }}
+            d={
+              d ?? {
+                listing_id: from?.id ?? null,
+                broker_id: owner ? (from?.broker_id ?? undefined) : me.id,
+                kind: from?.offer,
+                status: from?.status === "sold" ? "signed" : undefined,
+                ...(fc ? { seller_mode: fc.seller_mode, seller_value: fc.seller_value, buyer_mode: fc.buyer_mode, buyer_value: fc.buyer_value } : {}),
+              }
+            }
             isOwner={owner}
             listings={listings}
             brokers={brokers}

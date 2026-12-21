@@ -10,13 +10,14 @@ import { canEdit, isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
 import { ListingEditor } from "./ListingEditor";
 import { getForecast } from "@/lib/forecast";
+import { commissionCzk } from "@/lib/commission";
 import { eurRate as todayEurRate } from "@/lib/rates";
 import { getUser } from "@/lib/users";
 import { CostAddForm, ViewingAddForm } from "../../FinanceForms";
 import { DocUploadForm } from "../../DocForms";
 import { deleteDocAction } from "../../doc-actions";
 import { DOC_ACCEPT, DOC_KINDS, batchSizes, docsForListing, fileSize, receiptsByCost, type Doc } from "@/lib/documents";
-import { deleteCostAction, deleteViewingAction, updateViewingAction } from "../../finance-actions";
+import { creditCommissionAction, deleteCostAction, deleteViewingAction, updateViewingAction } from "../../finance-actions";
 import { COST_CATEGORIES, DEAL_STATUSES, OUTCOMES, VIEWING_STATUSES, costsFor, dealsFor, money, viewingsFor } from "@/lib/finance";
 import { IconExternal, IconSync } from "@/components/icons";
 
@@ -50,6 +51,11 @@ export default async function EditListing({
   const fc = l ? getForecast(l.id) : null;
   const forecast = fc ? { seller_mode: fc.seller_mode, seller_value: fc.seller_value, buyer_mode: fc.buyer_mode, buyer_value: fc.buyer_value, note: fc.note } : null;
   const rate = await todayEurRate();
+  const liveDeal = deals.find((d) => d.status !== "cancelled");
+  // realised without a deal: can the expected commission be credited, or what is missing?
+  const fcHas = !!fc && !!(fc.seller_value || fc.buyer_value);
+  const fcReady =
+    !!l && !!fc && fcHas && commissionCzk(fc.seller_mode, fc.seller_value ?? 0, l.price, l.currency, rate) !== null && commissionCzk(fc.buyer_mode, fc.buyer_value ?? 0, l.price, l.currency, rate) !== null;
   const sharePct = (l?.broker_id ? getUser(l.broker_id)?.commission_share : me.commission_share) ?? 50;
 
   return (
@@ -64,7 +70,11 @@ export default async function EditListing({
             {stav === "reserved"
               ? "Označeno jako rezervované. Na webu je to vidět na kartě i v detailu, na portálech inzerát zůstává."
               : stav === "sold"
-                ? "Realizováno. Inzerát zmizel z nabídky, je na stránce Realizováno a stáhl se z portálů."
+                ? `Realizováno. Inzerát zmizel z nabídky, je na stránce Realizováno a stáhl se z portálů. ${
+                    liveDeal
+                      ? `Provize ${money(liveDeal.gross)} je ve výkonu, makléř ${liveDeal.broker_name}.`
+                      : "Provize se do výkonu nepřipsala: doplňte ji v části Obchod a provize."
+                  }`
                 : stav === "paused"
                   ? "Odloženo. Inzerát zmizel z webu i z portálů, v administraci zůstává."
                   : stav === "cancelled"
@@ -109,7 +119,7 @@ export default async function EditListing({
                     [
                       ["active", "Volné", "V nabídce, na webu i na portálech"],
                       ["reserved", "Rezervováno", "Zůstává v nabídce s výrazným štítkem"],
-                      ["sold", "Realizováno", "Přesune se na stránku Realizováno, stáhne se z portálů"],
+                      ["sold", "Realizováno", "Stáhne se z portálů a provize se připíše do výkonu"],
                       ["paused", "Odloženo", "Jen interně: zmizí z webu i portálů, později obnovíte"],
                       ["cancelled", "Storno", "Jen interně: zakázka padla, zmizí z webu i portálů"],
                     ] as const
@@ -187,9 +197,25 @@ export default async function EditListing({
                     ))}
                   </ul>
                 ) : (
-                  <p className="adm-hint">Až klient podepíše rezervaci, zapište obchod. Provize se rozpočítá sama.</p>
+                  <p className="adm-hint">
+                    {l.status !== "sold"
+                      ? "Po přepnutí na Realizováno se očekávaná provize připíše do výkonu sama. Obchod můžete zapsat i dřív, třeba při rezervaci."
+                      : fcReady
+                        ? "Zakázka je realizovaná, ale její provize ve výkonu chybí."
+                        : fcHas
+                          ? "Provizi nejde spočítat: chybí cena, nebo se nepodařilo načíst kurz eura. Doplňte ji, nebo zapište obchod ručně."
+                          : "Zakázka je realizovaná, ale nemá zadanou provizi. Vyplňte v inzerátu Očekávanou provizi a uložte, nebo zapište obchod ručně."}
+                  </p>
                 )}
-                <Link className="btn btn-gold" href={`/admin/obchody/novy?inzerat=${l.id}`}>
+                {l.status === "sold" && !deals.length && fcReady ? (
+                  <form action={creditCommissionAction} style={{ marginBottom: 12 }}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <button className="btn btn-gold" type="submit" style={{ width: "100%" }}>
+                      Připsat provizi do výkonu
+                    </button>
+                  </form>
+                ) : null}
+                <Link className={l.status === "sold" && !deals.length && fcReady ? "btn btn-line" : "btn btn-gold"} href={`/admin/obchody/novy?inzerat=${l.id}`}>
                   Zapsat obchod
                 </Link>
               </div>

@@ -31,7 +31,7 @@ function Msg({ s }: { s: FinState }) {
   );
 }
 
-export type Opt = { id: number; label: string; price?: number | null; currency?: string };
+export type Opt = { id: number; label: string; price?: number | null; currency?: string; broker?: number | null };
 
 /* ---------- viewing ---------- */
 
@@ -424,6 +424,11 @@ export function DealForm({
               if (l && !price && l.price) {
                 setPrice(String(l.price));
                 setPriceCur(l.currency === "EUR" ? "EUR" : "CZK");
+              }
+              const b = !d.id && l?.broker ? brokers.find((x) => x.id === l.broker) : null;
+              if (b) {
+                setBroker(String(b.id)); // the commission belongs to the listing's broker, not to the first one on the list
+                setShare(String(b.share));
               }
             }}
           >

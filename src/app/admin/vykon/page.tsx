@@ -26,6 +26,7 @@ import { CostAddForm } from "../FinanceForms";
 import { deleteCostAction, payoutAction } from "../finance-actions";
 import { IconPlus } from "@/components/icons";
 import { forecastRows } from "@/lib/forecast";
+import { realisedWithoutDeal } from "@/lib/realise";
 import { eurRate } from "@/lib/rates";
 import { STATUSES } from "@/lib/codebook";
 
@@ -67,6 +68,7 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
   const q = (p: Period) => `/admin/vykon?obdobi=${p}${owner && brokerId ? `&makler=${brokerId}` : ""}`;
   const personal = !!brokerId;
   const expected = forecastRows(brokerId, await eurRate());
+  const missing = realisedWithoutDeal(brokerId);
   const exp = expected.reduce((a, r) => ({ gross: a.gross + r.gross, net: a.net + r.net, broker: a.broker + r.broker_amount, office: a.office + r.office_amount }), { gross: 0, net: 0, broker: 0, office: 0 });
 
   return (
@@ -111,6 +113,19 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
         <p className="adm-hint adm-range tnum">
           {range.from ? `${date(range.from)} – ${date(range.to!)}` : "Za celou dobu evidence"} · obchody podle data rezervace/smlouvy, částky bez DPH
         </p>
+
+        {missing.length ? (
+          <div className="adm-poski" role="note" style={{ marginTop: 0 }}>
+            <div>
+              <strong>Realizované zakázky, jejichž provize tu chybí</strong>
+              {missing.map((l) => (
+                <Link key={l.id} className="link-arrow" href={`/admin/inzeraty/${l.id}#obchod`}>
+                  {l.number} · {l.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <dl className="adm-kpis tnum">
           <div>
