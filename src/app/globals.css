@@ -400,8 +400,7 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.001);
-  transition: transform 1.6s var(--ease), filter 0.8s var(--ease);
+  transition: filter 0.6s var(--ease);
 }
 .market::after {
   content: "";
@@ -416,7 +415,7 @@ p {
 }
 .market:hover img,
 .market:focus-visible img {
-  transform: scale(1.015);
+  filter: brightness(1.08);
 }
 .hero:has(.market-eg:hover) .market-cz img,
 .hero:has(.market-cz:hover) .market-eg img {
@@ -703,8 +702,8 @@ p {
     box-shadow 0.4s var(--ease);
 }
 .card:hover {
-  border-color: var(--line);
-  transform: translateY(-3px);
+  border-color: var(--gold-deep);
+  transform: translateY(-4px);
   box-shadow: var(--shadow);
 }
 .card-media {
@@ -717,10 +716,10 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1s var(--ease);
+  transition: filter 0.4s var(--ease);
 }
 .card:hover .card-media img {
-  transform: scale(1.015);
+  filter: brightness(1.08);
 }
 .card-media::after {
   content: "";
@@ -918,10 +917,10 @@ p {
   height: 100%;
   object-fit: cover;
   z-index: -2;
-  transition: transform 1.4s var(--ease);
+  transition: filter 0.6s var(--ease);
 }
 .split-tile:hover img {
-  transform: scale(1.015);
+  filter: brightness(1.08);
 }
 .split-tile {
   isolation: isolate;
@@ -1200,10 +1199,10 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1s var(--ease), filter 0.4s;
+  transition: filter 0.4s var(--ease);
 }
 .gallery button:hover img {
-  transform: scale(1.015);
+  filter: brightness(1.08);
 }
 .gallery .more {
   position: absolute;
@@ -1599,7 +1598,7 @@ p {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero .market img {
-    animation: hero-settle 1.8s var(--ease) both;
+    animation: hero-settle 1.8s var(--ease) backwards; /* nothing held after the entrance, so no extra layer stays */
   }
   .hero .market-eg img {
     animation-delay: 0.12s;
@@ -3171,7 +3170,7 @@ video.media-frame {
   height: 100%;
   object-fit: cover;
   z-index: -2;
-  transition: transform 0.6s ease;
+  transition: filter 0.4s var(--ease);
 }
 .tour-start::before {
   content: "";
@@ -3181,7 +3180,7 @@ video.media-frame {
   background: rgba(0, 0, 0, 0.55);
 }
 .tour-start:hover img {
-  transform: scale(1.015);
+  filter: brightness(1.08);
 }
 .tour-cta {
   display: inline-flex;
@@ -4443,17 +4442,15 @@ video.media-frame[data-shape="portrait"] {
 }
 
 /* ---------- photo tiles: the dark overlay always covers the zoomed photo to the very edge ----------
-   On hover the photo scales on its own GPU layer while the card lifts, and at fractional pixel
-   ratios its edge used to round one pixel past the overlay, leaving a light rim. The tile now
-   composites as one layer, and every overlay sits above the photo and overhangs the clipped edge. */
+   A photo that scaled on hover was drawn on its own GPU layer and at fractional pixel ratios its
+   edge rounded past the overlay, leaving a light rim. Photos no longer scale (hover only brightens
+   them), and every overlay sits above the photo and overhangs the clipped edge. */
 .card-media,
 .market,
 .split-tile,
 .gallery button,
 .tour-start {
   isolation: isolate;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 .card-media::after {
   z-index: 1;
