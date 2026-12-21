@@ -31,15 +31,22 @@ export function SearchBar({
   return (
     <form className="search" action={action} method="get" role="search" aria-label="Hledat nemovitost">
       {values.dostupnost ? <input type="hidden" name="dostupnost" value={values.dostupnost} /> : null}
-      <label className="field">
-        <IconTag />
-        <span className="sr-only">Typ obchodu</span>
-        <select name="offer" defaultValue={values.offer ?? "sale"} id={`${id}-offer`}>
-          <option value="sale">Koupit</option>
-          <option value="rent">Pronájem</option>
-        </select>
-      </label>
-      <label className="field">
+      {/* a country tab keeps its country even when no place is picked */}
+      {market ? <input type="hidden" name="country" value={market} /> : null}
+      {eg && !cz ? (
+        // Egypt is sale only
+        <input type="hidden" name="offer" value="sale" />
+      ) : (
+        <label className="field">
+          <IconTag />
+          <span className="sr-only">Typ obchodu</span>
+          <select name="offer" defaultValue={values.offer ?? "sale"} id={`${id}-offer`}>
+            <option value="sale">Koupit</option>
+            <option value="rent">Pronájem</option>
+          </select>
+        </label>
+      )}
+      <label className="field field-wide">
         <IconHome />
         <span className="sr-only">Typ nemovitosti</span>
         <select name="category" defaultValue={values.category ?? ""} id={`${id}-category`}>

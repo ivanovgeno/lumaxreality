@@ -511,7 +511,7 @@ p {
   padding: 0 18px;
   height: 52px;
 }
-.search .field:nth-child(2) {
+.search .field-wide {
   flex-grow: 1.35;
 }
 .search .field + .field::before {

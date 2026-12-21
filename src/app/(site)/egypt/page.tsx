@@ -31,6 +31,7 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
   const egFilter = {
     ...filter,
     country: "EG" as const,
+    offer: undefined, // Egypt is sale only
     city: place ? filter.city : undefined,
     priceMax: price ? filter.priceMax : undefined,
     priceMin: price ? filter.priceMin : undefined,

@@ -16,7 +16,9 @@ export const metadata: Metadata = {
 export default async function Nabidka({ searchParams }: { searchParams: Promise<RawParams> }) {
   const sp = await searchParams;
   const { filter: parsed, values } = parseSearch(sp);
-  const filter = parsed.priceCurrency ? { ...parsed, eurRate: await eurRate() } : parsed;
+  // Egypt is sale only: a rent choice carried over from another tab does not apply there
+  const base0 = parsed.country === "EG" ? { ...parsed, offer: undefined } : parsed;
+  const filter = base0.priceCurrency ? { ...base0, eurRate: await eurRate() } : base0;
   const listings = findListings(filter);
   const base = {
     offer: values.offer,
@@ -31,7 +33,8 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
   const all = findListings({ ...filter, statuses: undefined });
   const reservedCount = all.filter((l) => l.status === "reserved").length;
   const avail = (d?: string) => `/nabidka${withParams(base, { dostupnost: d })}`;
-  const countryTab = (c?: "CZ" | "EG") => withParams(base, { country: c, place: undefined, price: undefined });
+  const countryTab = (c?: "CZ" | "EG") =>
+    withParams(base, { country: c, place: undefined, price: undefined, offer: c === "EG" ? undefined : base.offer });
   const heading =
     filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v Česku" : "Nabídka nemovitostí";
 
@@ -56,7 +59,14 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
             Egypt
           </Link>
         </div>
-        <SearchBar czPlaces={cities("CZ")} egPlaces={cities("EG")} values={values} id="filtr" />
+        <SearchBar
+          key={filter.country ?? "all"}
+          czPlaces={cities("CZ")}
+          egPlaces={cities("EG")}
+          values={values}
+          id="filtr"
+          market={filter.country}
+        />
       </div>
 
       <div className="result-bar">
