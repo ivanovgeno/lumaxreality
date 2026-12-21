@@ -133,3 +133,28 @@ export const IconExternal = (p: P) => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
   </svg>
 );
+
+/* social profiles, drawn in the same line style */
+export const IconInstagram = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.2" cy="6.8" r="0.4" fill="currentColor" />
+  </svg>
+);
+export const IconFacebook = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 21v-7.5h2.7l.4-3.1H14V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.3A21 21 0 0 0 14.9 4.2c-2.3 0-3.9 1.4-3.9 4v2.2H8.4v3.1H11V21" />
+  </svg>
+);
+export const IconTiktok = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M13.5 3.5v11.2a3.3 3.3 0 1 1-3.3-3.3" />
+    <path d="M13.5 3.5c.5 2.6 2.3 4.3 4.8 4.5" />
+  </svg>
+);
+export const IconArrowUp = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);

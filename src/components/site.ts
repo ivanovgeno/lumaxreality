@@ -9,6 +9,9 @@ export const CONTACT = {
   city: "551 01 Jaroměř",
   ico: "24983748",
   instagram: "https://www.instagram.com/lumaxreality/",
+  // empty = the icon is not shown; fill in the profile links when they are known
+  facebook: "https://www.facebook.com/lumaxreality",
+  tiktok: process.env.NEXT_PUBLIC_TIKTOK_URL ?? "",
   blog: "https://www.black-reality.cz/",
 };
 

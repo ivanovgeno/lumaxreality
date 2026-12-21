@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { CONTACT } from "./site";
+import { IconFacebook, IconInstagram, IconTiktok } from "./icons";
+
+const SOCIAL = [
+  { href: CONTACT.facebook, label: "Facebook", Icon: IconFacebook },
+  { href: CONTACT.instagram, label: "Instagram", Icon: IconInstagram },
+  { href: CONTACT.tiktok, label: "TikTok", Icon: IconTiktok },
+].filter((s) => s.href);
 
 export function Footer() {
   return (
@@ -9,6 +16,17 @@ export function Footer() {
           <div>
             <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
             <p>Reality bez stresu. Prodej a pronájem nemovitostí ve Východních Čechách a v Egyptě.</p>
+            {SOCIAL.length ? (
+              <ul className="social" aria-label="Sociální sítě">
+                {SOCIAL.map(({ href, label, Icon }) => (
+                  <li key={label}>
+                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`LUMAX Reality na ${label === "TikTok" ? "TikToku" : label === "Instagram" ? "Instagramu" : "Facebooku"}`}>
+                      <Icon />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <div>
             <h3>Nabídka</h3>
@@ -34,7 +52,6 @@ export function Footer() {
               <li><a className="tnum" href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
               <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
               <li>{CONTACT.street}, {CONTACT.city}</li>
-              <li><a href={CONTACT.instagram} rel="noopener">Instagram</a></li>
             </ul>
           </div>
         </div>
