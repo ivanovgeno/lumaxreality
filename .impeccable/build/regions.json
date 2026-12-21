@@ -1,0 +1,199 @@
+{
+ "regions": [
+  {
+   "id": "topbar",
+   "kind": "chrome",
+   "pixelBox": {
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 78
+   },
+   "container": true,
+   "note": "solid near-black navigation bar"
+  },
+  {
+   "id": "logo",
+   "kind": "image",
+   "pixelBox": {
+    "x": 100,
+    "y": 4,
+    "w": 252,
+    "h": 72
+   },
+   "note": "official gold LUMAX REALITY wordmark (existing brand raster)",
+   "bleed": true
+  },
+  {
+   "id": "nav-links",
+   "kind": "text",
+   "pixelBox": {
+    "x": 444,
+    "y": 30,
+    "w": 652,
+    "h": 22
+   },
+   "note": "white nav links Nabídka, Egypt, Chci prodat, Služby, Realizováno, Kontakt separated by small gold dots"
+  },
+  {
+   "id": "phone",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1254,
+    "y": 28,
+    "w": 174,
+    "h": 24
+   },
+   "note": "gold phone icon and white phone number +420 733 509 348"
+  },
+  {
+   "id": "hero-cz",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 0,
+    "y": 78,
+    "w": 768,
+    "h": 597
+   },
+   "bleed": true,
+   "note": "photograph of a Czech family house with garden at golden hour, warm sunset sky"
+  },
+  {
+   "id": "hero-eg",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 768,
+    "y": 78,
+    "w": 768,
+    "h": 597
+   },
+   "bleed": true,
+   "note": "photograph of a white Red Sea villa with lit pool and terrace at dusk"
+  },
+  {
+   "id": "label-cz",
+   "kind": "text",
+   "pixelBox": {
+    "x": 286,
+    "y": 140,
+    "w": 216,
+    "h": 30
+   },
+   "note": "gold pin icon, white 'Česko', '· 13 nabídek'"
+  },
+  {
+   "id": "label-eg",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1053,
+    "y": 140,
+    "w": 205,
+    "h": 30
+   },
+   "note": "gold pin icon, white 'Egypt', '· 17 nabídek'"
+  },
+  {
+   "id": "headline",
+   "kind": "text",
+   "pixelBox": {
+    "x": 462,
+    "y": 270,
+    "w": 624,
+    "h": 76
+   },
+   "note": "headline 'Reality' in white and 'bez stresu.' in gold, heavy geometric sans"
+  },
+  {
+   "id": "search",
+   "kind": "control",
+   "pixelBox": {
+    "x": 276,
+    "y": 376,
+    "w": 976,
+    "h": 68
+   },
+   "note": "black pill search bar with thin gold border: Koupit / Pronájem, Typ, Lokalita, Cena dropdowns and gold Hledat button"
+  },
+  {
+   "id": "section-title",
+   "kind": "text",
+   "pixelBox": {
+    "x": 104,
+    "y": 710,
+    "w": 266,
+    "h": 34
+   },
+   "note": "white heading 'Nejnovější nabídky'"
+  },
+  {
+   "id": "section-rule",
+   "kind": "chrome",
+   "pixelBox": {
+    "x": 392,
+    "y": 722,
+    "w": 830,
+    "h": 6
+   },
+   "note": "thin gold hairline rule"
+  },
+  {
+   "id": "see-all",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1276,
+    "y": 716,
+    "w": 164,
+    "h": 20
+   },
+   "note": "gold link 'Zobrazit všechny nabídky' with arrow"
+  },
+  {
+   "id": "card-1",
+   "kind": "image",
+   "pixelBox": {
+    "x": 104,
+    "y": 760,
+    "w": 313,
+    "h": 222
+   },
+   "note": "listing card photo of a Czech family house with price 9 490 000 Kč, Blažkov, 94 m² over a dark foot (listing photo from the database)",
+   "bleed": true
+  },
+  {
+   "id": "card-2",
+   "kind": "image",
+   "pixelBox": {
+    "x": 441,
+    "y": 760,
+    "w": 314,
+    "h": 222
+   },
+   "note": "listing card photo of a wooden Czech house with price, place, area (listing photo from the database)",
+   "bleed": true
+  },
+  {
+   "id": "card-3",
+   "kind": "image",
+   "pixelBox": {
+    "x": 780,
+    "y": 760,
+    "w": 316,
+    "h": 222
+   },
+   "note": "listing card photo of a sea-view terrace in Sahl Hasheesh with price 114 000 € (listing photo from the database)",
+   "bleed": true
+  },
+  {
+   "id": "card-4",
+   "kind": "image",
+   "pixelBox": {
+    "x": 1121,
+    "y": 760,
+    "w": 312,
+    "h": 222
+   },
+   "note": "listing card photo of a Hurghada villa with pool and price 289 000 € (listing photo from the database)",
+   "bleed": true
+  }
+ ]
+}

@@ -1,0 +1,987 @@
+{
+ "_source": "Captured from https://www.lumaxreality.cz on 2026-12-20. Descriptions are shortened to the opening paragraph; full texts come from the Poski REAL export at migration or are edited in the admin.",
+ "imageBase": "https://www.lumaxreality.cz/poskireal-data/realitydlabola/temp/img/poskireal-data/realitydlabola/data/zs/foto/",
+ "listings": [
+  {
+   "number": "0094",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "commercial",
+   "featured": 1,
+   "title": "Jedinečná investiční příležitost – komerční nemovitost v centru Hradce Králové",
+   "city": "Hradec Králové",
+   "district": "Pražské Předměstí",
+   "street": "S. K. Neumanna",
+   "price": 67000000,
+   "currency": "CZK",
+   "price_note": "Včetně kompletních právních služeb, provize RK a vkladu do katastru.",
+   "area_usable": 870,
+   "area_built": 207,
+   "condition": "good",
+   "furnished": "yes",
+   "energy_class": "G",
+   "year_built": 1945,
+   "floors_total": 3,
+   "video": true,
+   "features": [
+    "cellar",
+    "parking"
+   ],
+   "desc": "Nabízíme k prodeji výjimečnou komerční nemovitost v ulici S. K. Neumanna v Hradci Králové, na frekventované pěší zóně vedoucí od hlavního vlakového nádraží. Jde o jednu z nejlukrativnějších obchodních adres ve městě.\n\nNemovitost generuje doložitelný čistý měsíční příjem cca 450 000 Kč, a to již po odečtení všech nákladů. Příjem plyne z kombinace zavedených obchodů, tří pronajatých bytů a fungujícího penzionu.",
+   "images": [
+    "0094/001-dji-0659-raw-edited.jpg.webp",
+    "0094/102-dsc00508-hdr.jpg.webp",
+    "0094/098-dsc00488-hdr.jpg.webp",
+    "0094/001-dji-0659-lumax.jpg.webp",
+    "0094/099-dsc00493-hdr.jpg.webp",
+    "0094/103-dsc00513-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0093",
+   "country": "CZ",
+   "offer": "rent",
+   "category": "commercial",
+   "title": "Pronájem komerčního prostoru 130 m², Hradec Králové – S. K. Neumanna",
+   "city": "Hradec Králové",
+   "district": "Pražské Předměstí",
+   "street": "S. K. Neumanna",
+   "price": null,
+   "price_hidden": 1,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 130,
+   "floor": 1,
+   "condition": "good",
+   "furnished": "no",
+   "energy_class": "G",
+   "desc": "Nabízíme k pronájmu komerční prostor o výměře 130 m² v centru Hradce Králové, na adrese S. K. Neumanna 589/17, Pražské Předměstí. Dříve zde fungovala zavedená prodejna Elektra u nádraží. Prostor se nachází v přízemí v zadní části domu, vstup průchodem domem do dvora.",
+   "images": [
+    "0093/001-dji-0659-raw-edited.jpg.webp",
+    "0093/028-dsc00138-hdr.jpg.webp",
+    "0093/016-dsc00078-hdr.jpg.webp",
+    "0093/004-dji-0664-raw-edited.jpg.webp",
+    "0093/027-dsc00133-hdr.jpg.webp",
+    "0093/026-dsc00128-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0090",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "land",
+   "title": "Prodej pozemku s chatou, 672 m² – Mladá Boleslav, Debř–Láskov",
+   "city": "Mladá Boleslav",
+   "district": "Debř",
+   "price": 4580000,
+   "currency": "CZK",
+   "price_note": "Kupní cena zahrnuje provizi.",
+   "area_plot": 672,
+   "features": [
+    "garden"
+   ],
+   "desc": "Vlastní zahrada mezi rodinnými domy a historické centrum Mladé Boleslavi zhruba 10 minut autem. V lokalitě Láskov nabízíme k prodeji oplocený pozemek s rekreační chatou o celkové výměře 672 m² dle listu vlastnictví.",
+   "images": [
+    "0090/x-none-ke-wm-6849c420/001-dji-0602-raw-edited-o.png.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/003-dji-0605-raw-edited.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/004-dji-0607-raw-edited.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/007-dji-0611-raw-edited.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/009-dji-0615-raw-edited.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/010-dji-0616-raw-edited-o.png.jpg.webp",
+    "0090/x-none-ke-wm-6849c420/011-dji-0617-raw-edited.jpg.webp"
+   ]
+  },
+  {
+   "number": "0055",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "house",
+   "title": "Rodinný dům se zahradou, Jaroměř, Jakubské Předměstí",
+   "city": "Jaroměř",
+   "district": "Jakubské Předměstí",
+   "street": "Palackého",
+   "price": 5750000,
+   "currency": "CZK",
+   "area_usable": 220,
+   "disposition": "6 a více",
+   "furnished": "partly",
+   "energy_class": "G",
+   "year_built": 1919,
+   "video": true,
+   "features": [
+    "garden"
+   ],
+   "desc": "Jedinečná příležitost k investici s mimořádným potenciálem. Nabízíme k prodeji dva samostatné domy se dvěma čísly popisnými v Jaroměři, které díky své poloze a možnostem využití představují mimořádně zajímavou investiční příležitost.",
+   "images": [
+    "0055/x-none-ke-wm-6849c420/dji-0822.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/dsc00448.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/dsc00363.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/3d-pudorys.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/dsc00423.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/dsc00478.jpg.webp",
+    "0055/x-none-ke-wm-6849c420/dsc00413.jpg.webp"
+   ]
+  },
+  {
+   "number": "0085",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "house",
+   "featured": 1,
+   "title": "Rodinný dům 4+kk, bungalov, Blažkov u Nového Města nad Metují, pozemek 1 619 m²",
+   "city": "Slavoňov",
+   "district": "Blažkov",
+   "price": 9490000,
+   "currency": "CZK",
+   "price_note": "Cena zahrnuje kompletní právní servis.",
+   "area_usable": 94,
+   "area_plot": 1619,
+   "disposition": "4+kk",
+   "furnished": "partly",
+   "energy_class": "B",
+   "year_built": 2018,
+   "video": true,
+   "features": [
+    "garden",
+    "parking"
+   ],
+   "desc": "Nabízíme k prodeji přízemní rodinný dům typu bungalov o dispozici 4+kk, situovaný v klidné části Blažkova u Slavoňova, nedaleko Nového Města nad Metují. Nemovitost zaujme prostorným rovinatým pozemkem o výměře 1 619 m², velmi nízkými provozními náklady a praktickou dispozicí.",
+   "images": [
+    "0085/x-none-ke-wm-6849c420/040-dsc00343-hdr.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/026-dsc00223-hdr.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/008-dsc00088-hdr-o.png.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/002-dji-0494-hdr-o.png.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/029-dsc00243-hdr-o.png.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/031-dsc00258-hdr-o.png.jpg.webp",
+    "0085/x-none-ke-wm-6849c420/038-dsc00328-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0084",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "land",
+   "title": "Stavební pozemek 1 273 m², Jaroměř – Jezbiny",
+   "city": "Jaroměř",
+   "district": "Jezbiny",
+   "price": 3250000,
+   "currency": "CZK",
+   "price_note": "Cena zahrnuje kompletní právní servis.",
+   "area_plot": 1273,
+   "desc": "Nabízíme k prodeji prostorný pozemek o výměře 1 273 m² v Jaroměři – části Jezbiny, který představuje zajímavou příležitost pro ty, kteří hledají místo pro stavbu vlastního domu s dostatkem prostoru pro zahradu, relaxaci a soukromí.",
+   "images": [
+    "0084/x-none-ke/012-dji-0420-hdr-o.png.jpg.webp",
+    "0084/x-none-ke/004-dsc00028-hdr.jpg.webp",
+    "0084/x-none-ke/005-dsc00033-hdr.jpg.webp",
+    "0084/x-none-ke/001-dsc00003-hdr.jpg.webp",
+    "0084/x-none-ke/008-dji-0380-hdr-o.png.jpg.webp",
+    "0084/x-none-ke/002-dsc00013-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0083",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "house",
+   "title": "Rodinný dům 4+1 s velkým pozemkem 1 464 m², Velichovky",
+   "city": "Velichovky",
+   "street": "Na Habeši",
+   "price": 6200000,
+   "currency": "CZK",
+   "price_note": "Cena zahrnuje kompletní právní servis.",
+   "area_usable": 110,
+   "area_plot": 1464,
+   "disposition": "4+1",
+   "furnished": "no",
+   "energy_class": "G",
+   "year_built": 1945,
+   "features": [
+    "garden"
+   ],
+   "desc": "Nabízíme k prodeji přízemní rodinný dům o dispozici 4+1 v obci Velichovky, vhodný pro zájemce hledající klidné bydlení s velkým pozemkem, kteří si chtějí nemovitost upravit podle vlastních představ. Dům stojí na pozemku o výměře 1 464 m².",
+   "images": [
+    "0083/x-none-ke/032-dsc00238-hdr.jpg.webp",
+    "0083/x-none-ke/010-dsc00078-hdr.jpg.webp",
+    "0083/x-none-ke/004-dsc00028-hdr.jpg.webp",
+    "0083/x-none-ke/039-dsc00288-hdr.jpg.webp",
+    "0083/x-none-ke/015-dsc00118-hdr.jpg.webp",
+    "0083/x-none-ke/013-dsc00098-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0080",
+   "country": "CZ",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 3+kk, 61 m², terasa a zahrada – Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "district": "Podzámčí",
+   "street": "Českých legií",
+   "price": 24500,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 61,
+   "floor": 1,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "energy_class": "B",
+   "condition": "after_renovation",
+   "features": [
+    "terrace",
+    "garden",
+    "parking"
+   ],
+   "desc": "Moderní 3+kk po kompletní rekonstrukci, krytá terasa 25 m², zahrada a vlastní parkování. Nabízíme k pronájmu zcela nově zrekonstruovaný byt v atraktivní lokalitě Podzámčí, přímo pod náměstím v historickém centru Nového Města nad Metují.",
+   "images": [
+    "0080/x-none-ke/0-90-exterier.jpg.webp",
+    "0080/x-none-ke/1-902-obyvaci-pokoj.jpg.webp",
+    "0080/x-none-ke/2-902-obyvaci-pokoj.jpg.webp",
+    "0080/x-none-ke/3-902-obyvaci-pokoj.jpg.webp",
+    "0080/x-none-ke/4-902-loznice.jpg.webp",
+    "0080/x-none-ke/5-902-pokoj.jpg.webp"
+   ]
+  },
+  {
+   "number": "0081",
+   "country": "CZ",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem podkrovního bytu 3+kk, 64 m², balkon – Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "district": "Podzámčí",
+   "street": "Českých legií",
+   "price": 23000,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 64,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "energy_class": "B",
+   "condition": "after_renovation",
+   "features": [
+    "balcony",
+    "parking"
+   ],
+   "desc": "Stylové podkrovní bydlení po kompletní rekonstrukci, balkon 10 m², moderní vybavení a vlastní parkování. Byt se nachází v atraktivní lokalitě Podzámčí, přímo pod náměstím v historickém centru Nového Města nad Metují, na adrese Českých legií 90.",
+   "images": [
+    "0081/x-none-ke/0-90-exterier.jpg.webp",
+    "0081/x-none-ke/1-902-obyvaci-pokoj.jpg.webp",
+    "0081/x-none-ke/2-902-obyvaci-pokoj.jpg.webp",
+    "0081/x-none-ke/3-902-obyvaci-pokoj.jpg.webp",
+    "0081/x-none-ke/4-902-loznice.jpg.webp",
+    "0081/x-none-ke/5-902-pokoj.jpg.webp"
+   ]
+  },
+  {
+   "number": "0082",
+   "country": "CZ",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem podkrovního bytu 3+kk, 61 m², klid do zahrady – Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "district": "Podzámčí",
+   "street": "Českých legií",
+   "price": 24000,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 61,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "energy_class": "B",
+   "condition": "after_renovation",
+   "features": [
+    "balcony",
+    "parking"
+   ],
+   "desc": "Moderní podkrovní bydlení po kompletní rekonstrukci, balkon 10 m², klidná orientace do zahrady a vlastní parkování, v lokalitě Podzámčí přímo pod náměstím v historickém centru Nového Města nad Metují.",
+   "images": [
+    "0082/x-none-ke/0-90-exterier.jpg.webp",
+    "0082/x-none-ke/1-902-obyvaci-pokoj.jpg.webp",
+    "0082/x-none-ke/2-902-obyvaci-pokoj.jpg.webp",
+    "0082/x-none-ke/3-902-obyvaci-pokoj.jpg.webp",
+    "0082/x-none-ke/4-902-loznice.jpg.webp",
+    "0082/x-none-ke/5-902-pokoj.jpg.webp"
+   ]
+  },
+  {
+   "number": "0068",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "house",
+   "title": "Chalupa s pozemkem 1 814 m² – Malá Čermná nad Orlicí",
+   "city": "Čermná nad Orlicí",
+   "district": "Malá Čermná",
+   "price": 2800000,
+   "currency": "CZK",
+   "price_note": "Cena včetně právního servisu.",
+   "area_built": 94,
+   "area_plot": 1814,
+   "disposition": "3+1",
+   "condition": "before_renovation",
+   "furnished": "no",
+   "energy_class": "G",
+   "features": [
+    "garden"
+   ],
+   "desc": "Nabízíme k prodeji venkovské stavení v klidné části obce Malá Čermná nad Orlicí – příležitost pro kompletní rekonstrukci, chalupaření nebo vlastní bydlení na venkově. Nemovitost stojí na pozemcích o celkové výměře přibližně 1 814 m², hlavní stavba má zastavěnou plochu cca 94 m².",
+   "images": [
+    "0068/x-none-ke/dji-0996-e.png.jpg.webp",
+    "0068/x-none-ke/dsc00013-e.png.jpg.webp",
+    "0068/x-none-ke/dsc00073.jpg.webp",
+    "0068/x-none-ke/dji-0004-o.jpg.webp",
+    "0068/x-none-ke/dji-0994-e.png.jpg.webp",
+    "0068/x-none-ke/dsc0000-e.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0053",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "recreation",
+   "title": "Prodej prostorné chalupy v Hořicích – Doubrava",
+   "city": "Hořice",
+   "district": "Doubrava",
+   "price": 4000000,
+   "currency": "CZK",
+   "price_note": "Cena včetně právního servisu.",
+   "disposition": "4+1",
+   "condition": "good",
+   "furnished": "partly",
+   "energy_class": "G",
+   "features": [
+    "terrace",
+    "garden"
+   ],
+   "desc": "Nabízíme k prodeji prostornou chalupu v klidné části Hořic – Doubravě, ideální pro rodinnou rekreaci a víkendové pobyty, která díky svému prostoru nabízí i pohodlné dlouhodobé bydlení. Velkou předností je množství prostoru, několik samostatných pokojů, prostorná půda a velká terasa.",
+   "images": [
+    "0053/x-none-ke/dsc01474.jpg.webp",
+    "0053/x-none-ke/dsc01299.jpg.webp",
+    "0053/x-none-ke/dsc01264.jpg.webp",
+    "0053/x-none-ke/dsc01289.jpg.webp",
+    "0053/x-none-ke/dsc01214.jpg.webp",
+    "0053/x-none-ke/dsc01104.jpg.webp"
+   ]
+  },
+  {
+   "number": "0061",
+   "country": "CZ",
+   "offer": "sale",
+   "category": "house",
+   "featured": 1,
+   "title": "Rodinný dům 5+kk se zahradou, garáží a energetickou třídou B, Turnov – Károvsko",
+   "city": "Turnov",
+   "district": "Károvsko",
+   "price": 12900000,
+   "currency": "CZK",
+   "price_note": "Cena včetně kompletního právního servisu.",
+   "disposition": "5+kk",
+   "furnished": "partly",
+   "energy_class": "B",
+   "year_built": 2009,
+   "video": true,
+   "construction": "brick",
+   "features": [
+    "garden",
+    "garage"
+   ],
+   "desc": "Hledáte dům, do kterého se můžete ihned nastěhovat bez dalších investic? Nabízíme zděný rodinný dům 5+kk v jedné z nejžádanějších částí Turnova – Károvsku. Klidná rezidenční lokalita s minimálním provozem nabízí soukromí, výbornou dostupnost centra i rychlý dosah přírody Českého ráje.",
+   "images": [
+    "0061/x-none-ke/dji-0871.jpg.webp",
+    "0061/x-none-ke/dsc00590.jpg.webp",
+    "0061/x-none-ke/dsc00520.jpg.webp",
+    "0061/x-none-ke/dji-0880-o.jpg.webp",
+    "0061/x-none-ke/dsc00565.jpg.webp",
+    "0061/x-none-ke/dsc00575.jpg.webp"
+   ]
+  },
+  {
+   "number": "0091",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Kompletně vybavený apartmán 2+kk v Hurghadě, El Mamsha – rezidence Princess",
+   "city": "Hurghada",
+   "district": "El Mamsha",
+   "price": 1990000,
+   "currency": "CZK",
+   "area_usable": 50,
+   "floor": 2,
+   "disposition": "2+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji kompletně vybavený apartmán 2+kk o ploše cca 50 m² ve 2. podlaží rezidenčního komplexu Princess, v jedné z nejžádanějších lokalit Hurghady – na promenádě El Mamsha. Rezidence je zhruba 5 let stará, apartmán je ve výborném, perfektně udržovaném stavu a prodává se kompletně zařízený.",
+   "images": [
+    "0091/x-none-ke-wm-6849c420/nocni-rezort-u-osvetleneho-bazenu.png.webp",
+    "0091/x-none-ke-wm-6849c420/moderni-bila-kuchyne-s-ostruvkem-a-spotrebici.png.jpg.webp",
+    "0091/x-none-ke-wm-6849c420/moderni-loznice-s-tyrkysovymi-rucniky.png.jpg.webp",
+    "0091/x-none-ke-wm-6849c420/nocni-luxusni-bazenove-patio.png.jpg.webp",
+    "0091/x-none-ke-wm-6849c420/moderni-minimalisticka-kuchyne-fresh.png.webp",
+    "0091/x-none-ke-wm-6849c420/moderny-sivy-interier-s-portretmi-a-hodinami.png.webp",
+    "0091/x-none-ke-wm-6849c420/usporadany-moderni-obyvaci-pokoj-s-kuchyni.png.webp"
+   ]
+  },
+  {
+   "number": "0088",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "featured": 1,
+   "title": "Rezidence Andalous – byt 3+kk v prestižní lokalitě Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 114000,
+   "currency": "EUR",
+   "area_usable": 98,
+   "floor": 4,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "pool",
+    "sea_view"
+   ],
+   "desc": "Nabízíme k prodeji byt v prestižní rezidenci Andalous v lokalitě Sahl Hasheesh, jedné z nejvyhledávanějších a nejluxusnějších oblastí egyptského pobřeží Rudého moře. Byt 3+kk ve 4. patře nabízí boční výhled na moře a je příjemným zázemím pro dovolenou, delší pobyty i investici.",
+   "images": [
+    "0088/012-dsc00440-raw-edited.jpg.webp",
+    "0088/moderna-kuchyna-s-jedalenskym-stolom-a-rastlinou.png.webp",
+    "0088/moderni-obyvaci-pokoj-s-vyhledem-na-poust.png.jpg.webp",
+    "0088/004-dsc00415-raw-edited.jpg.webp",
+    "0088/013-dsc00443-raw-edited.jpg.webp",
+    "0088/moderni-kuchyne-s-jidelnou-v-teplych-tonech.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0078",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán s výhledem na moře – Al Dau Heights, Hurghada",
+   "city": "Hurghada",
+   "district": "Al Dau",
+   "price": 120000,
+   "currency": "EUR",
+   "area_usable": 75,
+   "floor": 5,
+   "disposition": "2+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji kompletně zařízený apartmán o velikosti 75 m² v prestižní rezidenci Al Dau Heights, v blízkosti známé promenády. Apartmán v 5. patře šestipodlažní budovy nabízí krásný výhled na Rudé moře; dispozice zahrnuje ložnici, koupelnu a prostorný obývací prostor.",
+   "images": [
+    "0078/x-none-ke/001-dsc00285-raw-edited.jpg.webp",
+    "0078/x-none-ke/005-dsc00611-hdr.jpg.webp",
+    "0078/x-none-ke/003-dsc00586-hdr.png.jpg.webp",
+    "0078/x-none-ke/003-dsc00557-raw-edited.jpg.webp",
+    "0078/x-none-ke/001-dsc00566-hdr.jpg.webp",
+    "0078/x-none-ke/002-dsc00576-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0077",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Studio s výhledem na moře – Azzura, Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 120750,
+   "currency": "EUR",
+   "area_usable": 65,
+   "floor": 0,
+   "disposition": "1+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "terrace",
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji prostorné, kompletně zařízené studio o velikosti 65,75 m² v prestižní rezidenci Azzura Sahl Hasheesh. Studio v přízemí nabízí obytný prostor, koupelnu, terasu a krásný výhled na Rudé moře; je připravené k okamžitému užívání i pronájmu.",
+   "images": [
+    "0077/x-none-ke/005-dsc00584-hdr.jpg.webp",
+    "0077/x-none-ke/001-dsc00544-hdr.jpg.webp",
+    "0077/x-none-ke/007-dsc00599-hdr.jpg.webp",
+    "0077/x-none-ke/006-dsc00594-hdr.jpg.webp",
+    "0077/x-none-ke/004-dsc00569-hdr.jpg.webp",
+    "0077/x-none-ke/003-dsc00564-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0076",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán 2+kk v Selena Bay, Hurghada",
+   "city": "Hurghada",
+   "district": "Al Ahyaa",
+   "price": 81500,
+   "currency": "EUR",
+   "area_usable": 65,
+   "floor": 2,
+   "disposition": "2+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji kompletně zařízený apartmán 2+kk o velikosti 65 m² v oblíbeném komplexu Selena Bay v lokalitě Al Ahyaa. Apartmán je bez balkonu, ale ve výborném stavu, pečlivě udržovaný a připravený k okamžitému užívání.",
+   "images": [
+    "0076/x-none-ke/010-dsc00136-raw-edited.jpg.webp",
+    "0076/x-none-ke/003-dsc00168-hdr.jpg.webp",
+    "0076/x-none-ke/001-dsc00148-hdr.jpg.webp",
+    "0076/x-none-ke/009-dsc00132-raw-edited.jpg.webp",
+    "0076/x-none-ke/002-dsc00191-hdr.jpg.webp",
+    "0076/x-none-ke/001-dsc00181-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0074",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán 3+kk s výhledem do palmové zahrady – Veranda, Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 123000,
+   "currency": "EUR",
+   "area_usable": 90,
+   "floor": 2,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "pool",
+    "garden"
+   ],
+   "desc": "Nabízíme k prodeji elegantní, kompletně zařízený apartmán o velikosti 90 m² v prestižním projektu Veranda Sahl Hasheesh. Velkou předností je nádherný výhled na společný bazén a palmovou zahradu; dispozice nabízí 2 ložnice, koupelnu a prostorný obývací prostor.",
+   "images": [
+    "0074/x-none-ke/002-dsc00358-hdr.jpg.webp",
+    "0074/x-none-ke/014-dsc00458-hdr.jpg.webp",
+    "0074/x-none-ke/010-dsc00428-hdr.jpg.webp",
+    "0074/x-none-ke/005-dsc00513-hdr.png.jpg.webp",
+    "0074/x-none-ke/009-dsc00418-hdr.jpg.webp",
+    "0074/x-none-ke/008-dsc00408-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0073",
+   "country": "EG",
+   "offer": "sale",
+   "category": "house",
+   "featured": 1,
+   "title": "Luxusní vila s výhledem na moře – Azzura, Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 631500,
+   "currency": "EUR",
+   "area_usable": 200,
+   "disposition": "5+kk",
+   "furnished": "yes",
+   "features": [
+    "pool",
+    "sea_view",
+    "terrace"
+   ],
+   "desc": "Nabízíme k prodeji prostornou, kompletně zařízenou vilu o velikosti 200 m² v prestižní rezidenci Azzura Sahl Hasheesh. Vila nabízí 4 ložnice, 3 koupelny, komfortní obytné prostory, krásný výhled na moře a soukromý bazén.",
+   "images": [
+    "0073/x-none-ke/001-dsc00634-hdr-noc.png.jpg.webp",
+    "0073/x-none-ke/022-dsc00854-hdr.png.jpg.webp",
+    "0073/x-none-ke/012-dsc00734-hdr.jpg.webp",
+    "0073/x-none-ke/001-dsc00634-hdr.jpg.webp",
+    "0073/x-none-ke/002-dsc00644-hdr.jpg.webp",
+    "0073/x-none-ke/005-dsc00674-hdr.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0072",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Nový apartmán s výhledem na moře – Storia del Mare, Arabia",
+   "city": "Hurghada",
+   "district": "Arabia",
+   "price": 99950,
+   "currency": "EUR",
+   "area_usable": 54,
+   "floor": 2,
+   "disposition": "2+kk",
+   "ownership": "personal",
+   "furnished": "no",
+   "condition": "new",
+   "features": [
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji nově postavený apartmán o velikosti 54 m² v rezidenčním resortu Storia del Mare v oblíbené lokalitě Arabia. Apartmán ve 2. patře nabízí výhled na Rudé moře; je dokončený a čeká na vybavení podle představ nového majitele.",
+   "images": [
+    "0072/x-none-ke/009-dsc00359-hdr.png.jpg.webp",
+    "0072/x-none-ke/001-dsc00304-hdr.png.jpg.webp",
+    "0072/x-none-ke/003-dsc00319-hdr.jpg.webp",
+    "0072/x-none-ke/008-dsc00354-hdr.png.jpg.webp",
+    "0072/x-none-ke/011-dsc00374-hdr.jpg.webp",
+    "0072/x-none-ke/007-dsc00349-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0071",
+   "country": "EG",
+   "offer": "sale",
+   "category": "house",
+   "title": "Luxusní vila s výhledem na moře – Jamaran, Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 799000,
+   "currency": "EUR",
+   "area_usable": 520,
+   "disposition": "6 a více",
+   "furnished": "yes",
+   "features": [
+    "pool",
+    "sea_view",
+    "terrace"
+   ],
+   "desc": "Nabízíme k prodeji výjimečnou dokončenou vilu v prestižním projektu Jamaran v Sahl Hasheesh. Vila nabízí 5 prostorných ložnic, 3 koupelny, velkorysý obytný prostor a výhled na Rudé moře; od moře je vzdálena přibližně 150 metrů.",
+   "images": [
+    "0071/x-none-ke/025-dsc00278-hdr-noc.png.jpg.webp",
+    "0071/x-none-ke/007-dsc00083-hdr.jpg.webp",
+    "0071/x-none-ke/001-dsc00018-hdr.jpg.webp",
+    "0071/x-none-ke/022-dsc00243-hdr-noc.png.jpg.webp",
+    "0071/x-none-ke/022-dsc00243-hdr.jpg.webp",
+    "0071/x-none-ke/002-dsc00028-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0070",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Luxusní apartmán s výhledem na moře – Azzura, Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 278000,
+   "currency": "EUR",
+   "area_usable": 101,
+   "floor": 0,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "terrace",
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji elegantní, kompletně zařízený apartmán o velikosti 101,3 m² v rezidenci Azzura Sahl Hasheesh. Apartmán v přízemí nabízí 2 ložnice, koupelnu, prostorný obývací prostor a terasu s výhledem na Rudé moře.",
+   "images": [
+    "0070/x-none-ke/003-dsc00409-hdr.jpg.webp",
+    "0070/x-none-ke/004-dsc00419-hdr.jpg.webp",
+    "0070/x-none-ke/006-dsc00439-hdr.jpg.webp",
+    "0070/x-none-ke/001-dsc00394-hdr.jpg.webp",
+    "0070/x-none-ke/005-dsc00429-hdr.jpg.webp",
+    "0070/x-none-ke/007-dsc00444-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0069",
+   "country": "EG",
+   "offer": "sale",
+   "category": "house",
+   "featured": 1,
+   "title": "Villamina – luxusní vila u moře v Sahl Hasheesh",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 865000,
+   "currency": "EUR",
+   "area_usable": 310,
+   "disposition": "6 a více",
+   "furnished": "yes",
+   "video": true,
+   "features": [
+    "pool",
+    "sea_view",
+    "terrace",
+    "garden"
+   ],
+   "desc": "Nabízíme k prodeji pětihvězdičkovou luxusní vilu Villamina v prestižní lokalitě Jamaran, Sahl Hasheesh. Vila s orientací sever–jih nabízí nerušený výhled na Rudé moře; byla vybudována a zařízena jako skutečný rodinný domov a prodává se kompletně vybavená.",
+   "images": [
+    "0069/x-none-ke/023-dsc00808-hdr-n.png.jpg.webp",
+    "0069/x-none-ke/001-dsc00528-hdr.jpg.webp",
+    "0069/x-none-ke/007-dsc00578-hdr.jpg.webp",
+    "0069/x-none-ke/023-dsc00808-hdr.png.jpg.webp",
+    "0069/x-none-ke/002-dsc00538-hdr.png.jpg.webp",
+    "0069/x-none-ke/003-dsc00548-hdr.jpg.webp"
+   ]
+  },
+  {
+   "number": "0066",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Moderní apartmán 3+kk s výhledem na Rudé moře – Sea Light, Downtown",
+   "city": "Hurghada",
+   "district": "Downtown",
+   "price": 127200,
+   "currency": "EUR",
+   "area_usable": 89,
+   "floor": 4,
+   "disposition": "3+kk",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Nabízíme ke koupi kompletně zařízený apartmán v moderním projektu Sea Light v lokalitě Downtown v centru Hurghady, v těsné blízkosti hotelu Hilton. Výborná poloha, výhled na Rudé moře a kvalitní zázemí z něj dělají volbu pro vlastní bydlení, rekreaci i investici do pronájmu.",
+   "images": [
+    "0066/x-none-ke/1-3.png.jpg.webp",
+    "0066/x-none-ke/1-11.png.jpg.webp",
+    "0066/x-none-ke/1-2.png.jpg.webp",
+    "0066/x-none-ke/1-4.png.jpg.webp",
+    "0066/x-none-ke/1-6.png.jpg.webp",
+    "0066/x-none-ke/1-7.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0065",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán 4+kk, 145 m² – Fanadir Bay, Hurghada",
+   "city": "Hurghada",
+   "district": "Al Ahyaa",
+   "price": 118500,
+   "currency": "EUR",
+   "area_usable": 145,
+   "disposition": "4+kk",
+   "ownership": "personal",
+   "furnished": "no",
+   "features": [
+    "pool"
+   ],
+   "desc": "Nabízíme k prodeji prostorný dokončený apartmán 4+kk o velikosti 145 m² v projektu Fanadir Bay v oblasti Al Ahyaa. Apartmán nabízí 3 samostatné ložnice, 3 koupelny a prostorný obývací pokoj s kuchyňským koutem.",
+   "images": [
+    "0065/x-none-ke/004-dsc00255-hdr.png.jpg.webp",
+    "0065/x-none-ke/010-dsc00305-hdr.jpg.webp",
+    "0065/x-none-ke/006-dsc00270-hdr.png.jpg.webp",
+    "0065/x-none-ke/007-dsc00280-hdr.png.jpg.webp",
+    "0065/x-none-ke/002-dsc00235-hdr.jpg.webp",
+    "0065/x-none-ke/001-dsc00225-hdr.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0063",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán v projektu Turtle Beach s výhledem na moře a soukromou pláží",
+   "city": "Hurghada",
+   "district": "Al Ahyaa",
+   "price": 69400,
+   "currency": "EUR",
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "sea_view",
+    "private_beach",
+    "pool"
+   ],
+   "desc": "Nabízíme ke koupi moderní, kompletně zařízený apartmán v rezidenčním projektu Turtle Beach v klidné lokalitě Al Ahyaa, mezi centrem Hurghady a letoviskem El Gouna. Oblast je vyhledávaná pro rekreační bydlení i jako investiční příležitost.",
+   "images": [
+    "0063/x-none-ke/1-1.png.jpg.webp",
+    "0063/x-none-ke/1-10.png.jpg.webp",
+    "0063/x-none-ke/1-11.png.jpg.webp",
+    "0063/x-none-ke/1-13.png.jpg.webp",
+    "0063/x-none-ke/1-12.png.jpg.webp",
+    "0063/x-none-ke/1-8.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0062",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Apartmán s panoramatickým výhledem na moře – Fanadir Bay",
+   "city": "Hurghada",
+   "district": "Al Ahyaa",
+   "price": 125900,
+   "currency": "EUR",
+   "area_usable": 100,
+   "floor": 4,
+   "ownership": "personal",
+   "furnished": "yes",
+   "features": [
+    "sea_view",
+    "private_beach",
+    "pool"
+   ],
+   "desc": "Nabízíme ke koupi kompletně zařízený apartmán o rozloze 100 m² v projektu Fanadir Bay, pouhých 100 metrů od pláže, se soukromou pláží a otevřeným výhledem na Rudé moře. Je zde možnost dokoupit All Inclusive.",
+   "images": [
+    "0062/x-none-ke/1-9-1.png.jpg.webp",
+    "0062/x-none-ke/1-2-1.png.jpg.webp",
+    "0062/x-none-ke/1-1-1.png.jpg.webp",
+    "0062/x-none-ke/1-3-1.png.jpg.webp",
+    "0062/x-none-ke/1-4-1.png.jpg.webp",
+    "0062/x-none-ke/1-10-1.png.jpg.webp"
+   ]
+  },
+  {
+   "number": "0057",
+   "country": "EG",
+   "offer": "sale",
+   "category": "house",
+   "title": "Luxusní vila v Jamaran, Sahl Hasheesh – nadčasová elegance",
+   "city": "Hurghada",
+   "district": "Sahl Hasheesh",
+   "price": 997000,
+   "currency": "EUR",
+   "price_note": "Včetně právního servisu.",
+   "disposition": "6 a více",
+   "furnished": "yes",
+   "features": [
+    "pool",
+    "sea_view",
+    "garden"
+   ],
+   "desc": "Výjimečná luxusní vila v prestižní rezidenční oblasti Jamaran v Sahl Hasheesh. Nemovitost spojuje nadčasovou architekturu, velkorysý prostor, moderní komfort a vysokou míru soukromí, s výbornou dostupností pláží, mariny, restaurací i golfového hřiště.",
+   "images": [
+    "0057/x-none-ke/004-dsc00328-hdr.jpg.webp",
+    "0057/x-none-ke/002-dsc00308-hdr.jpg.webp",
+    "0057/x-none-ke/003-dsc00318-hdr.jpg.webp",
+    "0057/x-none-ke/4022-1.jpeg.webp"
+   ]
+  },
+  {
+   "number": "0056",
+   "country": "EG",
+   "offer": "sale",
+   "category": "flat",
+   "featured": 1,
+   "title": "Penthouse s panoramatickým výhledem na Rudé moře, 163 m² – AlDau Promenade",
+   "city": "Hurghada",
+   "district": "Al Dau",
+   "price": 240500,
+   "currency": "EUR",
+   "price_note": "Cena dle aktuálního kurzu.",
+   "area_usable": 163,
+   "ownership": "personal",
+   "furnished": "yes",
+   "video": true,
+   "features": [
+    "terrace",
+    "sea_view",
+    "pool"
+   ],
+   "desc": "Exkluzivní penthouse v prestižním rezidenčním komplexu AlDau Promenade nabízí jedinečné spojení soukromí, luxusu a každodenního kontaktu s Rudým mořem. Na ploše 163,4 m² naleznete promyšleně navržený prostor, jehož dominantou je prostorný obývací pokoj s panoramatickým výhledem.",
+   "images": [
+    "0056/x-none-ke/003-dsc00557-raw-edited.jpg.webp",
+    "0056/x-none-ke/010-dsc00504-hdr.jpg.webp",
+    "0056/x-none-ke/005-dsc00459-hdr.jpg.webp",
+    "0056/x-none-ke/003-dsc00444-hdr.jpg.webp",
+    "0056/x-none-ke/img-9824-o-1.png.jpg.webp",
+    "0056/x-none-ke/004-dsc00454-hdr.jpg.webp"
+   ]
+  }
+ ],
+ "realised": [
+  {
+   "number": "R01",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, Jaroměř – Husova",
+   "city": "Jaroměř",
+   "price": 16500,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 50
+  },
+  {
+   "number": "R02",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 2+1, 50 m², Náchod – ul. Pražská",
+   "city": "Náchod",
+   "price": 2700000,
+   "currency": "CZK",
+   "area_usable": 50
+  },
+  {
+   "number": "R03",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 29 m², Jaroměř–Josefov",
+   "city": "Jaroměř",
+   "price": 8500,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 29
+  },
+  {
+   "number": "R04",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 3+kk, 70 m², Trstěnice u Litomyšle",
+   "city": "Trstěnice",
+   "price": 3990000,
+   "currency": "CZK",
+   "area_usable": 70
+  },
+  {
+   "number": "R05",
+   "offer": "sale",
+   "category": "recreation",
+   "title": "Prodej chaty s možností celoročního bydlení, pozemek 900 m², Bystré",
+   "city": "Bystré",
+   "price": 7490000,
+   "currency": "CZK",
+   "area_usable": 120
+  },
+  {
+   "number": "R06",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 3+1, 73,5 m², Jaroměř",
+   "city": "Jaroměř",
+   "price": 4200000,
+   "currency": "CZK",
+   "area_usable": 74
+  },
+  {
+   "number": "R07",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+1, 49 m², Náchod",
+   "city": "Náchod",
+   "price": 12000,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 49
+  },
+  {
+   "number": "R08",
+   "offer": "rent",
+   "category": "commercial",
+   "title": "Pronájem komerčních prostor 250 m², Hradec Králové, ul. S. K. Neumanna",
+   "city": "Hradec Králové",
+   "price": 50000,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 250
+  },
+  {
+   "number": "R09",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Moderní byt 3+kk s terasou 35 m², centrum Nového Města nad Metují",
+   "city": "Nové Město nad Metují",
+   "price": 22000,
+   "currency": "CZK",
+   "price_unit": "month",
+   "area_usable": 64
+  }
+ ]
+}

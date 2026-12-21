@@ -1,0 +1,48 @@
+import Link from "next/link";
+import type { Listing } from "@/lib/listings";
+import { formatPrice, mainArea, shortPlace } from "@/lib/format";
+import { COUNTRIES, OFFERS } from "@/lib/codebook";
+import { IconArea, IconPin } from "./icons";
+
+export function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
+  const img = l.images[0];
+  const area = mainArea(l);
+  return (
+    <Link href={`/nemovitost/${l.slug}`} className="card" data-reserved={l.status === "reserved" ? "true" : undefined}>
+      <div className="card-media">
+        {img ? (
+          <img
+            src={img.url}
+            alt={img.alt ?? l.title}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
+          />
+        ) : null}
+        <span className="chip">{COUNTRIES[l.country]}</span>
+        {l.status === "reserved" ? (
+          <span className="reserved-band">Rezervováno</span>
+        ) : null}
+        {l.offer === "rent" ? (
+          <span className="chip chip-right">{OFFERS.rent}</span>
+        ) : null}
+        <span className="card-price tnum">{formatPrice(l)}</span>
+      </div>
+      <div className="card-body">
+        <h3 className="card-title">{l.title}</h3>
+        <div className="card-meta">
+          <span className="meta">
+            <IconPin />
+            <span>{shortPlace(l)}</span>
+          </span>
+          {area ? (
+            <span className="meta tnum">
+              <IconArea />
+              <span>{area}</span>
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </Link>
+  );
+}

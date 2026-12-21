@@ -1,0 +1,1116 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-20T20:19:09.331Z",
+  "comp": ".impeccable/mocks/comp-2.png",
+  "warnings": [
+    "region topbar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region logo: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region hero-cz: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region hero-eg: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region card-1: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region card-2: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region card-3: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region card-4: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)"
+  ],
+  "uncoveredInkCells": [],
+  "compSize": {
+    "width": 1536,
+    "height": 1024
+  },
+  "aspect": 1.5,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#0a0a09",
+      "coverage": 0.5957
+    },
+    {
+      "hex": "#606188",
+      "coverage": 0.1174
+    },
+    {
+      "hex": "#867882",
+      "coverage": 0.1079
+    },
+    {
+      "hex": "#af9080",
+      "coverage": 0.0987
+    },
+    {
+      "hex": "#35230d",
+      "coverage": 0.0804
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0471,
+      "strength": 0.4243
+    },
+    {
+      "y": 0.0824,
+      "strength": 0.727
+    },
+    {
+      "y": 0.3647,
+      "strength": 0.5975
+    },
+    {
+      "y": 0.3882,
+      "strength": 0.2362
+    },
+    {
+      "y": 0.4353,
+      "strength": 1
+    },
+    {
+      "y": 0.4588,
+      "strength": 0.2232
+    },
+    {
+      "y": 0.6588,
+      "strength": 0.7342
+    },
+    {
+      "y": 0.7176,
+      "strength": 0.4384
+    },
+    {
+      "y": 0.7412,
+      "strength": 1
+    },
+    {
+      "y": 0.8118,
+      "strength": 0.2355
+    },
+    {
+      "y": 0.8824,
+      "strength": 0.3572
+    },
+    {
+      "y": 0.9176,
+      "strength": 0.3687
+    }
+  ],
+  "regions": [
+    {
+      "id": "topbar",
+      "kind": "chrome",
+      "note": "solid near-black navigation bar",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.0762
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 78
+      },
+      "aspect": 19.6923,
+      "palette": [
+        {
+          "hex": "#080808",
+          "coverage": 0.9675
+        },
+        {
+          "hex": "#f0d5a9",
+          "coverage": 0.0123
+        },
+        {
+          "hex": "#f0f0f0",
+          "coverage": 0.0102
+        },
+        {
+          "hex": "#525252",
+          "coverage": 0.0057
+        },
+        {
+          "hex": "#909090",
+          "coverage": 0.0043
+        }
+      ],
+      "detail": {
+        "energy": 26.7047
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": true
+      }
+    },
+    {
+      "id": "logo",
+      "kind": "image",
+      "note": "official gold LUMAX REALITY wordmark (existing brand raster)",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.0651,
+        "y": 0.0039,
+        "w": 0.1641,
+        "h": 0.0703
+      },
+      "px": {
+        "x": 100,
+        "y": 4,
+        "w": 252,
+        "h": 72
+      },
+      "aspect": 3.5,
+      "palette": [
+        {
+          "hex": "#090909",
+          "coverage": 0.8427
+        },
+        {
+          "hex": "#efd1a5",
+          "coverage": 0.0807
+        },
+        {
+          "hex": "#c9a16e",
+          "coverage": 0.0308
+        },
+        {
+          "hex": "#5c4835",
+          "coverage": 0.0237
+        },
+        {
+          "hex": "#7b6749",
+          "coverage": 0.0221
+        }
+      ],
+      "detail": {
+        "energy": 31.7204
+      },
+      "medium": "raster",
+      "plate": "assets/plates/logo.png",
+      "text": null
+    },
+    {
+      "id": "nav-links",
+      "kind": "text",
+      "note": "white nav links Nabídka, Egypt, Chci prodat, Služby, Realizováno, Kontakt separated by small gold dots",
+      "grid": null,
+      "box": {
+        "x": 0.2891,
+        "y": 0.0293,
+        "w": 0.4245,
+        "h": 0.0215
+      },
+      "px": {
+        "x": 444,
+        "y": 30,
+        "w": 652,
+        "h": 22
+      },
+      "aspect": 29.6364,
+      "palette": [
+        {
+          "hex": "#090909",
+          "coverage": 0.8769
+        },
+        {
+          "hex": "#f0f0f0",
+          "coverage": 0.0624
+        },
+        {
+          "hex": "#656565",
+          "coverage": 0.0259
+        },
+        {
+          "hex": "#99999c",
+          "coverage": 0.0212
+        },
+        {
+          "hex": "#39393b",
+          "coverage": 0.0135
+        }
+      ],
+      "detail": {
+        "energy": 70.9811
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 49,
+          "capHeightPx": 12.4,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5902,
+          "advTall": 0.5902,
+          "advX": 0.5902,
+          "gap": 0.0805,
+          "xRatio": 0.744,
+          "stemW": 0.172,
+          "contrast": 1.0913,
+          "serif": 0.4793,
+          "densTall": 0.5484,
+          "densX": 0.5846,
+          "weight": 0.5484
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "phone",
+      "kind": "text",
+      "note": "gold phone icon and white phone number +420 733 509 348",
+      "grid": null,
+      "box": {
+        "x": 0.8164,
+        "y": 0.0273,
+        "w": 0.1133,
+        "h": 0.0234
+      },
+      "px": {
+        "x": 1254,
+        "y": 28,
+        "w": 174,
+        "h": 24
+      },
+      "aspect": 7.25,
+      "palette": [
+        {
+          "hex": "#080909",
+          "coverage": 0.7895
+        },
+        {
+          "hex": "#f4f4f4",
+          "coverage": 0.1007
+        },
+        {
+          "hex": "#838585",
+          "coverage": 0.0389
+        },
+        {
+          "hex": "#313132",
+          "coverage": 0.0389
+        },
+        {
+          "hex": "#565553",
+          "coverage": 0.032
+        }
+      ],
+      "detail": {
+        "energy": 57.382
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 12,
+          "capHeightPx": 15.1,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5644,
+          "advTall": null,
+          "advX": 0.5644,
+          "gap": 0.083,
+          "xRatio": 0.8139,
+          "stemW": 0.1723,
+          "contrast": 1.0838,
+          "serif": null,
+          "densTall": null,
+          "densX": 0.5832,
+          "weight": 0.5832
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "hero-cz",
+      "kind": "plate",
+      "note": "photograph of a Czech family house with garden at golden hour, warm sunset sky",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0.0762,
+        "w": 0.5,
+        "h": 0.583
+      },
+      "px": {
+        "x": 0,
+        "y": 78,
+        "w": 768,
+        "h": 597
+      },
+      "aspect": 1.2864,
+      "palette": [
+        {
+          "hex": "#be9c85",
+          "coverage": 0.2867
+        },
+        {
+          "hex": "#0d0a0a",
+          "coverage": 0.2415
+        },
+        {
+          "hex": "#887f86",
+          "coverage": 0.176
+        },
+        {
+          "hex": "#e6b483",
+          "coverage": 0.1646
+        },
+        {
+          "hex": "#241d0c",
+          "coverage": 0.1311
+        }
+      ],
+      "detail": {
+        "energy": 38.3327
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hero-cz.png",
+      "text": null
+    },
+    {
+      "id": "hero-eg",
+      "kind": "plate",
+      "note": "photograph of a white Red Sea villa with lit pool and terrace at dusk",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.5,
+        "y": 0.0762,
+        "w": 0.5,
+        "h": 0.583
+      },
+      "px": {
+        "x": 768,
+        "y": 78,
+        "w": 768,
+        "h": 597
+      },
+      "aspect": 1.2864,
+      "palette": [
+        {
+          "hex": "#5f6188",
+          "coverage": 0.4086
+        },
+        {
+          "hex": "#96767f",
+          "coverage": 0.1764
+        },
+        {
+          "hex": "#655c6c",
+          "coverage": 0.161
+        },
+        {
+          "hex": "#0d0a09",
+          "coverage": 0.1487
+        },
+        {
+          "hex": "#3d3b5c",
+          "coverage": 0.1052
+        }
+      ],
+      "detail": {
+        "energy": 26.1926
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hero-eg.png",
+      "text": null
+    },
+    {
+      "id": "label-cz",
+      "kind": "text",
+      "note": "gold pin icon, white 'Česko', '· 13 nabídek'",
+      "grid": null,
+      "box": {
+        "x": 0.1862,
+        "y": 0.1367,
+        "w": 0.1406,
+        "h": 0.0293
+      },
+      "px": {
+        "x": 286,
+        "y": 140,
+        "w": 216,
+        "h": 30
+      },
+      "aspect": 7.2,
+      "palette": [
+        {
+          "hex": "#8e7e7a",
+          "coverage": 0.8129
+        },
+        {
+          "hex": "#f3f2ef",
+          "coverage": 0.1013
+        },
+        {
+          "hex": "#cec2be",
+          "coverage": 0.045
+        },
+        {
+          "hex": "#e1ba83",
+          "coverage": 0.0253
+        },
+        {
+          "hex": "#9f7764",
+          "coverage": 0.0155
+        }
+      ],
+      "detail": {
+        "energy": 29.8024
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 15,
+          "capHeightPx": 21.6,
+          "inkIsDark": false,
+          "allCaps": true,
+          "advance": 0.4173,
+          "advTall": 0.626,
+          "advX": null,
+          "gap": 0.0696,
+          "xRatio": null,
+          "stemW": 0.1255,
+          "contrast": 1.0114,
+          "serif": null,
+          "densTall": 0.3916,
+          "densX": null,
+          "weight": 0.3916
+        },
+        "widthClass": "normal",
+        "weightClass": "regular"
+      }
+    },
+    {
+      "id": "label-eg",
+      "kind": "text",
+      "note": "gold pin icon, white 'Egypt', '· 17 nabídek'",
+      "grid": null,
+      "box": {
+        "x": 0.6855,
+        "y": 0.1367,
+        "w": 0.1335,
+        "h": 0.0293
+      },
+      "px": {
+        "x": 1053,
+        "y": 140,
+        "w": 205,
+        "h": 30
+      },
+      "aspect": 6.8333,
+      "palette": [
+        {
+          "hex": "#616286",
+          "coverage": 0.8089
+        },
+        {
+          "hex": "#f0eff4",
+          "coverage": 0.1141
+        },
+        {
+          "hex": "#b6b5c5",
+          "coverage": 0.0444
+        },
+        {
+          "hex": "#eccfa1",
+          "coverage": 0.0163
+        },
+        {
+          "hex": "#878299",
+          "coverage": 0.0163
+        }
+      ],
+      "detail": {
+        "energy": 36.0905
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 16.5,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.4851,
+          "advTall": 0.5458,
+          "advX": 0.5154,
+          "gap": 0.091,
+          "xRatio": 0.6288,
+          "stemW": 0.1424,
+          "contrast": 0.9633,
+          "serif": 0.6811,
+          "densTall": 0.5592,
+          "densX": 0.5391,
+          "weight": 0.5592
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "headline",
+      "kind": "text",
+      "note": "headline 'Reality' in white and 'bez stresu.' in gold, heavy geometric sans",
+      "grid": null,
+      "box": {
+        "x": 0.3008,
+        "y": 0.2637,
+        "w": 0.4063,
+        "h": 0.0742
+      },
+      "px": {
+        "x": 462,
+        "y": 270,
+        "w": 624,
+        "h": 76
+      },
+      "aspect": 8.2105,
+      "palette": [
+        {
+          "hex": "#695961",
+          "coverage": 0.3653
+        },
+        {
+          "hex": "#ab8766",
+          "coverage": 0.3581
+        },
+        {
+          "hex": "#f4cc90",
+          "coverage": 0.134
+        },
+        {
+          "hex": "#f8f7f7",
+          "coverage": 0.1145
+        },
+        {
+          "hex": "#897064",
+          "coverage": 0.0282
+        }
+      ],
+      "detail": {
+        "energy": 44.2282
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 54,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5556,
+          "advTall": 0.4445,
+          "advX": 0.6112,
+          "gap": 0.0926,
+          "xRatio": 0.7078,
+          "stemW": 0.1835,
+          "contrast": 1.2772,
+          "serif": 1.1879,
+          "densTall": 0.7581,
+          "densX": 0.5105,
+          "weight": 0.7581
+        },
+        "widthClass": "normal",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Yantramanav",
+          "weight": 700,
+          "fontSizePx": 79,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 16,
+            "capHeightPx": 54,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.5741,
+            "advTall": 0.4074,
+            "advX": 0.5926,
+            "gap": 0.0926,
+            "xRatio": 0.6872,
+            "stemW": 0.1886,
+            "contrast": 1.287,
+            "serif": 1,
+            "densTall": 0.7043,
+            "densX": 0.6393,
+            "weight": 0.7043
+          },
+          "stamp": "9fb136c8271f"
+        }
+      }
+    },
+    {
+      "id": "search",
+      "kind": "control",
+      "note": "black pill search bar with thin gold border: Koupit / Pronájem, Typ, Lokalita, Cena dropdowns and gold Hledat button",
+      "grid": null,
+      "box": {
+        "x": 0.1797,
+        "y": 0.3672,
+        "w": 0.6354,
+        "h": 0.0664
+      },
+      "px": {
+        "x": 276,
+        "y": 376,
+        "w": 976,
+        "h": 68
+      },
+      "aspect": 14.3529,
+      "palette": [
+        {
+          "hex": "#0a0a0a",
+          "coverage": 0.8378
+        },
+        {
+          "hex": "#e2b67c",
+          "coverage": 0.1076
+        },
+        {
+          "hex": "#775b3c",
+          "coverage": 0.0262
+        },
+        {
+          "hex": "#a8825c",
+          "coverage": 0.0164
+        },
+        {
+          "hex": "#e9e9e8",
+          "coverage": 0.012
+        }
+      ],
+      "detail": {
+        "energy": 34.7821
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "section-title",
+      "kind": "text",
+      "note": "white heading 'Nejnovější nabídky'",
+      "grid": null,
+      "box": {
+        "x": 0.0677,
+        "y": 0.6934,
+        "w": 0.1732,
+        "h": 0.0332
+      },
+      "px": {
+        "x": 104,
+        "y": 710,
+        "w": 266,
+        "h": 34
+      },
+      "aspect": 7.8235,
+      "palette": [
+        {
+          "hex": "#0a0a0a",
+          "coverage": 0.6929
+        },
+        {
+          "hex": "#f5f5f5",
+          "coverage": 0.2144
+        },
+        {
+          "hex": "#b1b2b3",
+          "coverage": 0.0459
+        },
+        {
+          "hex": "#4e4e50",
+          "coverage": 0.0346
+        },
+        {
+          "hex": "#838688",
+          "coverage": 0.0122
+        }
+      ],
+      "detail": {
+        "energy": 99.8542
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 17,
+          "capHeightPx": 22.3,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.673,
+          "advTall": 0.673,
+          "advX": 0.6618,
+          "gap": 0.1122,
+          "xRatio": 0.7105,
+          "stemW": 0.191,
+          "contrast": 1.1399,
+          "serif": 0.9754,
+          "densTall": 0.5491,
+          "densX": 0.6296,
+          "weight": 0.5491
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "section-rule",
+      "kind": "chrome",
+      "note": "thin gold hairline rule",
+      "grid": null,
+      "box": {
+        "x": 0.2552,
+        "y": 0.7051,
+        "w": 0.5404,
+        "h": 0.0059
+      },
+      "px": {
+        "x": 392,
+        "y": 722,
+        "w": 830,
+        "h": 6
+      },
+      "aspect": 138.3333,
+      "palette": [
+        {
+          "hex": "#080808",
+          "coverage": 0.5072
+        },
+        {
+          "hex": "#43392f",
+          "coverage": 0.4928
+        }
+      ],
+      "detail": {
+        "energy": 33.3514
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "see-all",
+      "kind": "text",
+      "note": "gold link 'Zobrazit všechny nabídky' with arrow",
+      "grid": null,
+      "box": {
+        "x": 0.8307,
+        "y": 0.6992,
+        "w": 0.1068,
+        "h": 0.0195
+      },
+      "px": {
+        "x": 1276,
+        "y": 716,
+        "w": 164,
+        "h": 20
+      },
+      "aspect": 8.2,
+      "palette": [
+        {
+          "hex": "#090808",
+          "coverage": 0.8245
+        },
+        {
+          "hex": "#483b2d",
+          "coverage": 0.0612
+        },
+        {
+          "hex": "#8c7c5c",
+          "coverage": 0.0479
+        },
+        {
+          "hex": "#d8c098",
+          "coverage": 0.0372
+        },
+        {
+          "hex": "#ebdba5",
+          "coverage": 0.0293
+        }
+      ],
+      "detail": {
+        "energy": 50.7155
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 14,
+          "capHeightPx": 10.1,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.6427,
+          "advTall": 0.6262,
+          "advX": 0.6427,
+          "gap": 0.0659,
+          "xRatio": 0.7215,
+          "stemW": 0.1968,
+          "contrast": 1.1709,
+          "serif": 0.5476,
+          "densTall": 0.5533,
+          "densX": 0.6606,
+          "weight": 0.5533
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "card-1",
+      "kind": "image",
+      "note": "listing card photo of a Czech family house with price 9 490 000 Kč, Blažkov, 94 m² over a dark foot (listing photo from the database)",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.0677,
+        "y": 0.7422,
+        "w": 0.2038,
+        "h": 0.2168
+      },
+      "px": {
+        "x": 104,
+        "y": 760,
+        "w": 313,
+        "h": 222
+      },
+      "aspect": 1.4099,
+      "palette": [
+        {
+          "hex": "#0f0e0b",
+          "coverage": 0.4604
+        },
+        {
+          "hex": "#75a5d0",
+          "coverage": 0.239
+        },
+        {
+          "hex": "#322a13",
+          "coverage": 0.1297
+        },
+        {
+          "hex": "#514d4b",
+          "coverage": 0.1046
+        },
+        {
+          "hex": "#4b81b9",
+          "coverage": 0.0663
+        }
+      ],
+      "detail": {
+        "energy": 41.6998
+      },
+      "medium": "raster",
+      "plate": "assets/plates/card-1.png",
+      "text": null
+    },
+    {
+      "id": "card-2",
+      "kind": "image",
+      "note": "listing card photo of a wooden Czech house with price, place, area (listing photo from the database)",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.2871,
+        "y": 0.7422,
+        "w": 0.2044,
+        "h": 0.2168
+      },
+      "px": {
+        "x": 441,
+        "y": 760,
+        "w": 314,
+        "h": 222
+      },
+      "aspect": 1.4144,
+      "palette": [
+        {
+          "hex": "#0f0f0a",
+          "coverage": 0.464
+        },
+        {
+          "hex": "#2a2e11",
+          "coverage": 0.1967
+        },
+        {
+          "hex": "#636723",
+          "coverage": 0.1216
+        },
+        {
+          "hex": "#adcff1",
+          "coverage": 0.1134
+        },
+        {
+          "hex": "#e6e6ec",
+          "coverage": 0.1043
+        }
+      ],
+      "detail": {
+        "energy": 47.0487
+      },
+      "medium": "raster",
+      "plate": "assets/plates/card-2.png",
+      "text": null
+    },
+    {
+      "id": "card-3",
+      "kind": "image",
+      "note": "listing card photo of a sea-view terrace in Sahl Hasheesh with price 114 000 € (listing photo from the database)",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.5078,
+        "y": 0.7422,
+        "w": 0.2057,
+        "h": 0.2168
+      },
+      "px": {
+        "x": 780,
+        "y": 760,
+        "w": 316,
+        "h": 222
+      },
+      "aspect": 1.4234,
+      "palette": [
+        {
+          "hex": "#0f0f0f",
+          "coverage": 0.387
+        },
+        {
+          "hex": "#5694cf",
+          "coverage": 0.2644
+        },
+        {
+          "hex": "#96b6d6",
+          "coverage": 0.1502
+        },
+        {
+          "hex": "#afa29d",
+          "coverage": 0.1082
+        },
+        {
+          "hex": "#3992ab",
+          "coverage": 0.0901
+        }
+      ],
+      "detail": {
+        "energy": 30.5907
+      },
+      "medium": "raster",
+      "plate": "assets/plates/card-3.png",
+      "text": null
+    },
+    {
+      "id": "card-4",
+      "kind": "image",
+      "note": "listing card photo of a Hurghada villa with pool and price 289 000 € (listing photo from the database)",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.7298,
+        "y": 0.7422,
+        "w": 0.2031,
+        "h": 0.2168
+      },
+      "px": {
+        "x": 1121,
+        "y": 760,
+        "w": 312,
+        "h": 222
+      },
+      "aspect": 1.4054,
+      "palette": [
+        {
+          "hex": "#0e1115",
+          "coverage": 0.4135
+        },
+        {
+          "hex": "#888ab1",
+          "coverage": 0.218
+        },
+        {
+          "hex": "#988e9d",
+          "coverage": 0.134
+        },
+        {
+          "hex": "#0c364c",
+          "coverage": 0.1172
+        },
+        {
+          "hex": "#312215",
+          "coverage": 0.1172
+        }
+      ],
+      "detail": {
+        "energy": 33.4512
+      },
+      "medium": "raster",
+      "plate": "assets/plates/card-4.png",
+      "text": null
+    }
+  ],
+  "compSha256": "f300e1716dcb9ed99c95e3edbd6c4a7328645154962d0539ee84e931fad9e08f",
+  "regionsSource": {
+    "path": ".impeccable/build/regions.json",
+    "sha256": "6254d074bd36850b013d5f05733500df5cc7cd0636c4a0fafb7a4eb998419c72"
+  }
+}

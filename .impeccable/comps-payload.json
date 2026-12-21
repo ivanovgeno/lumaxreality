@@ -1,0 +1,10 @@
+{
+  "title": "Kompozice homepage LUMAX Reality",
+  "question": "Která kompozice homepage se má postavit? Barvy, písmo a styl jsou ve všech stejné, liší se tím, co vede první obrazovku.",
+  "options": [
+    {"id": "comp-1", "label": "1 · Klasický hero s vyhledáváním", "thesis": "Velká noční vila, nadpis „Reality bez stresu.“, vyhledávací lišta a pod ní nejžádanější nabídky.", "risk": "Nejbezpečnější, nejvíc se podobá konkurenci.", "comp": ".impeccable/mocks/decision/canon.png"},
+    {"id": "comp-2", "label": "2 · Dva trhy: Česko | Egypt", "thesis": "První obrazovka rozdělená na Česko a Egypt s počty nabídek, jedno vyhledávání přes oba trhy.", "risk": "Silně ukazuje unikátní dva trhy; méně „vila-luxus“ nálady.", "comp": ".impeccable/mocks/comp-2.png"},
+    {"id": "comp-3", "label": "3 · Vybraná nemovitost přes celou obrazovku", "thesis": "Skutečná vybraná nemovitost (Villamina 0069) přes celou plochu s panelem ceny, listování mezi vybranými a pás pro prodávající.", "risk": "Nejprémiovější dojem; nápis „Ocenění zdarma do 48 hodin“ je jen ilustrace a bez vašeho potvrzení na web nepůjde.", "comp": ".impeccable/mocks/comp-3.png"}
+  ],
+  "steer": true
+}

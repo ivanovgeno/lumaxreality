@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cities, findListings } from "@/lib/listings";
+import { parseSearch, withParams, type RawParams } from "@/lib/search";
+import { pluralOffers } from "@/lib/format";
+import { ListingCard } from "@/components/ListingCard";
+import { SearchBar } from "@/components/SearchBar";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Nabídka nemovitostí",
+  description: "Aktuální nabídka domů, bytů, pozemků a komerčních nemovitostí v Česku a apartmánů a vil v Egyptě.",
+};
+
+export default async function Nabidka({ searchParams }: { searchParams: Promise<RawParams> }) {
+  const sp = await searchParams;
+  const { filter, values } = parseSearch(sp);
+  const listings = findListings(filter);
+  const base = {
+    offer: values.offer,
+    category: values.category,
+    place: values.place,
+    price: values.price,
+    country: values.place ? undefined : values.country,
+    sort: values.sort === "new" ? undefined : values.sort,
+    dostupnost: values.dostupnost,
+  };
+  // counts for the availability switch, over the same search without the availability part
+  const all = findListings({ ...filter, statuses: undefined });
+  const reservedCount = all.filter((l) => l.status === "reserved").length;
+  const avail = (d?: string) => `/nabidka${withParams(base, { dostupnost: d })}`;
+  const countryTab = (c?: "CZ" | "EG") => withParams(base, { country: c, place: undefined, price: undefined });
+  const heading =
+    filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v Česku" : "Nabídka nemovitostí";
+
+  return (
+    <div className="wrap">
+      <header className="page-head">
+        <nav className="crumbs" aria-label="Drobečková navigace">
+          <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Nabídka</span>
+        </nav>
+        <h1>{heading}</h1>
+      </header>
+
+      <div className="filters">
+        <div className="tabs" role="list">
+          <Link role="listitem" className="tab" href={`/nabidka${countryTab()}`} aria-current={!filter.country}>
+            Vše
+          </Link>
+          <Link role="listitem" className="tab" href={`/nabidka${countryTab("CZ")}`} aria-current={filter.country === "CZ"}>
+            Česko
+          </Link>
+          <Link role="listitem" className="tab" href={`/nabidka${countryTab("EG")}`} aria-current={filter.country === "EG"}>
+            Egypt
+          </Link>
+        </div>
+        <SearchBar czPlaces={cities("CZ")} egPlaces={cities("EG")} values={values} id="filtr" />
+      </div>
+
+      <div className="result-bar">
+        <span>
+          <strong className="tnum">{listings.length}</strong> {pluralOffers(listings.length)}
+        </span>
+        <nav className="avail" aria-label="Dostupnost">
+          <Link href={avail()} aria-current={!values.dostupnost}>
+            Vše <span className="tnum">{all.length}</span>
+          </Link>
+          <Link href={avail("volne")} aria-current={values.dostupnost === "volne"}>
+            Volné <span className="tnum">{all.length - reservedCount}</span>
+          </Link>
+          <Link href={avail("rezervovane")} aria-current={values.dostupnost === "rezervovane"} data-kind="reserved">
+            Rezervované <span className="tnum">{reservedCount}</span>
+          </Link>
+        </nav>
+        <nav className="sort" aria-label="Řazení">
+          <Link href={`/nabidka${withParams(base, { sort: undefined })}`} aria-current={values.sort === "new"}>
+            Nejnovější
+          </Link>
+          <Link href={`/nabidka${withParams(base, { sort: "price_asc" })}`} aria-current={values.sort === "price_asc"}>
+            Nejlevnější
+          </Link>
+          <Link href={`/nabidka${withParams(base, { sort: "price_desc" })}`} aria-current={values.sort === "price_desc"}>
+            Nejdražší
+          </Link>
+        </nav>
+      </div>
+
+      {listings.length ? (
+        <div className="cards section-tight" style={{ paddingTop: 0 }}>
+          {listings.map((l, i) => (
+            <ListingCard key={l.id} l={l} priority={i < 4} />
+          ))}
+        </div>
+      ) : (
+        <div className="empty" style={{ marginBottom: "var(--s-9)" }}>
+          <h2>Tomuhle výběru teď nic neodpovídá</h2>
+          <p>Zkuste uvolnit cenu nebo lokalitu. Nebo nám řekněte, co hledáte, a dáme vědět, jakmile se objeví.</p>
+          <Link href="/kontakt" className="btn btn-line">
+            Napsat, co hledám
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+import "server-only";
+import crypto from "node:crypto";
+import { db } from "./db";
+
+export type Role = "owner" | "broker";
+export type User = {
+  id: number;
+  email: string;
+  name: string;
+  phone: string;
+  role: Role;
+  title: string;
+  photo_url: string | null;
+  active: number;
+  public: number;
+  session_epoch: number;
+  commission_share: number;
+  level_id: number | null;
+  created_at: string;
+};
+
+const COLS = "id, email, name, phone, role, title, photo_url, active, public, session_epoch, commission_share, level_id, created_at";
+const plain = <T,>(r: unknown) => (r ? ({ ...(r as object) } as T) : null);
+
+/* ---------- passwords (scrypt, per-user salt) ---------- */
+
+export function hashPassword(pw: string): string {
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(pw, salt, 64);
+  return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+function checkPassword(pw: string, stored: string): boolean {
+  const [alg, salt, key] = stored.split("$");
+  if (alg !== "scrypt" || !salt || !key) return false;
+  const want = Buffer.from(key, "base64");
+  const got = crypto.scryptSync(pw, Buffer.from(salt, "base64"), want.length);
+  return crypto.timingSafeEqual(want, got);
+}
+
+export const MIN_PASSWORD = 10;
+
+/* ---------- first run: the office owner from env, owner of every existing listing ---------- */
+
+let ownerChecked = false;
+export function ensureOwner() {
+  if (ownerChecked) return;
+  const d = db();
+  const n = (d.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
+  if (n === 0) {
+    const pw = process.env.ADMIN_PASSWORD;
+    if (!pw) return; // cannot bootstrap without a password; login explains it
+    d.prepare("INSERT INTO users (email, name, phone, role, title, password_hash) VALUES (?, ?, ?, 'owner', ?, ?)").run(
+      process.env.ADMIN_EMAIL ?? "dlabola@lumaxreality.cz",
+      process.env.ADMIN_NAME ?? "Maxmilian Dlabola",
+      process.env.ADMIN_PHONE ?? "+420 733 509 348",
+      "jednatel a realitní makléř",
+      hashPassword(pw),
+    );
+  }
+  const owner = d.prepare("SELECT id FROM users WHERE role = 'owner' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
+  if (owner) d.prepare("UPDATE listings SET broker_id = ? WHERE broker_id IS NULL").run(owner.id);
+  ownerChecked = true;
+}
+
+/* ---------- queries ---------- */
+
+export function getUser(id: number): User | null {
+  ensureOwner();
+  return plain<User>(db().prepare(`SELECT ${COLS} FROM users WHERE id = ?`).get(id));
+}
+
+export function allUsers(): (User & { listings: number; level_name: string | null })[] {
+  ensureOwner();
+  return db()
+    .prepare(
+      `SELECT ${COLS.split(", ").map((c) => "u." + c).join(", ")},
+        (SELECT COUNT(*) FROM listings l WHERE l.broker_id = u.id AND l.status IN ('active','reserved')) AS listings,
+        (SELECT name FROM levels lv WHERE lv.id = u.level_id) AS level_name
+       FROM users u ORDER BY u.role = 'owner' DESC, u.active DESC, u.name`,
+    )
+    .all()
+    .map((r) => ({ ...r })) as never;
+}
+
+export function publicBrokers(): User[] {
+  ensureOwner();
+  return db()
+    .prepare(`SELECT ${COLS} FROM users WHERE active = 1 AND public = 1 ORDER BY role = 'owner' DESC, name`)
+    .all()
+    .map((r) => ({ ...r })) as never;
+}
+
+export function authenticate(email: string, password: string): User | null {
+  ensureOwner();
+  const row = db().prepare("SELECT * FROM users WHERE email = ? AND active = 1").get(email.trim()) as
+    | (User & { password_hash: string })
+    | undefined;
+  if (!row) {
+    checkPassword(password, hashPassword("timing-equaliser")); // same cost whether or not the e-mail exists
+    return null;
+  }
+  if (!checkPassword(password, row.password_hash)) return null;
+  const { password_hash: _drop, ...user } = row;
+  return { ...user } as User;
+}
+
+export type UserInput = { name: string; email: string; phone: string; title: string; role: Role; photo_url: string | null; public: boolean; active: boolean; commission_share?: number; level_id?: number | null };
+
+export function createUser(u: UserInput, password: string): number {
+  const r = db()
+    .prepare("INSERT INTO users (email, name, phone, role, title, photo_url, public, active, commission_share, level_id, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(u.email.trim(), u.name, u.phone, u.role, u.title, u.photo_url, u.public ? 1 : 0, u.active ? 1 : 0, u.commission_share ?? 50, u.level_id ?? null, hashPassword(password));
+  return Number(r.lastInsertRowid);
+}
+
+export function updateUser(id: number, u: Partial<UserInput>) {
+  const map: Record<string, unknown> = { ...u };
+  if ("public" in u) map.public = u.public ? 1 : 0;
+  if ("active" in u) map.active = u.active ? 1 : 0;
+  const keys = Object.keys(map);
+  if (!keys.length) return;
+  db().prepare(`UPDATE users SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE id = ?`).run(...(keys.map((k) => map[k]) as never[]), id);
+  // keep the contact printed on listings and sent to portals in step with the profile
+  const user = getUser(id);
+  if (user) syncListingContact(user);
+  if (u.active === false) bumpEpoch(id);
+}
+
+export function setPassword(id: number, password: string) {
+  db().prepare("UPDATE users SET password_hash = ?, session_epoch = session_epoch + 1 WHERE id = ?").run(hashPassword(password), id);
+}
+
+export function bumpEpoch(id: number) {
+  db().prepare("UPDATE users SET session_epoch = session_epoch + 1 WHERE id = ?").run(id);
+}
+
+export function syncListingContact(u: User) {
+  db().prepare("UPDATE listings SET broker_name = ?, broker_phone = ?, broker_email = ? WHERE broker_id = ?").run(u.name, u.phone, u.email, u.id);
+}
+
+export function countOwners(): number {
+  return (db().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND active = 1").get() as { n: number }).n;
+}
+
+/** Move every listing of one broker to another (used when a broker leaves). */
+export function reassignListings(fromId: number, toId: number) {
+  db().prepare("UPDATE listings SET broker_id = ? WHERE broker_id = ?").run(toId, fromId);
+  const to = getUser(toId);
+  if (to) syncListingContact(to);
+}
+
+/* ---------- experience levels ---------- */
+
+export type Level = { id: number; name: string; share_pct: number; sort: number; brokers: number };
+
+export function allLevels(): Level[] {
+  return db()
+    .prepare("SELECT l.*, (SELECT COUNT(*) FROM users u WHERE u.level_id = l.id) AS brokers FROM levels l ORDER BY l.sort, l.share_pct, l.id")
+    .all()
+    .map((r) => ({ ...r })) as never;
+}
+
+export function getLevel(id: number): Level | null {
+  const r = db().prepare("SELECT *, 0 AS brokers FROM levels WHERE id = ?").get(id);
+  return r ? ({ ...r } as Level) : null;
+}
+
+/** Brokers on a level always carry its share; deals already written keep the share they were made with. */
+export function applyLevelShares() {
+  db().exec("UPDATE users SET commission_share = (SELECT share_pct FROM levels WHERE levels.id = users.level_id) WHERE level_id IS NOT NULL");
+}
+
+export function saveLevel(l: { id?: number; name: string; share_pct: number }) {
+  if (l.id) db().prepare("UPDATE levels SET name = ?, share_pct = ? WHERE id = ?").run(l.name, l.share_pct, l.id);
+  else db().prepare("INSERT INTO levels (name, share_pct, sort) VALUES (?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM levels))").run(l.name, l.share_pct);
+  applyLevelShares();
+}
+
+export function deleteLevel(id: number) {
+  // brokers keep their current percentage as an individual share
+  db().prepare("UPDATE users SET level_id = NULL WHERE level_id = ?").run(id);
+  db().prepare("DELETE FROM levels WHERE id = ?").run(id);
+}

@@ -1,0 +1,22 @@
+export const CONTACT = {
+  company: "LUMAX REALITY s.r.o.",
+  person: "Maxmilian Dlabola",
+  role: "jednatel a realitní makléř",
+  phone: "+420 733 509 348",
+  phoneHref: "tel:+420733509348",
+  email: "dlabola@lumaxreality.cz",
+  street: "Na Zavadilce 795",
+  city: "551 01 Jaroměř",
+  ico: "24983748",
+  instagram: "https://www.instagram.com/lumaxreality/",
+  blog: "https://www.black-reality.cz/",
+};
+
+export const NAV = [
+  { href: "/nabidka", label: "Nabídka" },
+  { href: "/egypt", label: "Egypt" },
+  { href: "/chci-prodat", label: "Chci prodat" },
+  { href: "/sluzby", label: "Služby" },
+  { href: "/realizovano", label: "Realizováno" },
+  { href: "/kontakt", label: "Kontakt" },
+];

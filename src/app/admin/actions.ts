@@ -1,0 +1,414 @@
+"use server";
+
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { SESSION_COOKIE, sessionMaxAge, signSession } from "@/lib/session";
+import { canEdit, isOwner, requireOwner, requireUser } from "@/lib/auth";
+import {
+  authenticate,
+  countOwners,
+  createUser,
+  getUser,
+  MIN_PASSWORD,
+  reassignListings,
+  saveLevel,
+  deleteLevel,
+  getLevel,
+  setPassword,
+  updateUser,
+  type Role,
+} from "@/lib/users";
+import { dataDir } from "@/lib/db";
+import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
+import { syncAll, syncListing } from "@/lib/portals";
+import { getLead, setLeadHandled } from "@/lib/leads";
+import { matterportId, matterportUrl } from "@/lib/media";
+import { removeFilesOf } from "@/lib/documents";
+import { CATEGORIES, FEATURES, PORTALS, STATUSES, type Feature, type PortalKey } from "@/lib/codebook";
+
+/* ---------- login ---------- */
+
+export async function login(_prev: string | null, fd: FormData): Promise<string | null> {
+  if (!process.env.ADMIN_SECRET) return "Administrace není nastavená: chybí ADMIN_SECRET.";
+  const email = String(fd.get("email") ?? "").trim();
+  const password = String(fd.get("password") ?? "");
+  if (!email || !password) return "Vyplňte e-mail i heslo.";
+  const user = authenticate(email, password);
+  if (!user) {
+    await new Promise((r) => setTimeout(r, 600));
+    return "E-mail nebo heslo nesedí, případně je účet vypnutý.";
+  }
+  (await cookies()).set(SESSION_COOKIE, await signSession(user.id, user.session_epoch), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: sessionMaxAge,
+  });
+  const next = String(fd.get("next") ?? "/admin");
+  redirect(next.startsWith("/admin") ? next : "/admin");
+}
+
+export async function logout() {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/admin/prihlaseni");
+}
+
+/* ---------- listings ---------- */
+
+export type SaveState = { error?: string } | null;
+
+const num = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").replace(/\s/g, "").replace(",", ".");
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+};
+const str = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").trim();
+  return s || null;
+};
+
+async function storeUploads(files: File[], kind: "photo" | "plan" = "photo"): Promise<string[]> {
+  const real = files.filter((f) => f && f.size > 0);
+  if (!real.length) return [];
+  // Loaded at runtime so the bundler does not try to link the native module (fails on some Windows drives).
+  const moduleName = ["sh", "arp"].join("");
+  const sharp = createRequire(path.join(process.cwd(), "package.json"))(moduleName) as typeof import("sharp").default;
+  const month = new Date().toISOString().slice(0, 7);
+  const dir = path.join(dataDir, "uploads", month);
+  await fs.mkdir(dir, { recursive: true });
+  const urls: string[] = [];
+  for (const f of real) {
+    const buf = Buffer.from(await f.arrayBuffer());
+    if (kind === "plan" && (f.type === "application/pdf" || buf.subarray(0, 5).toString() === "%PDF-")) {
+      // floor plans often come as PDF from the architect: keep the file as it is
+      const name = `${crypto.randomUUID()}.pdf`;
+      await fs.writeFile(path.join(dir, name), buf);
+      urls.push(`/media/${month}/${name}`);
+      continue;
+    }
+    if (!f.type.startsWith("image/")) continue;
+    const name = `${crypto.randomUUID()}.jpg`;
+    const img = sharp(buf).rotate();
+    if (kind === "plan") {
+      // line drawings: larger, sharper, transparent background turned white
+      await img.flatten({ background: "#ffffff" }).resize({ width: 3200, height: 3200, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(dir, name));
+    } else {
+      await img.resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(dir, name));
+    }
+    urls.push(`/media/${month}/${name}`);
+  }
+  return urls;
+}
+
+export async function saveListingAction(_prev: SaveState, fd: FormData): Promise<SaveState> {
+  const me = await requireUser();
+  const id = Number(fd.get("id")) || undefined;
+  const existing = id ? getListing(id) : null;
+  if (id && !existing) return { error: "Inzerát už neexistuje." };
+  if (existing && !canEdit(me, existing)) return { error: "Tento inzerát patří jinému makléři, upravit ho nemůžete." };
+  // the owner assigns listings to any active broker; a broker always files under himself
+  let broker = me;
+  if (isOwner(me)) {
+    const chosen = getUser(Number(fd.get("broker_id")) || me.id);
+    if (!chosen || !chosen.active) return { error: "Vybraný makléř neexistuje nebo má vypnutý účet." };
+    broker = chosen;
+  } else if (existing?.broker_id && existing.broker_id !== me.id) {
+    return { error: "Tento inzerát patří jinému makléři." };
+  }
+  const title = str(fd.get("title"));
+  const city = str(fd.get("city"));
+  const category = String(fd.get("category"));
+  if (!title) return { error: "Chybí název inzerátu." };
+  if (!city) return { error: "Chybí obec / město." };
+  if (!(category in CATEGORIES)) return { error: "Vyberte kategorii." };
+  const status = String(fd.get("status"));
+  const country = fd.get("country") === "EG" ? "EG" : "CZ";
+
+  if (fd.get("video_uploading")) return { error: "Video se ještě nahrává. Počkejte, až se nahraje, a pak uložte." };
+  const videoUrl = str(fd.get("video_url"));
+  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return { error: "Odkaz na video musí začínat https://" };
+  const videoFile = str(fd.get("video_file"));
+  if (videoFile && !/^\/media\/\d{4}-\d{2}\/[\w-]+\.(mp4|webm|mov)$/i.test(videoFile)) return { error: "Nahrané video se nepodařilo přiřadit. Nahrajte ho znovu." };
+  const tourRaw = str(fd.get("tour_url"));
+  const mpId = matterportId(tourRaw);
+  if (tourRaw && !mpId && !/^https:\/\//i.test(tourRaw))
+    return { error: "Matterport: vložte odkaz na prohlídku (my.matterport.com/show/?m=…) nebo ID modelu." };
+  const tourUrl = mpId ? matterportUrl(mpId) : tourRaw;
+
+  const input: ListingInput & { id?: number } = {
+    id,
+    status: (status in STATUSES ? status : "draft") as ListingInput["status"],
+    offer: fd.get("offer") === "rent" ? "rent" : "sale",
+    category: category as ListingInput["category"],
+    country,
+    city,
+    district: str(fd.get("district")),
+    street: str(fd.get("street")),
+    hide_street: fd.get("hide_street") === "on" ? 1 : 0,
+    lat: num(fd.get("lat")),
+    lng: num(fd.get("lng")),
+    price: num(fd.get("price")),
+    currency: fd.get("currency") === "EUR" ? "EUR" : "CZK",
+    price_unit: fd.get("price_unit") === "month" ? "month" : "total",
+    price_note: str(fd.get("price_note")),
+    price_hidden: fd.get("price_hidden") === "on" ? 1 : 0,
+    title,
+    description: String(fd.get("description") ?? "").trim(),
+    title_en: str(fd.get("title_en")),
+    description_en: str(fd.get("description_en")),
+    area_usable: num(fd.get("area_usable")),
+    area_plot: num(fd.get("area_plot")),
+    area_built: num(fd.get("area_built")),
+    disposition: str(fd.get("disposition")),
+    floor: num(fd.get("floor")),
+    floors_total: num(fd.get("floors_total")),
+    condition: str(fd.get("condition")),
+    construction: str(fd.get("construction")),
+    ownership: str(fd.get("ownership")),
+    energy_class: str(fd.get("energy_class")),
+    furnished: str(fd.get("furnished")),
+    features: fd.getAll("features").map(String).filter((f) => f in FEATURES) as Feature[],
+    year_built: num(fd.get("year_built")),
+    video_url: videoUrl,
+    video_file: videoFile,
+    video_orientation: fd.get("video_orientation") === "portrait" ? "portrait" : "landscape",
+    tour_url: tourUrl,
+    // only the owner decides what is featured on the homepage
+    featured: isOwner(me) ? (fd.get("featured") === "on" ? 1 : 0) : (existing?.featured ?? 0),
+    broker_id: broker.id,
+    broker_name: broker.name,
+    broker_phone: broker.phone,
+    broker_email: broker.email,
+    portals: fd.getAll("portals").map(String).filter((p) => p in PORTALS) as PortalKey[],
+  };
+
+  let kept: { url: string; alt?: string | null }[] = [];
+  try {
+    kept = JSON.parse(String(fd.get("images") ?? "[]"));
+  } catch {
+    return { error: "Seznam fotografií se nepodařilo načíst. Obnovte stránku a zkuste to znovu." };
+  }
+  let keptPlans: { url: string; alt?: string | null }[] = [];
+  try {
+    keptPlans = JSON.parse(String(fd.get("plans") ?? "[]"));
+  } catch {
+    return { error: "Seznam půdorysů se nepodařilo načíst. Obnovte stránku a zkuste to znovu." };
+  }
+  let uploaded: string[] = [];
+  let uploadedPlans: string[] = [];
+  try {
+    uploaded = await storeUploads(fd.getAll("files") as File[]);
+    uploadedPlans = await storeUploads(fd.getAll("plan_files") as File[], "plan");
+  } catch (e) {
+    return { error: `Soubory se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
+
+  const saved = saveListing(input);
+  setImages(saved.id, [...kept, ...uploaded.map((url) => ({ url, alt: title }))]);
+  setImages(saved.id, [...keptPlans, ...uploadedPlans.map((url) => ({ url, alt: `Půdorys – ${title}` }))], "plan");
+  await syncListing(saved.id);
+  revalidatePath("/", "layout");
+  redirect(`/admin/inzeraty/${saved.id}?ulozeno=1`);
+}
+
+export async function syncListingAction(fd: FormData) {
+  const me = await requireUser();
+  const id = Number(fd.get("id"));
+  const l = getListing(id);
+  if (l && canEdit(me, l)) await syncListing(id);
+  revalidatePath(`/admin/inzeraty/${id}`);
+}
+
+export async function syncAllAction() {
+  await requireOwner();
+  await syncAll();
+  revalidatePath("/admin");
+}
+
+export async function deleteListingAction(fd: FormData) {
+  const me = await requireUser();
+  const id = Number(fd.get("id"));
+  const l = getListing(id);
+  if (l && canEdit(me, l)) {
+    // take it down everywhere first
+    saveListing({ ...l, id: l.id, status: "archived" });
+    await syncListing(l.id);
+    removeFilesOf({ listing_id: l.id });
+    deleteListing(l.id);
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin");
+}
+
+export async function leadHandledAction(fd: FormData) {
+  const me = await requireUser();
+  const lead = getLead(Number(fd.get("id")));
+  if (!lead) return;
+  const listing = lead.listing_id ? getListing(lead.listing_id) : null;
+  if (!isOwner(me) && !(listing && listing.broker_id === me.id)) return;
+  setLeadHandled(lead.id, fd.get("handled") === "1");
+  revalidatePath("/admin/poptavky");
+}
+
+/* ---------- brokers (owner) and own account ---------- */
+
+export type UserState = { error?: string; ok?: string; n?: number } | null;
+
+function readProfile(fd: FormData) {
+  return {
+    name: String(fd.get("name") ?? "").trim(),
+    email: String(fd.get("email") ?? "").trim().toLowerCase(),
+    phone: String(fd.get("phone") ?? "").trim(),
+    title: String(fd.get("title") ?? "").trim() || "realitní makléř",
+  };
+}
+
+function profileError(p: ReturnType<typeof readProfile>) {
+  if (!p.name) return "Vyplňte jméno.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return "E-mail nevypadá správně.";
+  if (!p.phone) return "Vyplňte telefon, zobrazuje se u inzerátů a posílá se na portály.";
+  return null;
+}
+
+async function photoFrom(fd: FormData, current: string | null) {
+  if (fd.get("remove_photo") === "on") return null;
+  const urls = await storeUploads([fd.get("photo") as File].filter(Boolean));
+  return urls[0] ?? current;
+}
+
+export async function saveUserAction(_prev: UserState, fd: FormData): Promise<UserState> {
+  const me = await requireOwner();
+  const id = Number(fd.get("id")) || undefined;
+  const p = readProfile(fd);
+  const err = profileError(p);
+  if (err) return { error: err };
+  const role: Role = fd.get("role") === "owner" ? "owner" : "broker";
+  const active = fd.get("active") === "on";
+  const existing = id ? getUser(id) : null;
+  if (id && !existing) return { error: "Účet už neexistuje." };
+  if (existing && existing.role === "owner" && (role !== "owner" || !active) && countOwners() <= 1)
+    return { error: "Kancelář musí mít aspoň jednoho aktivního majitele." };
+  if (existing?.id === me.id && !active) return { error: "Vlastní účet si vypnout nemůžete." };
+  let photo: string | null;
+  try {
+    photo = await photoFrom(fd, existing?.photo_url ?? null);
+  } catch (e) {
+    return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
+  // the share follows the experience level; "individual" lets the owner type any percentage
+  const levelId = Number(fd.get("level_id")) || null;
+  const level = levelId ? getLevel(levelId) : null;
+  if (levelId && !level) return { error: "Vybraná úroveň už neexistuje." };
+  const share = level ? level.share_pct : Number(String(fd.get("commission_share") ?? "50").replace(",", "."));
+  if (!Number.isFinite(share) || share < 0 || share > 100) return { error: "Podíl z provize musí být 0 až 100 %." };
+  const data = { ...p, role, active, public: fd.get("public") === "on", photo_url: photo, commission_share: share, level_id: level?.id ?? null };
+  try {
+    if (existing) {
+      updateUser(existing.id, data);
+    } else {
+      const pw = String(fd.get("password") ?? "");
+      if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
+      const newId = createUser(data, pw);
+      revalidatePath("/", "layout");
+      redirect(`/admin/makleri/${newId}?ulozeno=1`);
+    }
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE/.test(e.message)) return { error: "Tenhle e-mail už má jiný účet." };
+    throw e;
+  }
+  const moveTo = Number(fd.get("reassign_to"));
+  if (existing && !active && moveTo && moveTo !== existing.id) reassignListings(existing.id, moveTo);
+  revalidatePath("/", "layout");
+  return { ok: "Uloženo." };
+}
+
+export async function resetPasswordAction(_prev: UserState, fd: FormData): Promise<UserState> {
+  await requireOwner();
+  const id = Number(fd.get("id"));
+  const pw = String(fd.get("password") ?? "");
+  if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
+  if (!getUser(id)) return { error: "Účet neexistuje." };
+  setPassword(id, pw);
+  return { ok: "Heslo nastaveno. Makléř se musí přihlásit znovu." };
+}
+
+export async function saveOwnProfileAction(_prev: UserState, fd: FormData): Promise<UserState> {
+  const me = await requireUser();
+  const p = readProfile(fd);
+  const err = profileError(p);
+  if (err) return { error: err };
+  let photo: string | null;
+  try {
+    photo = await photoFrom(fd, me.photo_url);
+  } catch (e) {
+    return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
+  try {
+    updateUser(me.id, { ...p, photo_url: photo });
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE/.test(e.message)) return { error: "Tenhle e-mail už má jiný účet." };
+    throw e;
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Profil uložen. Kontakt se propsal do všech vašich inzerátů." };
+}
+
+export async function changeOwnPasswordAction(_prev: UserState, fd: FormData): Promise<UserState> {
+  const me = await requireUser();
+  const current = String(fd.get("current") ?? "");
+  const pw = String(fd.get("password") ?? "");
+  if (!authenticate(me.email, current)) return { error: "Současné heslo nesedí." };
+  if (pw.length < MIN_PASSWORD) return { error: `Nové heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
+  if (pw !== String(fd.get("password2") ?? "")) return { error: "Nová hesla se neshodují." };
+  setPassword(me.id, pw);
+  const fresh = getUser(me.id)!;
+  (await cookies()).set(SESSION_COOKIE, await signSession(fresh.id, fresh.session_epoch), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: sessionMaxAge,
+  });
+  return { ok: "Heslo změněno. Ostatní přihlášená zařízení byla odhlášena." };
+}
+
+/* ---------- experience levels (owner) ---------- */
+
+export async function saveLevelAction(_prev: UserState, fd: FormData): Promise<UserState> {
+  await requireOwner();
+  const id = Number(fd.get("id")) || undefined;
+  const name = String(fd.get("name") ?? "").trim();
+  const share = Number(String(fd.get("share_pct") ?? "").replace(",", "."));
+  if (!name) return { error: "Pojmenujte úroveň." };
+  if (!Number.isFinite(share) || share < 0 || share > 100) return { error: "Podíl musí být 0 až 100 %." };
+  if (id && !getLevel(id)) return { error: "Úroveň už neexistuje." };
+  saveLevel({ id, name, share_pct: share });
+  revalidatePath("/admin/makleri");
+  return { ok: id ? "Uloženo. Makléřům na této úrovni se podíl změnil pro nové obchody." : "Úroveň přidána.", n: Date.now() };
+}
+
+export async function deleteLevelAction(fd: FormData) {
+  await requireOwner();
+  deleteLevel(Number(fd.get("id")));
+  revalidatePath("/admin/makleri");
+}
+
+/* ---------- quick status: reserve / back on offer / realised ---------- */
+
+export async function setStatusAction(fd: FormData) {
+  const me = await requireUser();
+  const l = getListing(Number(fd.get("id")));
+  const status = String(fd.get("status"));
+  if (!l || !canEdit(me, l) || !["active", "reserved", "sold"].includes(status)) return;
+  setListingStatus(l.id, status as "active" | "reserved" | "sold");
+  await syncListing(l.id); // reserved stays on the portals, realised is taken off
+  revalidatePath("/", "layout");
+  redirect(`/admin/inzeraty/${l.id}?stav=${status}`);
+}

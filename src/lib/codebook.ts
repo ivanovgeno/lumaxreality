@@ -1,0 +1,86 @@
+/* Shared vocabulary for listings: the keys stored in the database and their Czech labels.
+   Portal adapters map these same keys to each portal's own codes. */
+
+export const OFFERS = { sale: "Prodej", rent: "Pronájem" } as const;
+export type Offer = keyof typeof OFFERS;
+
+export const CATEGORIES = {
+  flat: "Byty",
+  house: "Rodinné domy",
+  land: "Pozemky",
+  commercial: "Komerční",
+  recreation: "Rekreační",
+  other: "Ostatní",
+} as const;
+export type Category = keyof typeof CATEGORIES;
+
+export const COUNTRIES = { CZ: "Česko", EG: "Egypt" } as const;
+export type Country = keyof typeof COUNTRIES;
+
+export const STATUSES = {
+  draft: "Rozpracováno",
+  active: "Aktivní",
+  reserved: "Rezervováno",
+  sold: "Realizováno",
+  archived: "Archiv",
+} as const;
+export type Status = keyof typeof STATUSES;
+
+export const CONDITIONS = {
+  new: "Novostavba",
+  very_good: "Velmi dobrý",
+  good: "Dobrý",
+  after_renovation: "Po rekonstrukci",
+  before_renovation: "Před rekonstrukcí",
+  in_construction: "Ve výstavbě",
+} as const;
+
+export const CONSTRUCTIONS = {
+  brick: "Cihlová",
+  panel: "Panelová",
+  wood: "Dřevostavba",
+  stone: "Kamenná",
+  mixed: "Smíšená",
+  other: "Jiná",
+} as const;
+
+export const OWNERSHIPS = { personal: "Osobní", cooperative: "Družstevní", state: "Státní / obecní" } as const;
+export const FURNISHED = { yes: "Vybaveno", partly: "Částečně vybaveno", no: "Nevybaveno" } as const;
+export const ENERGY = ["A", "B", "C", "D", "E", "F", "G"] as const;
+
+export const DISPOSITIONS = [
+  "1+kk", "1+1", "2+kk", "2+1", "3+kk", "3+1", "4+kk", "4+1", "5+kk", "5+1", "6 a více", "atypický",
+] as const;
+
+export const FEATURES = {
+  balcony: "Balkon",
+  terrace: "Terasa",
+  garden: "Zahrada",
+  pool: "Bazén",
+  sea_view: "Výhled na moře",
+  garage: "Garáž",
+  parking: "Parkování",
+  lift: "Výtah",
+  cellar: "Sklep",
+  private_beach: "Soukromá pláž",
+} as const;
+export type Feature = keyof typeof FEATURES;
+
+export const PORTALS = {
+  sreality: { label: "Sreality.cz", kind: "push", countries: ["CZ", "EG"] },
+  idnes: { label: "Reality.iDNES.cz", kind: "push", countries: ["CZ", "EG"] },
+  feed: { label: "XML feed (Reality.cz, RealityMix a další)", kind: "feed", countries: ["CZ", "EG"] },
+  propertyfinder: { label: "Property Finder Egypt", kind: "feed", countries: ["EG"] },
+} as const;
+export type PortalKey = keyof typeof PORTALS;
+
+export const EXPORT_STATES = {
+  queued: "Ve frontě",
+  live: "Zveřejněno",
+  in_feed: "Ve feedu",
+  removed: "Staženo",
+  dry_run: "Zkušební režim",
+  error: "Chyba",
+  skipped: "Nevztahuje se",
+} as const;
+export type ExportState = keyof typeof EXPORT_STATES;
