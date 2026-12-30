@@ -46,6 +46,11 @@ export function parseSearch(sp: RawParams) {
   return { filter, values: { offer, category, place, price, sort, country, q, dostupnost } };
 }
 
+/** The search in words for the statistics ("prodej, house, Jaroměř, CZK:4000000"); null when nothing was chosen. */
+export function searchTerm(v: { offer?: string; category?: string; place?: string; price?: string; q?: string }): string | null {
+  return [v.offer === "rent" ? "pronájem" : v.offer ? "prodej" : null, v.category, v.place?.split(":").pop(), v.price, v.q].filter(Boolean).join(", ") || null;
+}
+
 export function withParams(base: Record<string, string | undefined>, patch: Record<string, string | undefined>) {
   const u = new URLSearchParams();
   for (const [k, v] of Object.entries({ ...base, ...patch })) if (v) u.set(k, v);

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Company, Legal, Mail, Phone } from "@/components/Legal";
+import { getContent } from "@/lib/content";
+import { capiConfigured } from "@/lib/meta-capi";
+import { measures } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Ochrana osobních údajů", description: "Jak LUMAX REALITY s.r.o. zpracovává osobní údaje podle GDPR." };
 
@@ -12,7 +15,17 @@ const PURPOSES = [
   ["Obdobná obchodní sdělení klientům a ochrana našich práv", "oprávněný zájem, čl. 6 odst. 1 písm. f) GDPR", "3 roky, nebo do vaší námitky"],
 ];
 
+const MEASURING = ["Statistika návštěvnosti a cílená reklama", "váš souhlas v cookie liště, čl. 6 odst. 1 písm. a) GDPR", "do odvolání souhlasu, nejdéle podle platnosti cookies"];
+
 export default function Gdpr() {
+  const t = getContent("tracking");
+  const on = measures(t);
+  const partners = [
+    t.ga4 || t.gads || t.gtm ? "Google" : null,
+    t.meta ? "Meta (Facebook, Instagram)" : null,
+    t.tiktok ? "TikTok" : null,
+    t.sklikRtg || t.sklikConv ? "Seznam.cz" : null,
+  ].filter(Boolean);
   return (
     <Legal path="/ochrana-osobnich-udaju" title="Ochrana osobních údajů">
       <h2>Kdo údaje zpracovává</h2>
@@ -25,7 +38,7 @@ export default function Gdpr() {
       <p>
         Jméno a příjmení, telefon, e-mail, text zprávy a údaje o nemovitosti, kterou nabízíte nebo hledáte. Pokud s námi uzavřete smlouvu, také
         adresu, identifikační údaje, bankovní spojení, u podnikatelů IČO a DIČ a další údaje nutné pro obchod. Údaje máme od vás, případně
-        z veřejných rejstříků, například z katastru nemovitostí.
+        z veřejných rejstříků, například z katastru nemovitostí. S formulářem se uloží i to, ze kterého webu nebo reklamy jste k nám přišli.
       </p>
       <p>Údaje nám poskytnout nemusíte. Bez kontaktu vám ale nemůžeme odpovědět a bez údajů ze smlouvy ji nelze uzavřít.</p>
 
@@ -40,7 +53,7 @@ export default function Gdpr() {
             </tr>
           </thead>
           <tbody>
-            {PURPOSES.map((r) => (
+            {(on ? [...PURPOSES, MEASURING] : PURPOSES).map((r) => (
               <tr key={r[0]}>
                 {r.map((c) => (
                   <td key={c}>{c}</td>
@@ -58,6 +71,15 @@ export default function Gdpr() {
         hospodářský prostor je předáme jen tehdy, když je to nutné pro obchod, který si přejete uzavřít (například koupi v Egyptě), nebo se
         zárukami podle GDPR.
       </p>
+      {on ? (
+        <p>
+          Pokud v cookie liště souhlasíte se statistikou nebo reklamou, dostávají údaje o vaší návštěvě také {partners.join(", ")}. Tyto služby je
+          mohou zpracovávat i mimo Evropský hospodářský prostor, zejména v USA, se zárukami podle GDPR.
+          {t.meta && capiConfigured()
+            ? " Při souhlasu s reklamou předáme po odeslání formuláře společnosti Meta i váš e-mail a telefon v zašifrované podobě (otisk SHA-256), aby poznala, že poptávku přinesla její reklama."
+            : ""}
+        </p>
+      ) : null}
       <p>Zprávu, kterou napíšete konkrétnímu makléři, dostane tento makléř a vedení kanceláře.</p>
 
       <h2>Vaše práva</h2>

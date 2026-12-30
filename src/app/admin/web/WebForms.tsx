@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import type { CaseStudy, Mortgage, Reel, Review, Reviews, Stat, TeamPhoto } from "@/lib/content";
+import { TRACKING_FIELDS, type Tracking, type TrackingKey } from "@/lib/tracking";
 import { IconDown, IconPlus, IconTrash, IconUp } from "@/components/icons";
 import {
   saveCaseAction,
@@ -10,6 +11,7 @@ import {
   saveReviewsAction,
   saveStatsAction,
   saveTeamPhotoAction,
+  saveTrackingAction,
   type WebState,
 } from "../actions";
 
@@ -334,6 +336,67 @@ export function MortgageForm({ initial }: { initial: Mortgage }) {
         </label>
       </div>
       <p className="adm-hint">Bez poradce vede tlačítko v kalkulačce na poptávku k nemovitosti, tedy k vám.</p>
+      <div className="adm-form-end">
+        <Save pending={pending} />
+      </div>
+      <Msg s={state} />
+    </form>
+  );
+}
+
+/* ---------- measuring and advertising ---------- */
+
+const TRACKING_GROUPS: { title: string; hint: string; keys: TrackingKey[] }[] = [
+  { title: "Google", hint: "ID najdete v Analytics: Správce → Datové streamy, a v Google Ads: Cíle → Konverze.", keys: ["ga4", "gads", "gadsLead", "gadsCall"] },
+  { title: "Facebook, Instagram a TikTok", hint: "ID pixelu je ve Správci událostí Meta a v TikTok Ads Manageru: Nástroje → Události.", keys: ["meta", "tiktok"] },
+  { title: "Seznam", hint: "Obě čísla jsou v Skliku uvnitř kódu, který vám vygeneruje (rtgId a id).", keys: ["sklikRtg", "sklikConv"] },
+  { title: "Ověření domény", hint: "Můžete vložit celou značku <meta …>, vybereme si z ní kód.", keys: ["verifyGoogle", "verifyMeta", "verifySeznam"] },
+  { title: "Google Tag Manager (nepovinné)", hint: "Jen když ho chce agentura. Nevkládejte do něj znovu služby vyplněné výše, měřily by se dvakrát.", keys: ["gtm"] },
+];
+
+export function TrackingForm({ initial, capi, feeds }: { initial: Tracking; capi: boolean; feeds: { name: string; url: string }[] }) {
+  const [state, action, pending] = useActionState<WebState, FormData>(saveTrackingAction, null);
+  // controlled, so a refused value stays in the form to be corrected
+  const [v, setV] = useState(initial);
+  return (
+    <form action={action} className="adm-card" id="mereni">
+      <h2>Měření a reklama</h2>
+      <p className="adm-hint">
+        Vyplňte jen služby, které používáte. Po uložení prvního ID se na webu objeví cookie lišta a měřit se začne u návštěvníků, kteří
+        souhlasí. Do Googlu, Mety a dalších se hlásí odeslané formuláře, kliknutí na telefon a e-mail a prohlížené nemovitosti.
+      </p>
+      {TRACKING_GROUPS.map((g) => (
+        <fieldset key={g.title} className="adm-track">
+          <legend>{g.title}</legend>
+          <p className="adm-hint">{g.hint}</p>
+          <div className="adm-grid2">
+            {g.keys.map((k) => (
+              <label className="field-l" key={k}>
+                <span>{TRACKING_FIELDS[k].label}</span>
+                <input name={k} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} placeholder={TRACKING_FIELDS[k].sample} autoComplete="off" spellCheck={false} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="adm-track">
+        <h3>Katalogy nemovitostí pro retargeting</h3>
+        <p className="adm-hint">Adresy vložte do Mety (Commerce Manager → Katalog → Datový zdroj) a do Google Ads (Firemní údaje). Obsahují volné nabídky s veřejnou cenou a obnovují se samy.</p>
+        <ul className="adm-feeds">
+          {feeds.map((f) => (
+            <li key={f.url}>
+              <strong>{f.name}</strong>
+              <a href={new URL(f.url).pathname} target="_blank" rel="noopener">
+                {f.url}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="adm-hint">
+        Hlášení poptávek do Mety přímo ze serveru (Conversions API):{" "}
+        {capi ? "přístupový token je nastavený, běží po vyplnění ID pixelu." : "vypnuté, chybí token META_CAPI_TOKEN v nastavení serveru."}
+      </p>
       <div className="adm-form-end">
         <Save pending={pending} />
       </div>

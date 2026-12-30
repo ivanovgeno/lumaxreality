@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { findListings, places } from "@/lib/listings";
-import { parseSearch, withParams, type RawParams } from "@/lib/search";
+import { parseSearch, searchTerm, withParams, type RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
 import { SearchBar } from "./SearchBar";
 import { ListingCard } from "./ListingCard";
+import { TrackView } from "./Measure";
 import { IconArrow } from "./icons";
 
 /* Everything on offer in one market with its own filter: shared by the Czech and the Egyptian page. */
@@ -34,8 +35,10 @@ export function MarketListings({ market, sp }: { market: "CZ" | "EG"; sp: RawPar
   const base = { offer, category: values.category, place, sort: values.sort === "new" ? undefined : values.sort, dostupnost: values.dostupnost };
   const link = (patch: Record<string, string | undefined>) => `${path}${withParams(base, patch)}#${id}`;
   const all = places(market);
+  const term = searchTerm({ offer, category: values.category, place });
   return (
     <section className="section" id={id} aria-labelledby={`${id}-h`} style={{ paddingTop: "var(--s-6)" }}>
+      {term ? <TrackView event={{ name: "search", term, country: market }} /> : null}
       <div className="wrap">
         <div className="section-head">
           <h2 id={`${id}-h`}>Aktuální nabídka {where}</h2>

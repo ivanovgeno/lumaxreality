@@ -46,3 +46,10 @@ services:
         sync: false
       - key: MAIL_REPLY_TO
         sync: false
+      # Measuring (optional): the free plan forgets what is saved in the admin, so the IDs of the test copy belong here
+      - key: TRACKING_GA4
+        sync: false
+      - key: TRACKING_META
+        sync: false
+      - key: META_CAPI_TOKEN
+        sync: false

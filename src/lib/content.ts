@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { TRACKING_KEYS, type Tracking, type TrackingKey } from "./tracking";
 import captured from "../../data/content.json";
 
 /* Web content the office edits in the admin (Administrace → Web). Nothing here is invented:
@@ -35,7 +36,12 @@ export type CaseStudy = {
 /** The large photo on O nás and on the homepage; url is an upload under /media. */
 export type TeamPhoto = { url: string | null };
 
-type Shape = { team: TeamPhoto; reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy };
+type Shape = { team: TeamPhoto; reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy; tracking: Tracking };
+
+/** Until the office saves its own values, the IDs may come from the environment (TRACKING_GA4, TRACKING_META …);
+    that survives a server whose database resets, like the free test copy. */
+const trackingEnv = () =>
+  Object.fromEntries(TRACKING_KEYS.map((k) => [k, process.env[`TRACKING_${k.toUpperCase()}`]?.trim() ?? ""])) as Record<TrackingKey, string>;
 
 const DEFAULTS: Shape = {
   team: { url: null },
@@ -44,6 +50,7 @@ const DEFAULTS: Shape = {
   reels: [],
   mortgage: { rate: null, ltv: 80, years: 30, advisor: "", phone: "", url: "" },
   case: { listing_id: null, title: "", story: "", before: [], facts: [], quote: "", quote_author: "" },
+  tracking: trackingEnv(),
 };
 
 export type ContentKey = keyof Shape;

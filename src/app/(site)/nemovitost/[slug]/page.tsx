@@ -22,6 +22,8 @@ import { ListingCard } from "@/components/ListingCard";
 import { IconCheck, IconCube, IconMail, IconPhone, IconPin, IconPlay } from "@/components/icons";
 import { LocationMap } from "@/components/LocationMap";
 import { MortgageCalc } from "@/components/MortgageCalc";
+import { TrackView } from "@/components/Measure";
+import { listingInfo } from "@/lib/ads-feeds";
 import { mapSpot } from "@/lib/geocode";
 import { getContent, monthlyPayment } from "@/lib/content";
 
@@ -133,6 +135,7 @@ export default async function Detail({ params }: Params) {
 
   return (
     <>
+      <TrackView event={{ name: "listing", listing: listingInfo(x) }} />
       <div className="wrap" style={{ paddingTop: "var(--s-5)" }}>
         <div className="gallery-wrap">
           <Gallery images={x.images} title={x.title} />

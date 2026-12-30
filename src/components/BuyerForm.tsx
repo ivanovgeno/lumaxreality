@@ -5,12 +5,14 @@ import { useActionState, useState } from "react";
 import { submitBuyer, type FormState } from "@/app/actions";
 import { CATEGORIES } from "@/lib/codebook";
 import { CZ_REGIONS } from "@/lib/regions";
+import { SourceField, useLeadEvent } from "./Measure";
 
 export type BuyerDefaults = { offer?: string; category?: string; place?: string };
 
 /** "Buďte první": what the buyer wants, and where. New listings that match go to their e-mail. */
 export function BuyerForm({ defaults = {}, resorts }: { defaults?: BuyerDefaults; resorts: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitBuyer, null);
+  useLeadEvent(state);
   const f = { ...defaults, ...(state?.fields ?? {}) } as Record<string, string | undefined>;
   const [place, setPlace] = useState(defaults.place ?? "CZ");
   const egypt = place.startsWith("EG");
@@ -25,6 +27,7 @@ export function BuyerForm({ defaults = {}, resorts }: { defaults?: BuyerDefaults
 
   return (
     <form action={action} className="form form-card" noValidate>
+      <SourceField />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
       <fieldset className="buyer-set">
         <legend>Co hledáte</legend>

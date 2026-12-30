@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { findListings, places } from "@/lib/listings";
-import { parseSearch, withParams, type RawParams } from "@/lib/search";
+import { parseSearch, searchTerm, withParams, type RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
+import { TrackView } from "@/components/Measure";
 import { eurRate } from "@/lib/rates";
 import { BuyerSection } from "@/components/BuyerSection";
 
@@ -39,8 +40,10 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
   const heading =
     filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v České republice" : "Nabídka nemovitostí";
 
+  const term = searchTerm(values);
   return (
     <>
+      {term ? <TrackView event={{ name: "search", term, country: filter.country }} /> : null}
       <div className="wrap">
         <header className="page-head">
           <h1>{heading}</h1>

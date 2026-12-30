@@ -7,11 +7,19 @@ import { addWatchdog, cleanQuery, describeQuery } from "@/lib/watchdogs";
 import { memberByKey } from "@/lib/team";
 import { notifyLead, type LeadMail } from "@/lib/mail";
 import { CATEGORIES } from "@/lib/codebook";
+import { capiLead } from "@/lib/meta-capi";
+import type { LeadEvent } from "@/lib/tracking";
 import { isRegion } from "@/lib/regions";
+
+/** The website or the ad the visitor came from, as the browser told it. */
+const source = (fd: FormData) => {
+  const v = String(fd.get("source") ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 150);
+  return v ? { source: v } : {};
+};
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; done?: string } | null;
+export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; done?: string; event?: LeadEvent } | null;
 
 const KINDS: LeadKind[] = ["sell", "contact", "enquiry", "estimate"];
 const HEADING = { sell: "Chce prodat", contact: "Zpráva z webu", enquiry: "Zájem o nemovitost", estimate: "Odhad ceny", buyer: "Hledá nemovitost" } as const;
@@ -25,6 +33,19 @@ const notify = (l: LeadMail) =>
       console.error("Poptávku se nepodařilo poslat e-mailem:", (e as Error).message);
     }
   });
+
+/** One ID for the browser and the server event, so an enquiry counts once. Advertising must never block it. */
+async function measured(kind: LeadKind, who: { email: string | null; phone: string | null }, listing?: string): Promise<LeadEvent> {
+  const event: LeadEvent = { id: crypto.randomUUID(), kind, listing };
+  try {
+    const send = await capiLead(event, who);
+    if (send) after(() => send().catch((e) => console.error("Meta Conversions API:", (e as Error).message)));
+  } catch (e) {
+    console.error("Meta Conversions API:", (e as Error).message);
+  }
+  return event;
+}
+
 const EXTRA = ["address", "category", "offer", "area", "country"];
 
 export async function submitLead(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -37,17 +58,18 @@ export async function submitLead(_prev: FormState, fd: FormData): Promise<FormSt
   if (fields.email && !EMAIL.test(fields.email))
     return { error: "E-mail nevypadá správně. Zkontrolujte ho prosím.", fields };
   if (fd.get("consent") !== "on") return { error: "Pro odeslání potřebujeme souhlas se zpracováním údajů.", fields };
-  const listingId = getListing(Number(s("listing_id")) || 0)?.id ?? null;
+  const listing = getListing(Number(s("listing_id")) || 0);
+  const listingId = listing?.id ?? null;
   const to = s("to") ? memberByKey(s("to")) : null;
   const lead = { kind, listing_id: listingId, name: fields.name, phone: fields.phone || null, email: fields.email || null, message: fields.message || null };
   addLead({
     ...lead,
-    payload: JSON.stringify(Object.fromEntries(EXTRA.filter((k) => fields[k]).map((k) => [k, fields[k]]))),
+    payload: JSON.stringify({ ...Object.fromEntries(EXTRA.filter((k) => fields[k]).map((k) => [k, fields[k]])), ...source(fd) }),
     broker_id: to?.id ?? null,
     to_name: to?.name ?? null,
   });
   notify({ ...lead, heading: HEADING[kind], listingId, to, lines: fields.address ? [`Nemovitost: ${fields.address}`] : [] });
-  return { ok: true };
+  return { ok: true, event: await measured(kind, lead, listing?.number) };
 }
 
 /* ---------- Buďte první: what the buyer looks for and where ---------- */
@@ -71,7 +93,7 @@ export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormS
   const want = describeQuery(query);
   addWatchdog({ email: fields.email, name: fields.name, query, source: "search" });
   const lead = { kind: "buyer" as const, listing_id: null, name: fields.name, phone: fields.phone || null, email: fields.email, message: null };
-  addLead({ ...lead, payload: JSON.stringify({ want, ...(fields.detail ? { detail: fields.detail } : {}) }) });
+  addLead({ ...lead, payload: JSON.stringify({ want, ...(fields.detail ? { detail: fields.detail } : {}), ...source(fd) }) });
   notify({ ...lead, heading: HEADING.buyer, lines: [`Hledá: ${want}`, ...(fields.detail ? [`Místo: ${fields.detail}`] : [])] });
-  return { ok: true, done: want };
+  return { ok: true, done: want, event: await measured("buyer", lead) };
 }

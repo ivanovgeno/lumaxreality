@@ -594,6 +594,27 @@ export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<We
   return webDone(rate ? "Kalkulačka je uložená a zobrazuje se u českých nabídek na prodej." : "Uloženo. Bez sazby se kalkulačka na webu nezobrazí.");
 }
 
+/** IDs of the measuring and advertising services; every value must have its exact shape before it reaches a page. */
+export async function saveTrackingAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const { TRACKING_FIELDS, TRACKING_KEYS, measures } = await import("@/lib/tracking");
+  const t = {} as import("@/lib/tracking").Tracking;
+  for (const k of TRACKING_KEYS) {
+    let v = cut(fd.get(k), 400);
+    // people paste the whole <meta … content="…"> tag, or "AW-123/label" as a label
+    if (k.startsWith("verify")) v = v.match(/content=["']([^"']+)["']/i)?.[1] ?? v;
+    if (k === "gadsLead" || k === "gadsCall") v = v.split("/").pop()!.trim();
+    if (["ga4", "gads", "gtm", "tiktok"].includes(k)) v = v.toUpperCase();
+    const f = TRACKING_FIELDS[k];
+    if (v && !f.re.test(v)) return { error: `${f.label}: hodnota nemá správný tvar. Vzor: ${f.sample}` };
+    t[k] = v;
+  }
+  if ((t.gadsLead || t.gadsCall) && !t.gads) return { error: "Ke štítkům konverzí doplňte i ID Google Ads (AW-…)." };
+  setContent("tracking", t);
+  return webDone(measures(t) ? "Uloženo. Web měří návštěvníky, kteří dají souhlas v cookie liště." : "Uloženo. Bez ID se nic neměří a cookie lišta se neukazuje.");
+}
+
 export async function saveCaseAction(_p: WebState, fd: FormData): Promise<WebState> {
   await requireOwner();
   const { setContent } = await import("@/lib/content");

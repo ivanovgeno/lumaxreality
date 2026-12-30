@@ -3,8 +3,10 @@ import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { findListings } from "@/lib/listings";
+import { capiConfigured } from "@/lib/meta-capi";
+import { measures } from "@/lib/tracking";
 import { AdminNav } from "../AdminNav";
-import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, TeamPhotoForm } from "./WebForms";
+import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, TeamPhotoForm, TrackingForm } from "./WebForms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Obsah webu · Administrace", robots: { index: false } };
@@ -24,6 +26,9 @@ export default async function WebContent() {
   const mortgage = getContent("mortgage");
   const kase = getContent("case");
   const team = getContent("team");
+  const tracking = getContent("tracking");
+  const services = [tracking.ga4, tracking.gads, tracking.meta, tracking.tiktok, tracking.sklikRtg || tracking.sklikConv, tracking.gtm].filter(Boolean).length;
+  const site = (process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz").replace(/\/$/, "");
   const status = [
     ["Fotka týmu", team.url ? "nahraná" : null, "#tym"],
     ["Recenze", reviews.items.length || reviews.rating ? cz(reviews.items.length, "recenze", "recenze", "recenzí") : null, "#recenze"],
@@ -31,6 +36,7 @@ export default async function WebContent() {
     ["Videa", reels.length ? cz(reels.length, "video", "videa", "videí") : null, "#videa"],
     ["Hypotéka", mortgage.rate ? `sazba ${mortgage.rate.toLocaleString("cs-CZ")} %` : null, "#hypoteka"],
     ["Příklad prodeje", kase.title ? "vyplněno" : null, "#pribeh"],
+    ["Měření a reklama", measures(tracking) ? cz(services, "služba", "služby", "služeb") : null, "#mereni"],
   ] as const;
   return (
     <>
@@ -55,6 +61,14 @@ export default async function WebContent() {
           <ReelsForm initial={reels} />
           <MortgageForm initial={mortgage} />
           <CaseForm initial={kase} listings={refs} />
+          <TrackingForm
+            initial={tracking}
+            capi={capiConfigured()}
+            feeds={[
+              { name: "Meta (Facebook, Instagram)", url: `${site}/feeds/meta-nemovitosti.xml` },
+              { name: "Google Ads", url: `${site}/feeds/google-remarketing.csv` },
+            ]}
+          />
         </div>
         <p className="adm-hint" style={{ marginTop: "var(--s-5)" }}>
           Kde se co ukazuje: recenze a čísla na úvodní stránce, v Chci prodat a v <Link href="/jak-prodavame" target="_blank">Jak prodáváme</Link>, videa na úvodní stránce a v

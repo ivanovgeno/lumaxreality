@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CLAIM, CONTACT } from "./site";
+import { CookieSettings } from "./Measure";
 import { IconFacebook, IconInstagram, IconTiktok } from "./icons";
 
 const SOCIAL = [
@@ -8,7 +9,7 @@ const SOCIAL = [
   { href: CONTACT.tiktok, label: "TikTok", Icon: IconTiktok },
 ].filter((s) => s.href);
 
-export function Footer() {
+export function Footer({ cookies = false }: { cookies?: boolean }) {
   return (
     <footer className="footer">
       <div className="wrap">
@@ -62,6 +63,7 @@ export function Footer() {
           <nav aria-label="Právní informace">
             <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
             <Link href="/zasady-cookies">Cookies</Link>
+            {cookies ? <CookieSettings /> : null}
             <Link href="/obchodni-podminky">Obchodní podmínky</Link>
             <Link href="/pouceni-spotrebitele">Poučení spotřebitele</Link>
             <Link href="/oznamovaci-system">Oznamovací systém</Link>

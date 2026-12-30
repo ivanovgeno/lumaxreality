@@ -63,6 +63,7 @@ export default async function Poptavky() {
                   {extra.want ? <span>{extra.want}</span> : null}
                   {extra.detail ? <span>Místo: {extra.detail}</span> : null}
                   {extra.address ? <span>Nemovitost: {extra.address}</span> : null}
+                  {extra.source ? <span className="adm-hint">Odkud přišel: {extra.source}</span> : null}
                   {l.message ? <p>{l.message}</p> : null}
                 </div>
                 <form action={leadHandledAction}>

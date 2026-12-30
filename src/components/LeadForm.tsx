@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { submitLead, type FormState } from "@/app/actions";
 import { CATEGORIES } from "@/lib/codebook";
+import { SourceField, useLeadEvent } from "./Measure";
 
 type Props = {
   kind: "sell" | "contact" | "enquiry" | "estimate";
@@ -26,6 +27,7 @@ export function LeadForm({
   to,
 }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitLead, null);
+  useLeadEvent(state);
   const f = state?.fields ?? {};
 
   if (state?.ok)
@@ -37,6 +39,7 @@ export function LeadForm({
 
   return (
     <form action={action} className="form" noValidate>
+      <SourceField />
       <input type="hidden" name="kind" value={kind} />
       {to ? <input type="hidden" name="to" value={to} /> : null}
       {listingId ? <input type="hidden" name="listing_id" value={listingId} /> : null}

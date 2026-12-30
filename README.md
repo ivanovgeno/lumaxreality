@@ -33,6 +33,7 @@ Produkční build: `npm run build` a `npm start`.
 | `PUBLIC_SITE_URL` | Veřejná adresa webu, používá se v odkazech a feedech. |
 | `LUMAX_DATA_DIR` | Složka s databází a nahranými soubory, výchozí `./data`. |
 | `SREALITY_*`, `IDNES_*` | Přístupy k importu na portály. Bez nich běží export ve zkušebním režimu. |
+| `META_CAPI_TOKEN` | Hlášení poptávek do Mety ze serveru (nepovinné). ID měření se zadávají v Administrace → Web, návod je v [docs/MERENI.md](docs/MERENI.md). |
 
 Soubor `.env.local` se do Gitu nikdy nenahrává.
 
