@@ -11,7 +11,12 @@ export type Member = Pick<User, "name" | "title"> &
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export function team(): Member[] {
-  const users: Member[] = publicBrokers().map((u) => ({ ...u, key: `u-${u.id}` }));
+  const users: Member[] = publicBrokers().map((u) => ({
+    ...u,
+    // until a photo is uploaded in the administration, the one from the list stays
+    photo_url: u.photo_url ?? PEOPLE.find((p) => same(p.name, u.name))?.photo_url ?? null,
+    key: `u-${u.id}`,
+  }));
   if (!users.length) users.push({ key: "kancelar", name: CONTACT.person, title: CONTACT.role, phone: CONTACT.phone, email: CONTACT.email });
   const rest = PEOPLE.filter((p) => !users.some((u) => same(u.name, p.name)));
   // the company directors first, then the brokers

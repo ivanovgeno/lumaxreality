@@ -5592,3 +5592,76 @@ article.card[data-reserved]:hover .card-media img {
 .band .lede a:hover {
   color: var(--text);
 }
+
+/* phone and tablet hero: both markets first with the headline over them, the search right below as a compact 2 x 2 block */
+@media (max-width: 900px) {
+  .hero {
+    grid-template-rows: clamp(300px, 88vw, 440px) auto;
+  }
+  .market-cz,
+  .market-eg {
+    grid-row: 1;
+  }
+  .hero .market::after {
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0) 62%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 50%),
+      rgba(0, 0, 0, 0.2);
+  }
+  .hero-center {
+    display: contents;
+  }
+  .hero-center h1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    z-index: 3;
+    align-self: start;
+    padding: var(--s-5) var(--gutter) 0;
+    pointer-events: none; /* taps go through to the photos */
+  }
+  .hero-center .search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: auto;
+    min-height: 0;
+    margin: 12px var(--gutter) 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hero-center .search .field {
+    height: 52px;
+    padding: 0 14px;
+    gap: 10px;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .hero-center .search .field::before {
+    display: none;
+  }
+  .hero-center .search select {
+    font-size: 16px; /* below 16px iOS zooms the page in on focus */
+  }
+  .hero-center .search .btn {
+    grid-column: auto;
+    min-width: 0;
+    margin: 0;
+  }
+}
+@media (max-width: 560px) {
+  .hero-center .search {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); /* "Typ nemovitosti" fits whole */
+  }
+  .hero-center .search .field {
+    padding: 0 12px;
+  }
+  .hero-center .search .field > svg {
+    display: none; /* room for the whole label */
+  }
+}

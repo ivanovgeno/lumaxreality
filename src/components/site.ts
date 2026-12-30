@@ -20,9 +20,9 @@ export const CONTACT = {
 };
 
 /** People shown on the web who have no account in the administration yet. Once an account with the same name exists, it takes over. */
-export const PEOPLE: { key: string; name: string; title: string; phone: string; email: string }[] = [
+export const PEOPLE: { key: string; name: string; title: string; phone: string; email: string; photo_url?: string }[] = [
   { key: "daniel-krc", name: "Daniel Krč", title: "jednatel a specialista na Egypt", phone: "+420 773 474 421", email: "krc@lumaxreality.cz" },
-  { key: "vojtech-kratky", name: "Vojtěch Krátký", title: "realitní makléř", phone: "+420 777 789 449", email: "kratky@lumaxreality.cz" },
+  { key: "vojtech-kratky", name: "Vojtěch Krátký", title: "realitní makléř", phone: "+420 777 789 449", email: "kratky@lumaxreality.cz", photo_url: "/photos/tym/vojtech-kratky.webp" },
   { key: "geno-ivanov", name: "Geno Ivanov", title: "foto a video expert", phone: "+420 773 210 194", email: "video@ivproduction.cz" },
 ];
 
