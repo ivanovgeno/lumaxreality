@@ -116,26 +116,38 @@ export async function imageBytes(url: string): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
+/** A refusal by the interface, with its return code. */
+export class RpcError extends Error {
+  constructor(method: string, public status: number, public detail: string) {
+    super(`${method}: ${status} ${detail}`);
+  }
+}
+
 /** Login session of the Sreality-style import interface (Sreality, Poski REAL import v1): the session id rotates on every call. */
 export class Session {
   private sid = "";
-  constructor(private clientId: number, private password: string, private softwareKey: string, private url: string = URL_RPC) {}
+  private passHash: string;
+  /** acceptHash: the password may already be an MD5 hash, the way Poski hands it out */
+  constructor(private clientId: number, password: string, private softwareKey: string, private url: string = URL_RPC, acceptHash = false) {
+    this.passHash = acceptHash && /^[0-9a-f]{32}$/i.test(password) ? password.toLowerCase() : md5(password);
+  }
   private rotate() {
-    this.sid = this.sid.slice(0, 48) + md5(this.sid + md5(this.password) + this.softwareKey);
+    this.sid = this.sid.slice(0, 48) + md5(this.sid + this.passHash + this.softwareKey);
   }
   async rpc(method: string, ...params: RpcValue[]) {
     this.rotate();
     const r = (await call(this.url, method, [this.sid, ...params])) as { status: number; statusMessage: string; output?: unknown[] };
-    if (r.status < 200 || r.status >= 300) throw new Error(`${method}: ${r.status} ${r.statusMessage}`);
+    if (r.status < 200 || r.status >= 300) throw new RpcError(method, r.status, r.statusMessage);
     return r;
   }
   async open() {
-    const r = (await call(this.url, "getHash", [new Int(this.clientId)])) as { status: number; statusMessage: string; output: { sessionId: string }[] };
-    if (r.status !== 200) throw new Error(`getHash: ${r.status} ${r.statusMessage}`);
-    this.sid = r.output[0].sessionId;
+    const r = (await call(this.url, "getHash", [new Int(this.clientId)])) as { status: number; statusMessage: string; output: { sessionId: string }[] | { sessionId: string } };
+    if (r.status !== 200) throw new RpcError("getHash", r.status, r.statusMessage);
+    this.sid = (Array.isArray(r.output) ? r.output[0] : r.output).sessionId;
     await this.rpc("login");
   }
   async close() {
+    if (!this.sid) return;
     try {
       await this.rpc("logout");
     } catch {

@@ -8,7 +8,8 @@ export type RpcValue =
   | RpcValue[]
   | { [k: string]: RpcValue }
   | Base64
-  | Int;
+  | Int
+  | Double;
 
 export class Base64 {
   constructor(public data: Buffer) {}
@@ -18,12 +19,18 @@ export class Int {
   constructor(public value: number) {}
 }
 
+/** Force a decimal number: an interface that asks for a float may refuse 5000000 sent as an integer. */
+export class Double {
+  constructor(public value: number) {}
+}
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function encode(v: RpcValue): string {
   if (v === null || v === undefined) return "<value><nil/></value>";
   if (v instanceof Base64) return `<value><base64>${v.data.toString("base64")}</base64></value>`;
   if (v instanceof Int) return `<value><int>${Math.trunc(v.value)}</int></value>`;
+  if (v instanceof Double) return `<value><double>${Number.isInteger(v.value) ? v.value.toFixed(1) : v.value}</double></value>`;
   if (typeof v === "boolean") return `<value><boolean>${v ? 1 : 0}</boolean></value>`;
   if (typeof v === "number")
     return Number.isInteger(v) ? `<value><int>${v}</int></value>` : `<value><double>${v}</double></value>`;
@@ -63,7 +70,13 @@ function parseValue(xml: string, i: { p: number }): unknown {
     const end = xml.indexOf(`</${tag}>`, i.p);
     const s = xml.slice(i.p, end);
     i.p = end + tag.length + 3;
-    return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    return s
+      .replace(/&#(x[0-9a-f]+|\d+);/gi, (_m, n: string) => String.fromCodePoint(n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : Number(n)))
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, "&");
   };
   const v = open(); // <value>
   skip();
@@ -87,13 +100,13 @@ function parseValue(xml: string, i: { p: number }): unknown {
   else if (t.tag === "nil") out = null;
   else if (t.tag === "array") {
     const arr: unknown[] = [];
-    open(); // <data>
+    const data = open(); // <data>, an empty list may come as <data/>
     skip();
     while (xml.startsWith("<value", i.p)) {
       arr.push(parseValue(xml, i));
       skip();
     }
-    close("data");
+    if (!data.selfClose) close("data");
     close("array");
     out = arr;
   } else if (t.tag === "struct") {
@@ -135,6 +148,7 @@ export async function call(url: string, method: string, params: RpcValue[]): Pro
     method: "POST",
     headers: { "content-type": "text/xml; charset=utf-8" },
     body: buildCall(method, params),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);
   return parseResponse(await res.text());

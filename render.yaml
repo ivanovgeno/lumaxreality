@@ -28,6 +28,9 @@ services:
         sync: false
       - key: POSKI_SYNC_TOKEN
         generateValue: true
+      # minutes between automatic runs while the server is awake; 0 = off
+      - key: POSKI_SYNC_MINUTES
+        value: "60"
       - key: POSKI_IMPORT_URL
         sync: false
       - key: POSKI_CLIENT_ID

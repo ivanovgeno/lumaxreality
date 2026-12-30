@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getListing } from "@/lib/listings";
 import { exportsOf } from "@/lib/portals";
+import { viewsOf } from "@/lib/poski/import";
 import { EXPORT_STATES, PORTALS, type PortalKey } from "@/lib/codebook";
 import { AdminNav } from "../../AdminNav";
 import { deleteListingAction, poskiSourceAction, setStatusAction, syncListingAction } from "../../actions";
@@ -41,6 +42,7 @@ export default async function EditListing({
   const brokers = owner ? allUsers().map((u) => ({ id: u.id, name: u.name, phone: u.phone, active: u.active })) : [];
   const meOpt = { id: me.id, name: me.name, phone: me.phone, active: me.active };
   const exports = l ? exportsOf(l.id) : [];
+  const portalViews = l ? viewsOf(l.id) : [];
   const views = l ? viewingsFor({ listingId: l.id }) : [];
   const costs = l ? costsFor({ listingId: l.id }) : [];
   const deals = l ? dealsFor({ listingId: l.id }) : [];
@@ -173,6 +175,19 @@ export default async function EditListing({
                   </button>
                 </form>
               </div>
+              {portalViews.length ? (
+                <div className="adm-card">
+                  <h2>Zobrazení za 30 dní</h2>
+                  <dl className="adm-views">
+                    {portalViews.map((v) => (
+                      <div key={v.portal}>
+                        <dt>{v.portal}</dt>
+                        <dd className="tnum">{v.views.toLocaleString("cs-CZ")}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
               <div className="adm-card" id="obchod">
                 <h2>Obchod a provize</h2>
                 {deals.length ? (

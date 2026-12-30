@@ -83,7 +83,7 @@ export function allExports(): ExportRow[] {
   return db().prepare("SELECT listing_id, portal, state, remote_id, message, synced_at, NULL AS payload FROM portal_exports").all() as unknown as ExportRow[];
 }
 
-function record(listingId: number, portal: PortalKey, action: string, r: SyncResult | { state: "error"; message: string }) {
+function record(listingId: number, portal: PortalKey, action: string, r: SyncResult | { state: "error"; message: string; remoteId?: string | null }) {
   const d = db();
   const prev = d.prepare("SELECT remote_id FROM portal_exports WHERE listing_id = ? AND portal = ?").get(listingId, portal) as { remote_id: string | null } | undefined;
   d.prepare(
@@ -109,12 +109,12 @@ function record(listingId: number, portal: PortalKey, action: string, r: SyncRes
 }
 
 /** Bring every portal in line with the listing: publish/update when active, take down otherwise. */
-export async function syncListing(listingId: number): Promise<ExportRow[]> {
+export async function syncListing(listingId: number, only?: PortalKey[]): Promise<ExportRow[]> {
   const l = getListing(listingId);
   if (!l) return [];
   const publicNow = l.status === "active" || l.status === "reserved";
   const current = new Map(exportsOf(l.id).map((e) => [e.portal, e]));
-  for (const key of Object.keys(PORTALS) as PortalKey[]) {
+  for (const key of only ?? (Object.keys(PORTALS) as PortalKey[])) {
     const adapter = ADAPTERS[key];
     const meta = PORTALS[key];
     const wanted = publicNow && l.portals.includes(key) && (meta.countries as readonly string[]).includes(l.country);
@@ -125,7 +125,7 @@ export async function syncListing(listingId: number): Promise<ExportRow[]> {
         // (same agency, same listing number) a delete from this website would remove Poski's own advert.
         record(l.id, key, "skip", { state: "skipped", message: key === "poski" ? "Inzerát pochází z Poski REAL." : "Na tento portál posílá Poski REAL." });
       } else if (wanted) {
-        record(l.id, key, "upsert", await adapter.upsert(l));
+        record(l.id, key, "upsert", await adapter.upsert(l, prev?.remote_id ?? null));
       } else if (prev && prev.state !== "removed" && prev.state !== "skipped") {
         record(l.id, key, "remove", await adapter.remove(l, prev.remote_id));
       } else if (!(meta.countries as readonly string[]).includes(l.country)) {

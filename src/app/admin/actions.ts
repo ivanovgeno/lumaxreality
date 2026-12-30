@@ -488,12 +488,15 @@ export async function setStatusAction(fd: FormData) {
 
 /* ---------- Poski REAL ---------- */
 
-export async function poskiImportAction() {
+/** Buttons on /admin/poski. A long job (the first import with all photos) goes on after the page returns. */
+export async function poskiJobAction(fd: FormData) {
   await requireOwner();
-  const { importFromPoski } = await import("@/lib/poski/import");
-  const r = await importFromPoski();
-  revalidatePath("/admin");
-  redirect(`/admin?poski=${r.errors.length && !(r.created + r.updated + r.unchanged) ? "chyba" : "ok"}`);
+  const job = String(fd.get("job"));
+  if (job !== "check" && job !== "import" && job !== "leads" && job !== "send") return;
+  const { startPoski } = await import("@/lib/poski/jobs");
+  await Promise.race([startPoski(job), new Promise((r) => setTimeout(r, 12_000))]);
+  revalidatePath("/", "layout");
+  redirect("/admin/poski");
 }
 
 /** Take a Poski listing into this admin (the import stops overwriting it), or hand it back to Poski. */

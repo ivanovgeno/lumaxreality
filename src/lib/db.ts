@@ -294,6 +294,18 @@ function migrate(db: DatabaseSync) {
   `);
   add("leads", "broker_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL"); // written to this person directly from the team list
   add("leads", "to_name", "TEXT"); // who the visitor wrote to, also when the person has no account
+  add("geocode_cache", "county", "TEXT"); // the okres of a town, for Poski REAL
+  add("poski_runs", "kind", "TEXT NOT NULL DEFAULT 'import'"); // import | leads | send | check
+  add("leads", "ext_id", "TEXT"); // number of an enquiry brought from Poski REAL, so it is never added twice
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS leads_ext ON leads(ext_id) WHERE ext_id IS NOT NULL");
+  // how often a listing was seen on each portal, as Poski REAL reports it
+  db.exec(`CREATE TABLE IF NOT EXISTS poski_stats (
+    listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+    day        TEXT NOT NULL,
+    portal     TEXT NOT NULL,
+    views      INTEGER NOT NULL,
+    PRIMARY KEY (listing_id, day, portal)
+  )`);
   add("costs", "batch", "TEXT");
   add("costs", "vat_rate", "INTEGER NOT NULL DEFAULT 0"); // 21 | 12 | 0
   add("costs", "vat", "INTEGER NOT NULL DEFAULT 0"); // VAT in CZK; amount stays the base without VAT

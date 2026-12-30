@@ -15,6 +15,7 @@ export interface PortalAdapter {
   kind: "push" | "feed";
   /** true when credentials/URLs are configured; otherwise the adapter runs in dry-run mode */
   configured(): boolean;
-  upsert(listing: Listing): Promise<SyncResult>;
+  /** remoteId: the number the portal gave the listing the last time */
+  upsert(listing: Listing, remoteId?: string | null): Promise<SyncResult>;
   remove(listing: Listing, remoteId: string | null): Promise<SyncResult>;
 }

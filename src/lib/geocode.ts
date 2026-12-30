@@ -43,6 +43,38 @@ async function lookup(q: string): Promise<{ lat: number; lng: number } | null> {
   return hit;
 }
 
+/** The district (okres) a Czech town lies in, "Náchod"; null when the map does not know. Asked once per town. */
+export async function okresOf(city: string, region: string | null): Promise<string | null> {
+  // "Slavoňov – Blažkov", "Praha 6" → the municipality itself
+  const town = city.split(/\s+[–-]\s+/)[0].replace(/\s+\d+$/, "").trim();
+  if (/^praha$/i.test(town)) return "Praha";
+  const key = `okres: ${town}, ${region ?? ""}`;
+  const cached = db().prepare("SELECT county, at FROM geocode_cache WHERE q = ?").get(key) as { county: string | null; at: string } | undefined;
+  if (cached && (cached.county || Date.now() - Date.parse(cached.at + "Z") < RETRY_FAILED_AFTER_DAYS * 864e5)) return cached.county;
+  const wait = lastCall + 1100 - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastCall = Date.now();
+  let county: string | null = null;
+  try {
+    const q = [town, region, "Česko"].filter(Boolean).join(", ");
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`, {
+      headers: { "User-Agent": "LumaxRealityWeb/1.0 (+https://www.lumaxreality.cz)", "Accept-Language": "cs" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return null;
+    const hits = (await res.json()) as { address?: Record<string, string> }[];
+    // the map keeps it under "district" (elsewhere "county"), always as "okres Náchod"
+    const okres = /^okres\s+/i;
+    county = hits.flatMap((h) => [h.address?.district, h.address?.county]).find((x) => x && okres.test(x))?.replace(okres, "") ?? null;
+  } catch {
+    return null; // network trouble: ask again next time
+  }
+  db()
+    .prepare("INSERT INTO geocode_cache (q, county, at) VALUES (?, ?, datetime('now')) ON CONFLICT(q) DO UPDATE SET county = excluded.county, at = excluded.at")
+    .run(key, county);
+  return county;
+}
+
 /** Position of a full address; null when the map does not know it. */
 export const addressSpot = (street: string, city: string) => lookup(`${street}, ${city}, Česko`);
 

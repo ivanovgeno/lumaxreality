@@ -5,7 +5,7 @@ import { allExports, portalStatus } from "@/lib/portals";
 import { formatPrice } from "@/lib/format";
 import { COUNTRIES, EXPORT_STATES, PORTALS, STATUSES, type PortalKey } from "@/lib/codebook";
 import { AdminNav } from "./AdminNav";
-import { poskiImportAction, syncAllAction } from "./actions";
+import { syncAllAction } from "./actions";
 import { lastPoskiRuns, poskiFeedConfigured } from "@/lib/poski/import";
 import { isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
@@ -14,7 +14,7 @@ import { IconPlus, IconSync } from "@/components/icons";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Inzeráty · Administrace", robots: { index: false } };
 
-type Sp = Promise<{ stav?: string; zeme?: string; q?: string; makler?: string; odepreno?: string; poski?: string }>;
+type Sp = Promise<{ stav?: string; zeme?: string; q?: string; makler?: string; odepreno?: string }>;
 
 export default async function Admin({ searchParams }: { searchParams: Sp }) {
   const me = await requireUser();
@@ -37,7 +37,7 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
       (!q || `${l.number} ${l.title} ${l.city} ${l.district ?? ""}`.toLowerCase().includes(q)),
   );
   const portals = portalStatus();
-  const poskiRun = owner ? lastPoskiRuns(1)[0] : undefined;
+  const poskiRun = owner ? lastPoskiRuns(1, "import")[0] : undefined;
   const poskiCount = all.filter((l) => l.source === "poski").length;
   const counts = Object.fromEntries(Object.keys(STATUSES).map((s) => [s, all.filter((l) => l.status === s).length]));
 
@@ -91,23 +91,16 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
               <span>
                 {poskiFeedConfigured()
                   ? `Z Poski na web: ${poskiCount} ${poskiCount === 1 ? "nabídka" : poskiCount >= 2 && poskiCount <= 4 ? "nabídky" : "nabídek"} se spravuje v Poski.`
-                  : "Z Poski na web: čeká na odkaz na export (POSKI_FEED_URL)."}
+                  : "Z Poski na web: čeká na přístup od Poski."}
                 {poskiRun
                   ? ` Poslední načtení ${poskiRun.at.slice(0, 16)}: nové ${poskiRun.created}, změněné ${poskiRun.updated}, stažené ${poskiRun.archived}.`
                   : ""}
               </span>
               {poskiRun?.message ? <small>{poskiRun.message}</small> : null}
-              {sp.poski === "chyba" ? (
-                <small role="alert" data-kind="error">
-                  Načtení se nepovedlo. Důvod je výše.
-                </small>
-              ) : null}
             </div>
-            <form action={poskiImportAction}>
-              <button className="btn btn-line" type="submit" disabled={!poskiFeedConfigured()}>
-                <IconSync /> Načíst z Poski REAL
-              </button>
-            </form>
+            <Link className="btn btn-line" href="/admin/poski">
+              Propojení s Poski REAL
+            </Link>
           </section>
         ) : null}
 

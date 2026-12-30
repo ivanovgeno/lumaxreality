@@ -5,6 +5,8 @@ import { getListing, saveListing, setImages, imagesOf, type Listing, type Listin
 import { syncListing } from "../portals";
 import { eurRate } from "../rates";
 import { followStatus } from "../realise";
+import { sameId } from "./client";
+import { dropUnusedPhotos, localPhotos } from "./photos";
 import { child, children, key, num, parseXml, text, type XNode } from "./xml";
 
 /*
@@ -129,11 +131,41 @@ export function mapListing(n: XNode, brokers: Map<string, Broker>) {
     energy_class: energy && energy >= 1 && energy <= 7 ? ENERGY[energy - 1] : null,
     furnished: FURNISHED[key(n, "furnished") ?? 0] ?? null,
     features: features(n, category),
-    year_built: num(n, "acceptance_year"),
+    year_built: num(n, "object_age") ?? num(n, "acceptance_year"), // despite its name object_age is the year of construction
     video_url: videoUrl(n),
     tour_url: text(n, "matterport_url"),
   };
-  return { poskiId, input, photos, broker, created: text(n, "created") } as const;
+  return { poskiId, code: text(n, "cislo_nabidky"), input, photos, broker, created: text(n, "created"), views: views(n) } as const;
+}
+
+const VIEWS: Record<string, string> = {
+  sreality_views: "Sreality", reality_idnes_display: "iDNES Reality", ceskereality_display: "České reality",
+  prazskereality2_views: "Pražské reality", ulovdomov_views: "UlovDomov", web_views: "Web v Poski",
+};
+/** Daily views on the portals; the export holds them only when statistics are switched on in Poski. */
+function views(n: XNode): { day: string; portal: string; views: number }[] {
+  const nodes = children(n, "statistiky").flatMap((s) => [s, ...children(s, "statistika")]);
+  return nodes.flatMap((s) => {
+    const day = s.attrs.datum?.slice(0, 10);
+    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+    return Object.entries(VIEWS).flatMap(([field, portal]) => {
+      const v = num(s, field);
+      return v === null ? [] : [{ day, portal, views: v }];
+    });
+  });
+}
+
+export function saveViews(listingId: number, list: { day: string; portal: string; views: number }[]) {
+  const ins = db().prepare("INSERT INTO poski_stats (listing_id, day, portal, views) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET views = excluded.views");
+  for (const v of list) ins.run(listingId, v.day, v.portal, v.views);
+}
+
+/** Views of a listing over the last 30 days, portal by portal. */
+export function viewsOf(listingId: number): { portal: string; views: number }[] {
+  return db()
+    .prepare("SELECT portal, SUM(views) AS views FROM poski_stats WHERE listing_id = ? AND day >= date('now', '-30 days') GROUP BY portal ORDER BY views DESC")
+    .all(listingId)
+    .map((r) => ({ ...r })) as never;
 }
 
 export function parseFeed(xml: string) {
@@ -162,6 +194,43 @@ function findExisting(poskiId: string, title: string): Listing | null {
   return null;
 }
 
+/** The listing this website itself sent to Poski: it comes back in the export and must not be added a second time. */
+function sentFromHere(poskiId: string, code: string | null, title: string): string | null {
+  const sent = db()
+    .prepare("SELECT l.number, l.title, e.remote_id FROM portal_exports e JOIN listings l ON l.id = e.listing_id WHERE e.portal = 'poski' AND e.remote_id IS NOT NULL AND l.source = 'lumax'")
+    .all() as { number: string; title: string; remote_id: string }[];
+  return sent.find((s) => sameId(s.remote_id, poskiId) || (code === s.number && norm(s.title) === norm(title)))?.number ?? null;
+}
+
+/** Fields the office may have filled in here while Poski has nothing: an empty value from Poski does not erase them. */
+const KEEP_WHEN_EMPTY = ["video_url", "tour_url", "title_en", "description_en", "region"] as const;
+
+async function download(): Promise<string> {
+  if (!process.env.POSKI_FEED_URL) throw new Error("Chybí odkaz na export z Poski REAL (POSKI_FEED_URL).");
+  let res: Response;
+  try {
+    res = await fetch(process.env.POSKI_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
+  } catch (e) {
+    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "Export Poski REAL neodpověděl včas." : "K exportu Poski REAL se nepodařilo připojit.");
+  }
+  if (!res.ok) throw new Error(`Export Poski REAL: HTTP ${res.status}`);
+  return res.text();
+}
+
+/** What an import would do, without changing anything. */
+export async function previewImport(): Promise<string> {
+  const feed = parseFeed(await download());
+  let fresh = 0, paired = 0, own = 0, bad = 0;
+  for (const e of feed.listings) {
+    if ("error" in e) bad++;
+    else if (sentFromHere(e.poskiId, e.code, e.input.title)) own++;
+    else if (findExisting(e.poskiId, e.input.title)) paired++;
+    else fresh++;
+  }
+  if (feed.errors.length) throw new Error(`Poski hlásí: ${feed.errors.slice(0, 3).join(" · ")}`);
+  return `Export funguje: ${feed.listings.length} nabídek. Spáruje se ${paired}, nově přibude ${fresh}${own ? `, ${own} poslal web` : ""}${bad ? `, ${bad} má chybu` : ""}.`;
+}
+
 function brokerFields(b: Broker | null, existing: Listing | null): Partial<ListingInput> {
   const user = b?.email
     ? (db().prepare("SELECT id, name, phone, email FROM users WHERE lower(email) = ? AND active = 1").get(b.email) as
@@ -179,25 +248,26 @@ export type ImportReport = { created: number; updated: number; unchanged: number
 export async function importFromPoski(xml?: string): Promise<ImportReport> {
   const report: ImportReport = { created: 0, updated: 0, unchanged: 0, archived: 0, skipped: [], errors: [] };
   try {
-    if (xml === undefined) {
-      if (!process.env.POSKI_FEED_URL) throw new Error("Chybí odkaz na export z Poski REAL (POSKI_FEED_URL).");
-      const res = await fetch(process.env.POSKI_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
-      if (!res.ok) throw new Error(`Export Poski REAL: HTTP ${res.status}`);
-      xml = await res.text();
-    }
+    xml ??= await download();
     const feed = parseFeed(xml);
     report.errors.push(...feed.errors.map((e) => `Poski: ${e}`));
     const seen = new Set<string>();
     const touched: number[] = [];
     const rate = await eurRate();
+    let photosFailed = 0;
 
     for (const entry of feed.listings) {
       if ("error" in entry) {
         report.errors.push(entry.error!);
         continue;
       }
-      const { poskiId, input, photos, broker, created } = entry;
+      const { poskiId, code, input, photos, broker, created } = entry;
       seen.add(poskiId);
+      const own = sentFromHere(poskiId, code, input.title);
+      if (own) {
+        report.skipped.push(own);
+        continue;
+      }
       const existing = findExisting(poskiId, input.title);
       if (existing && existing.source === "lumax" && existing.poski_id) {
         report.skipped.push(existing.number); // taken over into this admin on purpose
@@ -219,13 +289,18 @@ export async function importFromPoski(xml?: string): Promise<ImportReport> {
       };
       if (existing && input.status === "sold" && existing.status === "sold") delete data.status;
       if (!existing && input.status === "sold") data.closed_at = null; // the date of the deal is not in the export
+      if (existing) for (const k of KEEP_WHEN_EMPTY) if (!data[k] && existing[k]) delete data[k];
       const before = existing ? JSON.stringify(pick(existing, data)) + imagesOf(existing.id).map((i) => i.url).join("|") : "";
       const saved = saveListing(data);
       if (existing) followStatus(saved.id, existing.status, rate); // sold in Poski: the commission kept here goes to Výkon
-      const urls = photos.map((p) => p.url);
+      const local = await localPhotos(poskiId, photos.map((p) => p.url));
+      photosFailed += local.failed;
+      const urls = local.urls;
       if (!existing || imagesOf(saved.id).map((i) => i.url).join("|") !== urls.join("|")) {
-        setImages(saved.id, photos.map((p) => ({ url: p.url, alt: p.alt ?? saved.title })));
+        setImages(saved.id, photos.map((p, i) => ({ url: urls[i], alt: p.alt ?? saved.title })));
+        await dropUnusedPhotos(poskiId, urls);
       }
+      saveViews(saved.id, entry.views);
       const after = JSON.stringify(pick(getListing(saved.id)!, data)) + urls.join("|");
       if (!existing) report.created++;
       else if (before !== after || existing.source !== "poski") report.updated++;
@@ -234,10 +309,15 @@ export async function importFromPoski(xml?: string): Promise<ImportReport> {
     }
 
     // gone from the export: off the web (sold ones stay as references). Never on an empty or failed feed.
-    if (feed.listings.length > 0) {
+    if (photosFailed) report.errors.push(`${photosFailed} fotek se nepodařilo stáhnout, zkusí se to znovu při dalším načtení`);
+    if (feed.listings.length > 0 && !feed.errors.length) {
       const kept = db().prepare("SELECT id, poski_id FROM listings WHERE source = 'poski' AND status IN ('active', 'reserved', 'draft')").all() as { id: number; poski_id: string | null }[];
-      for (const r of kept) {
-        if (r.poski_id && !seen.has(r.poski_id)) {
+      const gone = kept.filter((r) => r.poski_id && !seen.has(r.poski_id));
+      if (gone.length >= 5 && gone.length > kept.length / 2) {
+        // more likely a cut-off export than a real clear-out
+        report.errors.push(`V exportu najednou chybí ${gone.length} z ${kept.length} nabídek, na webu proto zatím zůstaly. Zkontrolujte export v Poski`);
+      } else {
+        for (const r of gone) {
           const l = getListing(r.id)!;
           saveListing({ ...l, id: l.id, status: "archived" });
           report.archived++;
@@ -259,11 +339,17 @@ function pick(l: Listing, keys: object) {
 
 function logRun(r: ImportReport) {
   const ok = r.errors.length === 0 || r.created + r.updated + r.unchanged > 0 ? 1 : 0;
-  const msg = [...r.errors.slice(0, 5), r.skipped.length ? `Převzato do správy na webu, nepřepsáno: ${r.skipped.join(", ")}` : ""].filter(Boolean).join(" · ");
+  const msg = [...r.errors.slice(0, 5), r.skipped.length ? `Spravuje se na webu, nepřepsáno: ${r.skipped.join(", ")}` : ""].filter(Boolean).join(" · ");
   db().prepare("INSERT INTO poski_runs (ok, created, updated, archived, message) VALUES (?, ?, ?, ?, ?)").run(ok, r.created, r.updated, r.archived, msg || null);
 }
 
-export type PoskiRun = { id: number; at: string; ok: number; created: number; updated: number; archived: number; message: string | null };
-export function lastPoskiRuns(limit = 5): PoskiRun[] {
-  return db().prepare("SELECT * FROM poski_runs ORDER BY id DESC LIMIT ?").all(limit).map((r) => ({ ...r })) as unknown as PoskiRun[];
+/** Result of the other jobs (enquiries, sending, connection check) in the same history. */
+export function logJob(kind: "leads" | "send" | "check", ok: boolean, message: string, created = 0) {
+  db().prepare("INSERT INTO poski_runs (kind, ok, created, message) VALUES (?, ?, ?, ?)").run(kind, ok ? 1 : 0, created, message);
+  db().exec("DELETE FROM poski_runs WHERE at < datetime('now', '-90 days') AND kind != 'import'");
+}
+
+export type PoskiRun = { kind: "import" | "leads" | "send" | "check"; id: number; at: string; ok: number; created: number; updated: number; archived: number; message: string | null };
+export function lastPoskiRuns(limit = 5, kind?: PoskiRun["kind"]): PoskiRun[] {
+  return db().prepare(`SELECT * FROM poski_runs ${kind ? "WHERE kind = ?" : ""} ORDER BY id DESC LIMIT ?`).all(...(kind ? [kind] : []), limit).map((r) => ({ ...r })) as unknown as PoskiRun[];
 }
