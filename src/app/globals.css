@@ -5794,18 +5794,15 @@ article.card[data-reserved]:hover .card-media img {
   padding-block: var(--s-6) var(--s-5);
 }
 
-/* the picture moved 15 % to the right, clear of the text; its left edge fades into the black page */
+/* the picture 25 % larger, held by its left edge: it fills the hero and its middle sits right of the text */
 .page-hero > img.hero-right {
-  left: 15%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  transform: scale(1.25);
+  transform-origin: 0 55%;
 }
 @media (max-width: 760px) {
-  /* a phone shows only a part of the width, so moving the cut is enough */
+  /* a phone shows only a part of the width already */
   .page-hero > img.hero-right {
-    left: 0;
-    -webkit-mask-image: none;
-    mask-image: none;
+    transform: none;
     object-position: 41% 50%;
   }
 }
