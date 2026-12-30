@@ -8,7 +8,9 @@ import { CONTACT, PEOPLE } from "@/components/site";
 export type Member = Pick<User, "name" | "title"> &
   Partial<Pick<User, "id" | "phone" | "email" | "photo_url" | "region" | "languages" | "bio" | "whatsapp" | "instagram" | "facebook" | "linkedin">> & { key: string };
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+// an account may be saved with or without the academic title ("Ing.", "JUDr.")
+const bare = (n: string) => n.trim().toLowerCase().replace(/^(?:\p{L}+\.\s*)+/u, "");
+const same = (a: string, b: string) => bare(a) === bare(b);
 
 export function team(): Member[] {
   const users: Member[] = publicBrokers().map((u) => ({
