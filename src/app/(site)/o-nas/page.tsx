@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { photoMark, previewOf } from "@/lib/preview";
+import { pageMeta } from "@/lib/seo";
 import { MapFrame } from "@/components/LocationMap";
 import { ReviewsSection, Stats } from "@/components/Proof";
 import { getContent } from "@/lib/content";
@@ -8,10 +10,15 @@ import { CONTACT } from "@/components/site";
 import { IconExternal, IconMail, IconPhone } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "O nás",
-  description: "LUMAX Reality, realitní kancelář z Jaroměře: kdo jsme, náš tým, kde nás najdete a co o nás říkají klienti.",
-};
+/** The picture is made of current photos, so its address follows them. */
+export const generateMetadata = (): Metadata =>
+  pageMeta({
+    path: "/o-nas",
+    preview: "o-nas",
+    version: photoMark(previewOf(["o-nas"])!.photos),
+    title: "O nás: realitní kancelář z Jaroměře",
+    description: "LUMAX Reality je realitní kancelář z Jaroměře. Poznejte náš tým, podívejte se, kde nás najdete, a přečtěte si, co o nás říkají klienti.",
+  });
 
 const MAPY = "https://mapy.cz/zakladni?q=Na%20Zavadilce%20795%2C%20Jarom%C4%9B%C5%99";
 const ROUTE = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`LUMAX Reality, ${CONTACT.street}, ${CONTACT.city}`)}`;

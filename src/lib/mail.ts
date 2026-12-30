@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./seo";
 import { CONTACT } from "@/components/site";
 import { getListing } from "./listings";
 import type { Member } from "./team";
@@ -35,7 +36,7 @@ export async function notifyLead(l: LeadMail) {
   if (!mailConfigured()) return;
   const listing = l.listingId ? getListing(l.listingId) : null;
   const to = l.to?.email || (l.to ? null : listing?.broker_email) || CONTACT.email;
-  const site = process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
+  const site = siteUrl();
   const text = [
     l.to ? `Zpráva pro: ${l.to.name}` : null,
     `Jméno: ${l.name}`,

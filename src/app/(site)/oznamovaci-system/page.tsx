@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Company, Legal, Mail, Phone } from "@/components/Legal";
 import { CONTACT } from "@/components/site";
 
-export const metadata: Metadata = { title: "Vnitřní oznamovací systém", description: "Jak oznámit protiprávní jednání podle zákona o ochraně oznamovatelů." };
+export const metadata: Metadata = pageMeta({
+  path: "/oznamovaci-system",
+  preview: "oznamovaci-system",
+  title: "Vnitřní oznamovací systém",
+  description: "Jak v LUMAX REALITY s.r.o. oznámit protiprávní jednání podle zákona o ochraně oznamovatelů.",
+});
 
 const AREAS = [
   "finančních služeb, povinného auditu a jiných ověřovacích služeb, finančních produktů a finančních trhů",

@@ -22,6 +22,8 @@ import { ListingCard } from "@/components/ListingCard";
 import { IconCheck, IconCube, IconMail, IconPhone, IconPin, IconPlay } from "@/components/icons";
 import { LocationMap } from "@/components/LocationMap";
 import { MortgageCalc } from "@/components/MortgageCalc";
+import { clip, jsonLdHtml, pageMeta, siteUrl } from "@/lib/seo";
+import { photoMark } from "@/lib/preview";
 import { TrackView } from "@/components/Measure";
 import { listingInfo } from "@/lib/ads-feeds";
 import { mapSpot } from "@/lib/geocode";
@@ -38,11 +40,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const l = getListingBySlug((await params).slug);
   if (!visible(l)) return { title: "Nemovitost nenalezena" };
   if (l!.status !== "active") return { title: l!.status === "sold" ? "Realizovaná nemovitost" : "Rezervovaná nemovitost", robots: { index: false } };
-  return {
+  const start = `${formatPrice(l!)}, ${place(l!)}. `;
+  return pageMeta({
+    path: `/nemovitost/${l!.slug}`,
+    preview: `nemovitost/${l!.number}`,
+    version: photoMark([l!.title, formatPrice(l!), place(l!), l!.images[0]?.url ?? ""]),
     title: l!.title,
-    description: `${formatPrice(l!)} · ${place(l!)}. ${l!.description.slice(0, 140)}`,
-    openGraph: { images: l!.images[0] ? [l!.images[0].url] : [] },
-  };
+    description: start + clip(l!.description, 158 - start.length),
+  });
 }
 
 const CATEGORY_ONE = { flat: "Byt", house: "Rodinný dům", land: "Pozemek", commercial: "Komerční", recreation: "Rekreační objekt", other: "Ostatní" } as const;
@@ -122,15 +127,50 @@ export default async function Detail({ params }: Params) {
     .filter((s) => s.id !== x.id)
     .slice(0, 4);
 
+  const site = siteUrl();
+  const url = `${site}/nemovitost/${x.slug}`;
+  const area = x.area_usable ?? x.area_built;
+  const country = x.country === "EG" ? { href: "/egypt", label: "Egypt" } : { href: "/cesko", label: "Česká republika" };
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "RealEstateListing",
-    name: x.title,
-    url: `${process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz"}/nemovitost/${x.slug}`,
-    image: x.images.map((i) => i.url),
-    datePosted: x.published_at,
-    offers: x.price && !x.price_hidden ? { "@type": "Offer", price: x.price, priceCurrency: x.currency } : undefined,
-    address: { "@type": "PostalAddress", addressLocality: x.city, addressCountry: x.country },
+    "@graph": [
+      {
+        "@type": "RealEstateListing",
+        "@id": url,
+        url,
+        name: x.title,
+        description: clip(x.description, 500),
+        image: x.images.slice(0, 10).map((i) => new URL(i.url, site).href),
+        datePosted: x.published_at ?? undefined,
+        dateModified: x.updated_at,
+        about: {
+          "@type": x.category === "flat" ? "Apartment" : x.category === "house" ? "House" : "Place",
+          name: x.title,
+          address: { "@type": "PostalAddress", addressLocality: x.city, addressCountry: x.country },
+          ...(area && (x.category === "flat" || x.category === "house") ? { floorSize: { "@type": "QuantitativeValue", value: area, unitCode: "MTK" } } : {}),
+        },
+        offers:
+          x.price && !x.price_hidden
+            ? {
+                "@type": "Offer",
+                url,
+                price: x.price,
+                priceCurrency: x.currency,
+                availability: "https://schema.org/InStock",
+                businessFunction: `http://purl.org/goodrelations/v1#${x.offer === "rent" ? "LeaseOut" : "Sell"}`,
+                offeredBy: { "@type": "RealEstateAgent", name: "LUMAX Reality", url: `${site}/` },
+              }
+            : undefined,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Nabídka", item: `${site}/nabidka` },
+          { "@type": "ListItem", position: 2, name: country.label, item: site + country.href },
+          { "@type": "ListItem", position: 3, name: x.title },
+        ],
+      },
+    ],
   };
 
   return (
@@ -366,7 +406,7 @@ export default async function Detail({ params }: Params) {
           </div>
         </section>
       ) : null}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
     </>
   );
 }

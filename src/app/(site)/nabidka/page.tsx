@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { photoMark, previewOf } from "@/lib/preview";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { findListings, places } from "@/lib/listings";
 import { parseSearch, searchTerm, withParams, type RawParams } from "@/lib/search";
@@ -10,10 +12,15 @@ import { eurRate } from "@/lib/rates";
 import { BuyerSection } from "@/components/BuyerSection";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Nabídka nemovitostí",
-  description: "Aktuální nabídka domů, bytů, pozemků a komerčních nemovitostí v České republice a apartmánů a vil v Egyptě.",
-};
+/** The picture is made of current photos, so its address follows them. */
+export const generateMetadata = (): Metadata =>
+  pageMeta({
+    path: "/nabidka",
+    preview: "nabidka",
+    version: photoMark(previewOf(["nabidka"])!.photos),
+    title: "Nemovitosti na prodej a k pronájmu",
+    description: "Aktuální nabídka LUMAX Reality: domy, byty, pozemky a komerční prostory v České republice, apartmány a vily u Rudého moře v Egyptě.",
+  });
 
 export default async function Nabidka({ searchParams }: { searchParams: Promise<RawParams> }) {
   const sp = await searchParams;

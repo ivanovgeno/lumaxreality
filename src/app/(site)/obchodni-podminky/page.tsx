@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Company, Disputes, Legal, LEGAL_FROM, Mail, Phone } from "@/components/Legal";
 
-export const metadata: Metadata = { title: "Obchodní podmínky", description: "Všeobecné obchodní podmínky a etický kodex LUMAX REALITY s.r.o." };
+export const metadata: Metadata = pageMeta({
+  path: "/obchodni-podminky",
+  preview: "obchodni-podminky",
+  title: "Obchodní podmínky",
+  description: "Všeobecné obchodní podmínky a etický kodex realitní kanceláře LUMAX REALITY s.r.o.",
+});
 
 export default function Podminky() {
   return (

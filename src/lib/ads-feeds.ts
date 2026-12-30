@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./seo";
 import { findListings, type Listing } from "./listings";
 import { mainArea } from "./format";
 import { mapSpot } from "./geocode";
@@ -10,7 +11,7 @@ import type { ListingInfo } from "./tracking";
    /feeds/google-remarketing.csv   — Google Ads business data, real estate template
    The ID is the listing number, the same one the pages send with every view (src/lib/track.ts). */
 
-const site = () => (process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz").replace(/\/$/, "");
+const site = siteUrl;
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const link = (l: Listing) => `${site()}/nemovitost/${l.slug}`;
 /** Neither service takes WebP, so the photos go out as JPG. */

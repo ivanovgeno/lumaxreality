@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Company, Legal, Mail, Phone } from "@/components/Legal";
 import { getContent } from "@/lib/content";
 import { capiConfigured } from "@/lib/meta-capi";
 import { measures } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "Ochrana osobních údajů", description: "Jak LUMAX REALITY s.r.o. zpracovává osobní údaje podle GDPR." };
+export const metadata: Metadata = pageMeta({
+  path: "/ochrana-osobnich-udaju",
+  preview: "ochrana-osobnich-udaju",
+  title: "Ochrana osobních údajů",
+  description: "Jak LUMAX REALITY s.r.o. zpracovává osobní údaje podle GDPR, komu je předává a jaká máte práva.",
+});
 
 const PURPOSES = [
   ["Vyřízení dotazu nebo poptávky z webu", "jednání o smlouvě na vaši žádost, čl. 6 odst. 1 písm. b) GDPR", "do vyřízení, nejdéle 3 roky"],

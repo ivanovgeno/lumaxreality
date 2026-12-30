@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
+import { DEFAULT_TITLE, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 // brand manual: Playfair Display for headings, Montserrat for everything else (Cinzel only inside the logo)
@@ -16,16 +17,15 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-const site = process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
-  title: { default: "LUMAX Reality — Maximum pro váš domov", template: "%s | LUMAX Reality" },
+  metadataBase: new URL(siteUrl()),
+  title: { default: DEFAULT_TITLE, template: "%s | LUMAX Reality" },
   description:
     "Realitní kancelář LUMAX Reality: prodej a pronájem nemovitostí v Královéhradeckém kraji a v Egyptě (Hurghada, Sahl Hasheesh). Profesionální foto, video a kompletní servis od prvního setkání po předání.",
   openGraph: { type: "website", locale: "cs_CZ", siteName: "LUMAX Reality" },
-  icons: { icon: "/brand/icon-tower.png", apple: "/brand/icon-tower.png" },
-  ...(process.env.SITE_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
+  applicationName: "LUMAX Reality",
+  formatDetection: { telephone: false, email: false, address: false },
+  ...(process.env.SITE_NOINDEX === "1" ? { robots: { index: false, follow: false } } : { robots: { index: true, follow: true, "max-image-preview": "large" } }),
 };
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };

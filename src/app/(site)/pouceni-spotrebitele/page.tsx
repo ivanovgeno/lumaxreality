@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Company, Disputes, Legal, Mail, Phone } from "@/components/Legal";
 import { CONTACT } from "@/components/site";
 
-export const metadata: Metadata = { title: "Poučení spotřebitele", description: "Informace pro klienty spotřebitele a formulář pro odstoupení od smlouvy." };
+export const metadata: Metadata = pageMeta({
+  path: "/pouceni-spotrebitele",
+  preview: "pouceni-spotrebitele",
+  title: "Poučení spotřebitele",
+  description: "Informace pro klienty, kteří jsou spotřebiteli, a formulář pro odstoupení od smlouvy s LUMAX REALITY s.r.o.",
+});
 
 export default function Pouceni() {
   return (

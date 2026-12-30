@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { photoMark, previewOf } from "@/lib/preview";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { findListings, type Listing } from "@/lib/listings";
 import { mapSpot } from "@/lib/geocode";
@@ -6,7 +8,15 @@ import { DealsMap, type DealPin } from "@/components/DealsMap";
 import { IconPin } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Realizováno", description: "Nemovitosti, které jsme prodali nebo pronajali, na jedné mapě." };
+/** The picture is made of current photos, so its address follows them. */
+export const generateMetadata = (): Metadata =>
+  pageMeta({
+    path: "/realizovano",
+    preview: "realizovano",
+    version: photoMark(previewOf(["realizovano"])!.photos),
+    title: "Prodané a pronajaté nemovitosti",
+    description: "Nemovitosti, které LUMAX Reality prodala nebo pronajala, na jedné mapě a s fotkami.",
+  });
 
 /** The names of finished deals go without the floor area: "Prodej bytu 2+1, 50 m², Náchod" → "Prodej bytu 2+1, Náchod". */
 const AREA = /(?:,?\s*(?:pozemek|plocha|o výměře|[–-])|,)?\s*(?<![\d+.,])\d{1,3}(?:[ .\u00a0]?\d{3})*(?:,\d+)?\s*m[²2](?![\p{L}\d])/giu;

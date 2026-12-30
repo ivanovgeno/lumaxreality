@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { getListing } from "@/lib/listings";
@@ -10,10 +11,12 @@ import { CONTACT } from "@/components/site";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Jak prodáváme",
-  description: "Jak LUMAX Reality připravuje, natáčí a prodává nemovitosti: postup krok za krokem, vlastní foto a video, ukázky prezentací.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/jak-prodavame",
+  preview: "jak-prodavame",
+  title: "Jak prodáváme nemovitosti",
+  description: "Jak LUMAX Reality připravuje, natáčí a prodává nemovitosti: postup krok za krokem, vlastní fotky, video i záběry z dronu a ukázky hotových prezentací.",
+});
 
 const CRAFT = [
   ["Fotografie", "Upravené fotky v denním světle, interiér i okolí."],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { countListings } from "@/lib/listings";
 import type { RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
@@ -7,10 +8,12 @@ import { MarketSteps } from "@/components/MarketSteps";
 import { BuyerSection } from "@/components/BuyerSection";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Nemovitosti v Egyptě",
-  description: "Apartmány a vily u Rudého moře: Hurghada, Sahl Hasheesh, El Gouna. Ceny v EUR, celý proces koupě česky.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/egypt",
+  preview: "egypt",
+  title: "Apartmány a vily na prodej v Egyptě",
+  description: "Apartmány a vily u Rudého moře v Hurghadě a Sahl Hasheesh. Výběr na dálku, prohlídka na místě nebo online a celý proces koupě v češtině.",
+});
 
 const STEPS = [
   ["Výběr na dálku", "Pošleme vám nabídky podle rozpočtu, video z nemovitosti i z okolí a odpovíme na všechno česky."],

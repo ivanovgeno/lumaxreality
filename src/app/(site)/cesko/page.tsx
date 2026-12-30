@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { countListings } from "@/lib/listings";
 import type { RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
@@ -7,10 +8,12 @@ import { MarketSteps } from "@/components/MarketSteps";
 import { BuyerSection } from "@/components/BuyerSection";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Nemovitosti v České republice",
-  description: "Domy, byty, pozemky a komerční prostory v České republice, nejvíc v Královéhradeckém kraji. Prodej i pronájem s LUMAX Reality.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/cesko",
+  preview: "cesko",
+  title: "Domy, byty a pozemky v České republice",
+  description: "Domy, byty, pozemky a komerční prostory na prodej i k pronájmu, nejvíc v Královéhradeckém kraji. Prohlídky, prověření i smlouvy zajistí LUMAX Reality.",
+});
 
 const STEPS = [
   ["Výběr", "Vyberete si z nabídky, nebo nám řeknete, co a kde hledáte. Ozveme se, když se taková nemovitost objeví."],

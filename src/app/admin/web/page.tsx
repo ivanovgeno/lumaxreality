@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function WebContent() {
   const team = getContent("team");
   const tracking = getContent("tracking");
   const services = [tracking.ga4, tracking.gads, tracking.meta, tracking.tiktok, tracking.sklikRtg || tracking.sklikConv, tracking.gtm].filter(Boolean).length;
-  const site = (process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz").replace(/\/$/, "");
+  const site = siteUrl();
   const status = [
     ["Fotka týmu", team.url ? "nahraná" : null, "#tym"],
     ["Recenze", reviews.items.length || reviews.rating ? cz(reviews.items.length, "recenze", "recenze", "recenzí") : null, "#recenze"],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
 import { CONTACT } from "@/components/site";
@@ -10,10 +11,12 @@ import { ReviewsSection, Stats } from "@/components/Proof";
 // reviews and figures come from the admin, so the page renders per request
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Chci prodat nemovitost",
-  description: "Prodej nebo pronájem nemovitosti s LUMAX Reality: odhad ceny zdarma, profesionální foto a video, inzerce na všech portálech.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/chci-prodat",
+  preview: "chci-prodat",
+  title: "Prodej nemovitosti a odhad ceny zdarma",
+  description: "Chcete prodat nebo pronajmout nemovitost? Odhadneme cenu zdarma, připravíme profesionální foto a video a postaráme se o inzerci, prohlídky i smlouvy.",
+});
 
 
 export default function ChciProdat() {

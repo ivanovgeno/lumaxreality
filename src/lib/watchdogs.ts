@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./seo";
 import crypto from "node:crypto";
 import { db } from "./db";
 import { findListings, type Listing } from "./listings";
@@ -96,7 +97,7 @@ export function newMatches(w: Watchdog, rate?: number | null): Listing[] {
 
 /* ---------- sending ---------- */
 
-const site = () => process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
+const site = siteUrl;
 
 export function digest(w: Watchdog, items: Listing[]) {
   const n = items.length;

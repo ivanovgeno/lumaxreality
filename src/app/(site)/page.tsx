@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { DEFAULT_TITLE, jsonLdHtml, pageMeta, siteUrl } from "@/lib/seo";
+import { CLAIM, CONTACT } from "@/components/site";
 import { countListings, findListings, places, type PlaceCount } from "@/lib/listings";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
@@ -10,6 +13,44 @@ import { IconArrow, IconCheck, IconMail, IconPhone, IconPin } from "@/components
 import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = pageMeta({
+  path: "/",
+  title: DEFAULT_TITLE,
+  absolute: true,
+  description:
+    "Prodej a pronájem nemovitostí v Královéhradeckém kraji a v Egyptě. Profesionální foto, video a kompletní servis od prvního setkání po předání klíčů.",
+  alt: `LUMAX Reality: ${CLAIM}`,
+});
+
+/** Who the office is, for the information panel in search results. */
+const office = () => {
+  const site = siteUrl();
+  const [, zip, town] = CONTACT.city.match(/^(\d{3} \d{2}) (.+)$/) ?? [];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": `${site}/#web`, url: `${site}/`, name: "LUMAX Reality", inLanguage: "cs", publisher: { "@id": `${site}/#kancelar` } },
+      {
+        "@type": "RealEstateAgent",
+        "@id": `${site}/#kancelar`,
+        name: "LUMAX Reality",
+        legalName: CONTACT.company,
+        slogan: CLAIM,
+        url: `${site}/`,
+        logo: `${site}/brand/icon-512.png`,
+        image: `${site}/nahled/web`,
+        telephone: CONTACT.phone,
+        email: CONTACT.email,
+        identifier: { "@type": "PropertyValue", propertyID: "IČO", value: CONTACT.ico },
+        address: { "@type": "PostalAddress", streetAddress: CONTACT.street, postalCode: zip, addressLocality: town, addressCountry: "CZ" },
+        geo: { "@type": "GeoCoordinates", latitude: CONTACT.spot.lat, longitude: CONTACT.spot.lng },
+        areaServed: ["Královéhradecký kraj", "Česká republika", "Egypt"],
+        sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.tiktok].filter(Boolean),
+      },
+    ],
+  };
+};
 
 const SERVICES = [
   "Profesionální fotografie a video",
@@ -50,6 +91,7 @@ export default function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(office())} />
       <section className="hero" aria-label="Dva trhy, jedna kancelář">
         <Link href="/cesko" className="market market-cz">
           <img src="/photos/hero-cz.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />

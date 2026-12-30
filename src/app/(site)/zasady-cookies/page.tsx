@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { CONTACT } from "@/components/site";
 import { Legal } from "@/components/Legal";
@@ -6,7 +7,12 @@ import { CookieSettings } from "@/components/Measure";
 import { getContent } from "@/lib/content";
 import { measures, type Tracking } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "Zásady cookies", description: "Jaké cookies web LUMAX Reality ukládá a jak je smazat." };
+export const metadata: Metadata = pageMeta({
+  path: "/zasady-cookies",
+  preview: "zasady-cookies",
+  title: "Zásady cookies",
+  description: "Jaké cookies web LUMAX Reality ukládá, k čemu slouží a jak je smazat.",
+});
 
 /** Only the services that are really switched on, so the page always says the truth. */
 const services = (t: Tracking) =>

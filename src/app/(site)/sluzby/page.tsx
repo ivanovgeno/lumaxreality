@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { IconArrow } from "@/components/icons";
 
-export const metadata: Metadata = {
-  title: "Služby",
-  description:
-    "Prodej, pronájem a výkup nemovitostí, odhad ceny, smluvní dokumentace, příprava a focení, inzerce na více než 30 portálech a financování.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/sluzby",
+  preview: "sluzby",
+  title: "Realitní služby od odhadu po předání",
+  description: "Prodej, pronájem a výkup nemovitostí, odhad ceny, smluvní dokumentace, příprava a focení, inzerce na více než 30 portálech a pomoc s financováním.",
+});
 
 type Service = { h: string; img: string; alt: string; lead: string; text: string; link?: { href: string; label: string } };
 
