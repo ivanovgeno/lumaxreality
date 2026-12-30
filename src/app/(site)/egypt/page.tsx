@@ -26,7 +26,7 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
   return (
     <>
       <section className="page-hero">
-        <img src="/photos/egypt-more.webp" alt="Výhled z balkonu na přístav a Rudé moře" fetchPriority="high" />
+        <img src="/photos/egypt-promenada.webp" alt="Západ slunce nad Rudým mořem a promenádou s kamennými oblouky" fetchPriority="high" style={{ objectPosition: "94% 50%" }} />
         <div className="wrap">
           <h1>Bydlení u Rudého moře</h1>
           <p className="lede">
