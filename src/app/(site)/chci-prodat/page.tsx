@@ -21,14 +21,7 @@ export default function ChciProdat() {
       <section className="page-hero page-hero-short">
         <img src="/photos/hero-cz.webp" alt="" />
         <div className="wrap">
-          <nav className="crumbs" aria-label="Drobečková navigace">
-            <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Chci prodat</span>
-          </nav>
           <h1>Prodejte s klidem. Zbytek je na nás.</h1>
-          <p className="lede">
-            Nemovitost připravíme, nafotíme, natočíme a nabídneme těm správným lidem. Vy víte o každém kroku a nic
-            nepodepisujete naslepo.
-          </p>
           <Link href="/jak-prodavame" className="link-arrow">
             Podívejte se, jak prodáváme <IconArrow />
           </Link>

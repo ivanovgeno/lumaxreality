@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import type { CaseStudy, Mortgage, Reel, Review, Reviews, Stat } from "@/lib/content";
+import type { CaseStudy, Mortgage, Reel, Review, Reviews, Stat, TeamPhoto } from "@/lib/content";
 import { IconDown, IconPlus, IconTrash, IconUp } from "@/components/icons";
 import {
   saveCaseAction,
@@ -9,6 +9,7 @@ import {
   saveReelsAction,
   saveReviewsAction,
   saveStatsAction,
+  saveTeamPhotoAction,
   type WebState,
 } from "../actions";
 
@@ -106,10 +107,6 @@ export function ReviewsForm({ initial }: { initial: Reviews }) {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="field-l">
-                <span>Kdy</span>
-                <input value={x.date} onChange={(e) => r.set(i, { date: e.target.value })} placeholder="březen 2026" />
               </label>
             </div>
             <label className="field-l">
@@ -268,6 +265,30 @@ export function ReelsForm({ initial }: { initial: Reel[] }) {
 }
 
 /* ---------- mortgage calculator ---------- */
+
+export function TeamPhotoForm({ initial }: { initial: TeamPhoto }) {
+  const [state, action, pending] = useActionState<WebState, FormData>(saveTeamPhotoAction, null);
+  return (
+    <form action={action} className="adm-card" id="tym">
+      <h2>Fotka týmu</h2>
+      <p className="adm-hint">Velká fotka na začátku stránky O nás a na úvodní stránce. Nejlépe na šířku, lidé vpravo a vlevo klidné místo pro text.</p>
+      {initial.url ? <img src={initial.url} alt="Současná fotka týmu" style={{ maxWidth: 420, width: "100%", borderRadius: "var(--radius-sm)" }} /> : null}
+      <label className="field-l">
+        <span>{initial.url ? "Vyměnit fotku" : "Vybrat fotku"}</span>
+        <input name="photo" type="file" accept="image/*" />
+      </label>
+      {initial.url ? (
+        <label className="adm-check">
+          <input type="checkbox" name="remove_photo" /> Odebrat fotku
+        </label>
+      ) : null}
+      <div className="adm-form-end">
+        <Save pending={pending} />
+        <Msg s={state} />
+      </div>
+    </form>
+  );
+}
 
 export function MortgageForm({ initial }: { initial: Mortgage }) {
   const [state, action, pending] = useActionState<WebState, FormData>(saveMortgageAction, null);

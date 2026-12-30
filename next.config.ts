@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/kontakt", destination: "/o-nas#kontakt", permanent: true }];
+  },
   experimental: {
     // photos and floor plans are posted with the listing form
     serverActions: { bodySizeLimit: "60mb" },

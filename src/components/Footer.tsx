@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT } from "./site";
+import { CLAIM, CONTACT } from "./site";
 import { IconFacebook, IconInstagram, IconTiktok } from "./icons";
 
 const SOCIAL = [
@@ -15,7 +15,7 @@ export function Footer() {
         <div className="footer-grid">
           <div>
             <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
-            <p>Reality bez stresu. Prodej a pronájem nemovitostí ve Východních Čechách a v Egyptě.</p>
+            <p>{CLAIM}. Prodej a pronájem nemovitostí ve Východních Čechách a v Egyptě.</p>
             {SOCIAL.length ? (
               <ul className="social" aria-label="Sociální sítě">
                 {SOCIAL.map(({ href, label, Icon }) => (
@@ -31,7 +31,7 @@ export function Footer() {
           <div>
             <h3>Nabídka</h3>
             <ul>
-              <li><Link href="/nabidka?country=CZ">Nemovitosti v Česku</Link></li>
+              <li><Link href="/cesko">Nemovitosti v České republice</Link></li>
               <li><Link href="/egypt">Nemovitosti v Egyptě</Link></li>
               <li><Link href="/nabidka?offer=rent">Pronájmy</Link></li>
               <li><Link href="/realizovano">Realizované obchody</Link></li>
@@ -50,6 +50,7 @@ export function Footer() {
           <div>
             <h3>Kontakt</h3>
             <ul>
+              <li><Link href="/o-nas">O nás a náš tým</Link></li>
               <li><a className="tnum" href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
               <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
               <li>{CONTACT.street}, {CONTACT.city}</li>
@@ -62,6 +63,8 @@ export function Footer() {
             <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
             <Link href="/zasady-cookies">Cookies</Link>
             <Link href="/obchodni-podminky">Obchodní podmínky</Link>
+            <Link href="/pouceni-spotrebitele">Poučení spotřebitele</Link>
+            <Link href="/oznamovaci-system">Oznamovací systém</Link>
             <Link href="/admin">Administrace</Link>
           </nav>
         </div>

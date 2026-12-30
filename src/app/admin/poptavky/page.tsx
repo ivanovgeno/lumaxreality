@@ -3,14 +3,15 @@ import Link from "next/link";
 import { allLeads } from "@/lib/leads";
 import { AdminNav } from "../AdminNav";
 import { leadHandledAction, watchdogActiveAction, watchdogSentAction } from "../actions";
-import { allWatchdogs, digest, mailConfigured, newMatches } from "@/lib/watchdogs";
+import { allWatchdogs, digest, newMatches } from "@/lib/watchdogs";
+import { mailConfigured } from "@/lib/mail";
 import { eurRate } from "@/lib/rates";
 import { isOwner, requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Poptávky · Administrace", robots: { index: false } };
 
-const KIND = { sell: "Chce prodat", contact: "Kontakt", enquiry: "Zájem o nemovitost", estimate: "Odhad ceny" } as const;
+const KIND = { sell: "Chce prodat", contact: "Kontakt", enquiry: "Zájem o nemovitost", estimate: "Odhad ceny", buyer: "Hledá nemovitost" } as const;
 
 export default async function Poptavky() {
   const me = await requireUser();
@@ -32,7 +33,12 @@ export default async function Poptavky() {
           <h1>Poptávky</h1>
           <span className="tnum">{open} nevyřízených</span>
         </div>
-        {!leads.length ? <p className="adm-empty">{owner ? "Zatím žádné poptávky. Objeví se tu vše, co přijde formuláři z webu." : "Zatím žádné poptávky k vašim inzerátům."}</p> : null}
+        {mailConfigured() ? null : (
+          <p className="adm-hint">
+            E-maily zatím nejsou zapnuté: poptávky a zprávy pro jednotlivé makléře najdete jen tady. Po nastavení odesílání půjde každá rovnou na e-mail toho, komu je určená.
+          </p>
+        )}
+        {!leads.length ? <p className="adm-empty">{owner ? "Zatím žádné poptávky. Objeví se tu vše, co přijde formuláři z webu." : "Zatím žádné poptávky k vašim inzerátům ani zprávy přímo pro vás."}</p> : null}
         <ul className="adm-leads">
           {leads.map((l) => {
             const extra = JSON.parse(l.payload || "{}") as Record<string, string>;
@@ -44,7 +50,7 @@ export default async function Poptavky() {
                   </span>
                   <strong>{l.name}</strong>
                   <time className="tnum">{l.created_at.slice(0, 16)}</time>
-                  {owner && l.broker_name ? <span className="adm-hint">makléř {l.broker_name}</span> : null}
+                  {l.to_name ? <span className="adm-hint">zpráva pro: {l.to_name}</span> : owner && l.broker_name ? <span className="adm-hint">makléř {l.broker_name}</span> : null}
                 </div>
                 <div className="adm-lead-body">
                   {l.phone ? <a href={`tel:${l.phone}`} className="tnum">{l.phone}</a> : null}
@@ -54,6 +60,8 @@ export default async function Poptavky() {
                       {l.listing_title}
                     </Link>
                   ) : null}
+                  {extra.want ? <span>{extra.want}</span> : null}
+                  {extra.detail ? <span>Místo: {extra.detail}</span> : null}
                   {extra.address ? <span>Nemovitost: {extra.address}</span> : null}
                   {l.message ? <p>{l.message}</p> : null}
                 </div>
@@ -90,7 +98,7 @@ export default async function Poptavky() {
                 ))}
               </ul>
             ) : null}
-            {!dogs.length ? <p className="adm-empty">Zatím nikdo. Formulář je pod výsledky hledání v Nabídce a u rezervovaných nemovitostí.</p> : null}
+            {!dogs.length ? <p className="adm-empty">Zatím nikdo. Formulář „Buďte první“ je na úvodní stránce, v Nabídce a na stránkách Česká republika a Egypt.</p> : null}
             <ul className="adm-leads">
               {dogs.map(({ w, fresh }) => {
                 const mail = fresh.length ? digest(w, fresh) : null;

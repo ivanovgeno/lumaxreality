@@ -14,7 +14,7 @@ export const CATEGORIES = {
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
-export const COUNTRIES = { CZ: "Česko", EG: "Egypt" } as const;
+export const COUNTRIES = { CZ: "Česká republika", EG: "Egypt" } as const;
 export type Country = keyof typeof COUNTRIES;
 
 export const STATUSES = {

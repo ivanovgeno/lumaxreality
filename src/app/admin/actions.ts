@@ -30,6 +30,7 @@ import { isMode, type CommissionMode } from "@/lib/commission";
 import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
 import { syncAll, syncListing } from "@/lib/portals";
 import { getLead, setLeadHandled } from "@/lib/leads";
+import { isRegion } from "@/lib/regions";
 import { matterportId, matterportUrl } from "@/lib/media";
 import { removeFilesOf } from "@/lib/documents";
 import { CATEGORIES, FEATURES, PORTALS, STATUSES, type Feature, type PortalKey } from "@/lib/codebook";
@@ -130,6 +131,8 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
   const category = String(fd.get("category"));
   if (!title) return { error: "Chybí název inzerátu." };
   if (!city) return { error: "Chybí obec / město." };
+  const region = str(fd.get("region"));
+  if (region && !isRegion(region)) return { error: "Vyberte kraj ze seznamu." };
   if (!(category in CATEGORIES)) return { error: "Vyberte kategorii." };
   const status = String(fd.get("status"));
   const country = fd.get("country") === "EG" ? "EG" : "CZ";
@@ -154,6 +157,7 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
     offer: fd.get("offer") === "rent" ? "rent" : "sale",
     category: category as ListingInput["category"],
     country,
+    ...(country === "EG" ? { region: null } : fd.has("region") ? { region } : {}),
     city,
     district: str(fd.get("district")),
     street: str(fd.get("street")),
@@ -287,7 +291,7 @@ export async function leadHandledAction(fd: FormData) {
   const lead = getLead(Number(fd.get("id")));
   if (!lead) return;
   const listing = lead.listing_id ? getListing(lead.listing_id) : null;
-  if (!isOwner(me) && !(listing && listing.broker_id === me.id)) return;
+  if (!isOwner(me) && (lead.broker_id ?? listing?.broker_id) !== me.id) return;
   setLeadHandled(lead.id, fd.get("handled") === "1");
   revalidatePath("/admin/poptavky");
 }
@@ -561,6 +565,18 @@ export async function saveReelsAction(_p: WebState, fd: FormData): Promise<WebSt
   if (bad) return { error: `Tento odkaz neumíme přehrát: ${bad.url}. Vložte odkaz na reel z Instagramu, video z TikToku nebo YouTube Shorts, nebo video nahrajte.` };
   setContent("reels", rows.slice(0, 8));
   return webDone("Videa jsou uložená.");
+}
+
+export async function saveTeamPhotoAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { getContent, setContent } = await import("@/lib/content");
+  try {
+    const url = await photoFrom(fd, getContent("team").url);
+    setContent("team", { url });
+    return webDone(url ? "Fotka týmu je na webu." : "Uloženo. Bez fotky týmu web ukazuje fotku domu a logo.");
+  } catch (e) {
+    return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
 }
 
 export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<WebState> {

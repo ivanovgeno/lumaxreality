@@ -1,20 +1,35 @@
 "use server";
 
+import { after } from "next/server";
 import { addLead, type LeadKind } from "@/lib/leads";
 import { getListing } from "@/lib/listings";
-import { addWatchdog, cleanQuery, queryLike } from "@/lib/watchdogs";
+import { addWatchdog, cleanQuery, describeQuery } from "@/lib/watchdogs";
+import { memberByKey } from "@/lib/team";
+import { notifyLead, type LeadMail } from "@/lib/mail";
+import { CATEGORIES } from "@/lib/codebook";
+import { isRegion } from "@/lib/regions";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string> } | null;
+export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; done?: string } | null;
 
 const KINDS: LeadKind[] = ["sell", "contact", "enquiry", "estimate"];
+const HEADING = { sell: "Chce prodat", contact: "Zpráva z webu", enquiry: "Zájem o nemovitost", estimate: "Odhad ceny", buyer: "Hledá nemovitost" } as const;
+
+/** The enquiry is already saved, so a mail problem must never reach the visitor. */
+const notify = (l: LeadMail) =>
+  after(async () => {
+    try {
+      await notifyLead(l);
+    } catch (e) {
+      console.error("Poptávku se nepodařilo poslat e-mailem:", (e as Error).message);
+    }
+  });
 const EXTRA = ["address", "category", "offer", "area", "country"];
 
 export async function submitLead(_prev: FormState, fd: FormData): Promise<FormState> {
   const s = (k: string) => String(fd.get(k) ?? "").trim().slice(0, 4000);
   const fields = Object.fromEntries(["name", "phone", "email", "message", ...EXTRA].map((k) => [k, s(k)]));
-  if (fd.get("similar") === "on") fields.similar = "on"; // keeps the tick when the form comes back with an error
   if (s("website")) return { ok: true }; // honeypot
   const kind = (KINDS.includes(s("kind") as LeadKind) ? s("kind") : "contact") as LeadKind;
   if (!fields.name) return { error: "Vyplňte prosím jméno.", fields };
@@ -22,33 +37,52 @@ export async function submitLead(_prev: FormState, fd: FormData): Promise<FormSt
   if (fields.email && !EMAIL.test(fields.email))
     return { error: "E-mail nevypadá správně. Zkontrolujte ho prosím.", fields };
   if (fd.get("consent") !== "on") return { error: "Pro odeslání potřebujeme souhlas se zpracováním údajů.", fields };
-  const listingId = Number(s("listing_id")) || null;
-  const wantsSimilar = fd.get("similar") === "on";
-  if (wantsSimilar && !fields.email) return { error: "Podobné nabídky posíláme e-mailem. Vyplňte prosím e-mail.", fields };
+  const listingId = getListing(Number(s("listing_id")) || 0)?.id ?? null;
+  const to = s("to") ? memberByKey(s("to")) : null;
+  const lead = { kind, listing_id: listingId, name: fields.name, phone: fields.phone || null, email: fields.email || null, message: fields.message || null };
   addLead({
-    kind,
-    listing_id: listingId,
-    name: fields.name,
-    phone: fields.phone || null,
-    email: fields.email || null,
-    message: fields.message || null,
+    ...lead,
     payload: JSON.stringify(Object.fromEntries(EXTRA.filter((k) => fields[k]).map((k) => [k, fields[k]]))),
+    broker_id: to?.id ?? null,
+    to_name: to?.name ?? null,
   });
-  const listing = wantsSimilar && listingId ? getListing(listingId) : null;
-  if (listing) addWatchdog({ email: fields.email, name: fields.name, query: queryLike(listing), source: "reserved", listing_id: listing.id });
+  notify({ ...lead, heading: HEADING[kind], listingId, to, lines: fields.address ? [`Nemovitost: ${fields.address}`] : [] });
   return { ok: true };
 }
 
-/* ---------- hlídací pes: new listings matching a search, by e-mail ---------- */
+/* ---------- Buďte první: what the buyer looks for, where and for how much ---------- */
 
-export type WatchState = { ok?: boolean; error?: string; email?: string } | null;
+/** "4 500 000", "4.500.000", "4,5 mil" → number */
+function money(raw: string): number | null {
+  const m = raw.toLowerCase().replace(/[\s\u00a0]/g, "").match(/^(\d[\d.,]*)(mil|m|tis|t)?/);
+  if (!m) return null;
+  const n = m[2] ? Number(m[1].replace(",", ".")) * (m[2].startsWith("m") ? 1e6 : 1e3) : Number(m[1].replace(/[.,]/g, ""));
+  return Number.isFinite(n) && n > 0 && n < 1e10 ? Math.round(n) : null;
+}
 
-export async function subscribeWatchdog(_prev: WatchState, fd: FormData): Promise<WatchState> {
-  const email = String(fd.get("email") ?? "").trim().slice(0, 200);
-  if (String(fd.get("website") ?? "")) return { ok: true }; // honeypot
-  if (!EMAIL.test(email)) return { error: "Zadejte prosím platný e-mail.", email };
-  if (fd.get("consent") !== "on") return { error: "Potřebujeme souhlas se zasíláním nabídek.", email };
-  const raw = Object.fromEntries(new URLSearchParams(String(fd.get("query") ?? "")));
-  addWatchdog({ email, query: cleanQuery(raw), source: "search" });
-  return { ok: true };
+export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormState> {
+  const s = (k: string) => String(fd.get(k) ?? "").trim().slice(0, 300);
+  if (s("website")) return { ok: true, done: "Děkujeme" }; // honeypot
+  const fields = Object.fromEntries(["offer", "category", "place", "detail", "budget", "currency", "name", "email", "phone", "consent"].map((k) => [k, s(k)]));
+  if (!fields.name) return { error: "Vyplňte prosím jméno.", fields };
+  if (!EMAIL.test(fields.email)) return { error: "Nabídky posíláme e-mailem. Zadejte prosím platnou adresu.", fields };
+  const budget = fields.budget ? money(fields.budget) : null;
+  if (fields.budget && !budget) return { error: "Částku zadejte číslem, například 4 500 000.", fields };
+  if (fd.get("consent") !== "on") return { error: "Pro zasílání nabídek potřebujeme váš souhlas.", fields };
+  const [c, name = ""] = s("place").split(":");
+  const country = c === "EG" ? "EG" : "CZ";
+  const place = country === "CZ" ? (isRegion(name) ? `CZ:${name}` : "CZ") : name ? `EG:${name}` : "EG";
+  const query = cleanQuery({
+    country,
+    offer: country === "EG" ? undefined : fields.offer === "rent" ? "rent" : "sale", // Egypt is sale only
+    category: fields.category in CATEGORIES ? fields.category : undefined,
+    place,
+    price: budget ? `${fields.currency === "EUR" ? "EUR" : "CZK"}:${budget}` : undefined,
+  });
+  const want = describeQuery(query);
+  addWatchdog({ email: fields.email, name: fields.name, query, source: "search" });
+  const lead = { kind: "buyer" as const, listing_id: null, name: fields.name, phone: fields.phone || null, email: fields.email, message: null };
+  addLead({ ...lead, payload: JSON.stringify({ want, ...(fields.detail ? { detail: fields.detail } : {}) }) });
+  notify({ ...lead, heading: HEADING.buyer, lines: [`Hledá: ${want}`, ...(fields.detail ? [`Místo: ${fields.detail}`] : [])] });
+  return { ok: true, done: want };
 }

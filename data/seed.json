@@ -898,7 +898,13 @@
    "price": 16500,
    "currency": "CZK",
    "price_unit": "month",
-   "area_usable": 50
+   "area_usable": 50,
+   "images": [
+    "0092/600x450-scalecrop-ke/jaromer-z-ptaci-perspektivy.png.webp"
+   ],
+   "lat": 50.352745,
+   "lng": 15.913482,
+   "hide_street": 1
   },
   {
    "number": "R02",
@@ -908,7 +914,13 @@
    "city": "Náchod",
    "price": 2700000,
    "currency": "CZK",
-   "area_usable": 50
+   "area_usable": 50,
+   "images": [
+    "0048/600x450-scalecrop-ke/20250328-092053.jpg.webp"
+   ],
+   "lat": 50.412697,
+   "lng": 16.164037,
+   "hide_street": 1
   },
   {
    "number": "R03",
@@ -919,7 +931,13 @@
    "price": 8500,
    "currency": "CZK",
    "price_unit": "month",
-   "area_usable": 29
+   "area_usable": 29,
+   "images": [
+    "0087/600x450-scalecrop-ke/20251002-145826.jpg.webp"
+   ],
+   "lat": 50.336117,
+   "lng": 15.919502,
+   "hide_street": 1
   },
   {
    "number": "R04",
@@ -929,7 +947,13 @@
    "city": "Trstěnice",
    "price": 3990000,
    "currency": "CZK",
-   "area_usable": 70
+   "area_usable": 70,
+   "images": [
+    "0043/600x450-scalecrop-ke/1-4.png.jpg.webp"
+   ],
+   "lat": 49.790401,
+   "lng": 16.341801,
+   "hide_street": 1
   },
   {
    "number": "R05",
@@ -939,7 +963,13 @@
    "city": "Bystré",
    "price": 7490000,
    "currency": "CZK",
-   "area_usable": 120
+   "area_usable": 120,
+   "images": [
+    "0049/600x450-scalecrop-ke/navrh-bez-nazvu-82.png.webp"
+   ],
+   "lat": 50.319823,
+   "lng": 16.258498,
+   "hide_street": 1
   },
   {
    "number": "R06",
@@ -949,7 +979,13 @@
    "city": "Jaroměř",
    "price": 4200000,
    "currency": "CZK",
-   "area_usable": 74
+   "area_usable": 74,
+   "images": [
+    "0060/600x450-scalecrop-ke/dji-0703.jpg.webp"
+   ],
+   "lat": 50.345517,
+   "lng": 15.910468,
+   "hide_street": 1
   },
   {
    "number": "R07",
@@ -960,7 +996,13 @@
    "price": 12000,
    "currency": "CZK",
    "price_unit": "month",
-   "area_usable": 49
+   "area_usable": 49,
+   "images": [
+    "0050/600x450-scalecrop-ke/chatgpt-image-23.6.2026-17-50-15.png.jpg.webp"
+   ],
+   "lat": 50.410377,
+   "lng": 16.156169,
+   "hide_street": 1
   },
   {
    "number": "R08",
@@ -971,7 +1013,13 @@
    "price": 50000,
    "currency": "CZK",
    "price_unit": "month",
-   "area_usable": 250
+   "area_usable": 250,
+   "images": [
+    "0046/600x450-scalecrop-ke/dji-0999.jpg.webp"
+   ],
+   "lat": 50.213586,
+   "lng": 15.813676,
+   "hide_street": 1
   },
   {
    "number": "R09",
@@ -982,7 +1030,13 @@
    "price": 22000,
    "currency": "CZK",
    "price_unit": "month",
-   "area_usable": 64
+   "area_usable": 64,
+   "images": [
+    "0064/600x450-scalecrop-ke/20250305-134017.jpg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
   }
  ]
 }

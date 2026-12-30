@@ -12,8 +12,8 @@ type Props = {
   submitLabel?: string;
   withProperty?: boolean;
   doneText?: string;
-  /** reserved listing: the buyer can ask for similar offers by e-mail (a separate, unticked consent) */
-  offerSimilar?: boolean;
+  /** key of the team member the message is for */
+  to?: string;
 };
 
 export function LeadForm({
@@ -23,7 +23,7 @@ export function LeadForm({
   submitLabel = "Odeslat",
   withProperty = false,
   doneText = "Děkujeme, zprávu máme. Ozveme se vám co nejdříve.",
-  offerSimilar = false,
+  to,
 }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitLead, null);
   const f = state?.fields ?? {};
@@ -38,6 +38,7 @@ export function LeadForm({
   return (
     <form action={action} className="form" noValidate>
       <input type="hidden" name="kind" value={kind} />
+      {to ? <input type="hidden" name="to" value={to} /> : null}
       {listingId ? <input type="hidden" name="listing_id" value={listingId} /> : null}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
       <label className="field-l">
@@ -87,12 +88,6 @@ export function LeadForm({
         <span>Zpráva</span>
         <textarea name="message" defaultValue={f.message ?? defaultMessage} />
       </label>
-      {offerSimilar ? (
-        <label className="consent">
-          <input type="checkbox" name="similar" defaultChecked={f.similar === "on"} />
-          <span>Posílejte mi e-mailem i podobné nabídky. Odhlásit se můžete jedním kliknutím v každém e-mailu.</span>
-        </label>
-      ) : null}
       <label className="consent">
         <input type="checkbox" name="consent" />
         <span>

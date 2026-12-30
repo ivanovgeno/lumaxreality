@@ -10,8 +10,8 @@ export async function ListingCard({ l, priority = false, showCountry = true }: {
   const img = l.images[0];
   const guide = priceGuide(l, l.currency === "EUR" || l.country === "EG" ? await eurRate() : null, true);
   const area = mainArea(l);
-  return (
-    <Link href={`/nemovitost/${l.slug}`} className="card" data-reserved={l.status === "reserved" ? "true" : undefined}>
+  const body = (
+    <>
       <div className="card-media">
         {img ? (
           <img
@@ -59,6 +59,16 @@ export async function ListingCard({ l, priority = false, showCountry = true }: {
           ) : null}
         </div>
       </div>
+    </>
+  );
+  // a reserved listing stays visible, but does not open
+  return l.status === "reserved" ? (
+    <article className="card" data-reserved="true">
+      {body}
+    </article>
+  ) : (
+    <Link href={`/nemovitost/${l.slug}`} className="card">
+      {body}
     </Link>
   );
 }

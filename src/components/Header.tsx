@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONTACT, NAV } from "./site";
 import { IconClose, IconMenu, IconPhone } from "./icons";
 
@@ -18,7 +18,29 @@ export function Header() {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
-  useEffect(() => setOpen(false), [path]);
+  // the logo and the menu always land at the very top, also when the page is already open
+  const toTop = useRef(false);
+  const jump = () => window.scrollTo({ top: 0, behavior: "instant" });
+  const go = (href: string) => () => {
+    setOpen(false);
+    if (path === href) jump();
+    else toTop.current = true;
+  };
+  useEffect(() => {
+    if (!toTop.current) return;
+    toTop.current = false;
+    jump();
+    // once more after the router's own scrolling and the first paint of the new page
+    const id = requestAnimationFrame(jump);
+    return () => cancelAnimationFrame(id);
+  }, [path]);
+
+  // back/forward closes the menu too
+  const [shownPath, setShownPath] = useState(path);
+  if (shownPath !== path) {
+    setShownPath(path);
+    setOpen(false);
+  }
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -35,12 +57,12 @@ export function Header() {
       </a>
       <header className="topbar" data-scrolled={scrolled}>
         <div className="wrap topbar-in">
-          <Link href="/" className="brand" aria-label="LUMAX Reality, úvodní stránka">
+          <Link href="/" className="brand" onClick={go("/")} aria-label="LUMAX Reality, úvodní stránka">
             <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
           </Link>
           <nav className="nav" aria-label="Hlavní navigace">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={current(n.href)}>
+              <Link key={n.href} href={n.href} onClick={go(n.href)} aria-current={current(n.href)}>
                 {n.label}
               </Link>
             ))}
@@ -63,7 +85,7 @@ export function Header() {
       </header>
       <nav id="menu" className="drawer" data-open={open} aria-label="Menu" inert={!open}>
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={current(n.href)}>
+          <Link key={n.href} href={n.href} onClick={go(n.href)} aria-current={current(n.href)}>
             {n.label}
           </Link>
         ))}

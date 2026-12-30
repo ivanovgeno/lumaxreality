@@ -36,9 +36,6 @@ export default function JakProdavame() {
       <section className="page-hero page-hero-short">
         <img src="/photos/hero-cz.webp" alt="" />
         <div className="wrap">
-          <nav className="crumbs" aria-label="Drobečková navigace">
-            <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Jak prodáváme</span>
-          </nav>
           <h1>Jak prodáváme nemovitosti</h1>
           <p className="lede">
             Prodej nestojí na inzerátu, ale na přípravě. Nemovitost připravíme, nafotíme a natočíme vlastním týmem a ukážeme ji
@@ -58,8 +55,8 @@ export default function JakProdavame() {
               <h2 id="pribeh">{c.title}</h2>
               <span className="rule" aria-hidden="true" />
               {ref ? (
-                <Link href={`/nemovitost/${ref.slug}`} className="link-arrow">
-                  Zobrazit nemovitost <IconArrow />
+                <Link href={ref.status === "active" ? `/nemovitost/${ref.slug}` : "/realizovano"} className="link-arrow">
+                  {ref.status === "active" ? "Zobrazit nemovitost" : "Realizované obchody"} <IconArrow />
                 </Link>
               ) : null}
             </div>

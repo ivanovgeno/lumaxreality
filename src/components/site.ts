@@ -1,3 +1,6 @@
+/** The office claim: hero, footer and the page title. */
+export const CLAIM = "Maximum pro váš domov";
+
 export const CONTACT = {
   company: "LUMAX REALITY s.r.o.",
   person: "Maxmilian Dlabola",
@@ -16,11 +19,13 @@ export const CONTACT = {
   blog: "https://www.black-reality.cz/",
 };
 
+/** People shown on the web who have no account in the administration yet. Once an account with the same name exists, it takes over. */
+export const PEOPLE: { key: string; name: string; title: string }[] = [{ key: "daniel-krc", name: "Daniel Krč", title: "jednatel" }];
+
 export const NAV = [
   { href: "/nabidka", label: "Nabídka" },
-  { href: "/egypt", label: "Egypt" },
   { href: "/chci-prodat", label: "Chci prodat" },
   { href: "/sluzby", label: "Služby" },
   { href: "/realizovano", label: "Realizováno" },
-  { href: "/kontakt", label: "Kontakt" },
+  { href: "/o-nas", label: "O nás" },
 ];

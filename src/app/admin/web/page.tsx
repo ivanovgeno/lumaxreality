@@ -4,7 +4,7 @@ import { requireOwner } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { findListings } from "@/lib/listings";
 import { AdminNav } from "../AdminNav";
-import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm } from "./WebForms";
+import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, TeamPhotoForm } from "./WebForms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Obsah webu · Administrace", robots: { index: false } };
@@ -23,7 +23,9 @@ export default async function WebContent() {
   const reels = getContent("reels");
   const mortgage = getContent("mortgage");
   const kase = getContent("case");
+  const team = getContent("team");
   const status = [
+    ["Fotka týmu", team.url ? "nahraná" : null, "#tym"],
     ["Recenze", reviews.items.length || reviews.rating ? cz(reviews.items.length, "recenze", "recenze", "recenzí") : null, "#recenze"],
     ["Čísla", stats.length ? cz(stats.length, "číslo", "čísla", "čísel") : null, "#cisla"],
     ["Videa", reels.length ? cz(reels.length, "video", "videa", "videí") : null, "#videa"],
@@ -47,6 +49,7 @@ export default async function WebContent() {
           ))}
         </nav>
         <div className="adm-editor">
+          <TeamPhotoForm initial={team} />
           <ReviewsForm initial={reviews} />
           <StatsForm initial={stats} sold={sold.length} />
           <ReelsForm initial={reels} />

@@ -122,8 +122,8 @@ export default async function Admin({ searchParams }: { searchParams: Sp }) {
             ))}
           </select>
           <select className="input" name="zeme" defaultValue={sp.zeme ?? ""} aria-label="Země">
-            <option value="">Česko i Egypt</option>
-            <option value="CZ">Česko</option>
+            <option value="">Všechny země</option>
+            <option value="CZ">Česká republika</option>
             <option value="EG">Egypt</option>
           </select>
           {owner ? (

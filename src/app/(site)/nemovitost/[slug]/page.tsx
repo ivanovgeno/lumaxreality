@@ -3,20 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findListings, getListingBySlug, type Listing } from "@/lib/listings";
 import { priceGuide, formatArea, formatPrice, kindLabel, mainArea, place } from "@/lib/format";
+import { regionOf } from "@/lib/regions";
 import { eurRate } from "@/lib/rates";
 import {
   CONDITIONS,
   CONSTRUCTIONS,
-  COUNTRIES,
   FEATURES,
   FURNISHED,
   OWNERSHIPS,
-  STATUSES, VISIBLE_STATUSES } from "@/lib/codebook";
+  VISIBLE_STATUSES } from "@/lib/codebook";
 import { Gallery } from "@/components/Gallery";
 import { TourViewer } from "@/components/TourViewer";
 import { isPdf, matterportEmbed, matterportId, videoSource } from "@/lib/media";
 import { getUser } from "@/lib/users";
 import { LeadForm } from "@/components/LeadForm";
+import { BuyerSection } from "@/components/BuyerSection";
 import { ListingCard } from "@/components/ListingCard";
 import { IconCheck, IconCube, IconMail, IconPhone, IconPin, IconPlay } from "@/components/icons";
 import { LocationMap } from "@/components/LocationMap";
@@ -28,12 +29,13 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
-// whitelist: a new internal status (odloženo, storno…) must never open a public page
+// only a free listing opens; reserved and realised ones get a short notice, internal statuses (odloženo, storno…) a 404
 const visible = (l: Listing | null) => l && VISIBLE_STATUSES.includes(l.status);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const l = getListingBySlug((await params).slug);
   if (!visible(l)) return { title: "Nemovitost nenalezena" };
+  if (l!.status !== "active") return { title: l!.status === "sold" ? "Realizovaná nemovitost" : "Rezervovaná nemovitost", robots: { index: false } };
   return {
     title: l!.title,
     description: `${formatPrice(l!)} · ${place(l!)}. ${l!.description.slice(0, 140)}`,
@@ -45,11 +47,32 @@ const CATEGORY_ONE = { flat: "Byt", house: "Rodinný dům", land: "Pozemek", com
 
 const label = (map: Record<string, string>, v: string | null) => (v ? (map[v] ?? v) : null);
 
+/** An old link to a listing that is no longer free: nothing about the property, only the way on. */
+function Unavailable({ l }: { l: Listing }) {
+  const reserved = l.status === "reserved";
+  return (
+    <>
+      <div className="wrap">
+        <header className="page-head">
+          <h1>{reserved ? "Tato nemovitost je rezervovaná" : l.offer === "rent" ? "Tuto nemovitost jsme už pronajali" : "Tuto nemovitost jsme už prodali"}</h1>
+          <p className="lede">Podívejte se na volné nabídky, nebo nám napište, co hledáte. Ozveme se, jakmile se objeví podobná.</p>
+          <div className="cta-row" style={{ marginTop: "var(--s-5)" }}>
+            <Link href={l.country === "EG" ? "/egypt?dostupnost=volne#nabidka-egypt" : "/cesko?dostupnost=volne#nabidka-cesko"} className="btn btn-gold">
+              Zobrazit volné nabídky
+            </Link>
+          </div>
+        </header>
+      </div>
+      <BuyerSection place={l.country === "EG" ? `EG:${l.district || l.city}` : regionOf(l) ? `CZ:${regionOf(l)}` : "CZ"} offer={l.offer} category={l.category} />
+    </>
+  );
+}
+
 export default async function Detail({ params }: Params) {
   const l = getListingBySlug((await params).slug);
   if (!visible(l)) notFound();
   const x = l!;
-  const sold = x.status === "sold";
+  if (x.status !== "active") return <Unavailable l={x} />;
   const rate = x.currency === "EUR" || x.country === "EG" ? await eurRate() : null;
   const guide = priceGuide(x, rate);
   const video = videoSource(x.video_url);
@@ -60,7 +83,7 @@ export default async function Detail({ params }: Params) {
   // mortgage: Czech sale with a public total price, once the office has set the rate
   const m = getContent("mortgage");
   const mortgage =
-    !sold && x.country === "CZ" && x.offer === "sale" && x.currency === "CZK" && x.price_unit === "total" && x.price && !x.price_hidden && m.rate
+    x.country === "CZ" && x.offer === "sale" && x.currency === "CZK" && x.price_unit === "total" && x.price && !x.price_hidden && m.rate
       ? { ...m, rate: m.rate, price: x.price }
       : null;
   const jumps = [
@@ -93,7 +116,7 @@ export default async function Detail({ params }: Params) {
     ["Lokalita", x.country === "EG" ? (x.district ?? x.city) : x.city],
   ];
 
-  const similar = findListings({ country: x.country, limit: 5 })
+  const similar = findListings({ country: x.country, statuses: ["active"], limit: 5 })
     .filter((s) => s.id !== x.id)
     .slice(0, 4);
 
@@ -111,14 +134,8 @@ export default async function Detail({ params }: Params) {
   return (
     <>
       <div className="wrap" style={{ paddingTop: "var(--s-5)" }}>
-        <nav className="crumbs" aria-label="Drobečková navigace">
-          <Link href="/">Úvod</Link> <span aria-hidden="true">/</span>
-          <Link href={x.country === "EG" ? "/egypt" : "/nabidka?country=CZ"}>{COUNTRIES[x.country]}</Link>
-          <span aria-hidden="true">/</span> <span>{x.number}</span>
-        </nav>
         <div className="gallery-wrap">
           <Gallery images={x.images} title={x.title} />
-          {x.status === "reserved" ? <span className="reserved-band">Rezervováno</span> : null}
           {ownVideo || video || x.tour_url ? (
             <div className="gallery-media">
               {ownVideo || video ? (
@@ -138,17 +155,6 @@ export default async function Detail({ params }: Params) {
 
       <div className="wrap detail">
         <article>
-          {x.status === "reserved" ? (
-            <div className="status-banner" role="status">
-              <strong>Rezervováno</strong>
-              <p>Na tuto nemovitost je podepsaná rezervace. Pokud by obchod nebyl dokončen, ozveme se vám jako prvním: stačí nechat kontakt.</p>
-            </div>
-          ) : sold ? (
-            <div className="status-banner" data-kind="sold" role="status">
-              <strong>Realizováno</strong>
-              <p>{x.offer === "rent" ? "Tuto nemovitost jsme už pronajali." : "Tuto nemovitost jsme už prodali."} Podívejte se na aktuální nabídku.</p>
-            </div>
-          ) : null}
           {x.country === "EG" && x.cz_seller ? <p className="cz-seller">Přímo od českého prodávajícího</p> : null}
           <h1>{x.title}</h1>
           <p className="where">
@@ -290,7 +296,7 @@ export default async function Detail({ params }: Params) {
 
         <aside className="aside">
           <div className="price-box">
-            <div className="label">{sold ? STATUSES.sold : x.status === "reserved" ? "Rezervováno" : "Cena"}</div>
+            <div className="label">Cena</div>
             <div className="price tnum">{formatPrice(x)}</div>
             {guide ? (
               <div className="price-eur">
@@ -310,58 +316,43 @@ export default async function Detail({ params }: Params) {
             ) : null}
             <div className="num tnum">Číslo zakázky {x.number}</div>
           </div>
-          {!sold ? (
-            <div className="form-card" id="poptavka">
-              <h3>{x.status === "reserved" ? "Chci být první v pořadí" : "Mám zájem o prohlídku"}</h3>
-              <div className="agent">
-                {broker?.photo_url ? <img src={broker.photo_url} alt="" /> : null}
-                <div>
-                  <strong>{x.broker_name}</strong>
-                  <span>{broker?.title ?? "realitní makléř"}</span>
-                  <a className="tnum" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
-                    {x.broker_phone}
-                  </a>
-                  {broker?.languages ? <span>Mluví: {broker.languages}</span> : null}
-                </div>
+          <div className="form-card" id="poptavka">
+            <h3>Mám zájem o prohlídku</h3>
+            <div className="agent">
+              {broker?.photo_url ? <img src={broker.photo_url} alt="" /> : null}
+              <div>
+                <strong>{x.broker_name}</strong>
+                <span>{broker?.title ?? "realitní makléř"}</span>
+                <a className="tnum" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
+                  {x.broker_phone}
+                </a>
+                {broker?.languages ? <span>Mluví: {broker.languages}</span> : null}
               </div>
-              <LeadForm
-                kind="enquiry"
-                listingId={x.id}
-                defaultMessage={x.status === "reserved" ? `Dobrý den, nemovitost č. ${x.number} je rezervovaná. Pokud by se uvolnila, mám zájem.` : `Dobrý den, mám zájem o nemovitost č. ${x.number}. Prosím o více informací.`}
-                submitLabel="Odeslat poptávku"
-                offerSimilar={x.status === "reserved"}
-              />
             </div>
-          ) : (
-            <div className="broker">
-              <div className="name">Chcete prodat podobnou nemovitost?</div>
-              <a className="row tnum" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
-                <IconPhone /> {x.broker_phone}
-              </a>
-              <a className="row" href={`mailto:${x.broker_email}`}>
-                <IconMail /> {x.broker_email}
-              </a>
-            </div>
-          )}
+            <LeadForm
+              kind="enquiry"
+              listingId={x.id}
+              defaultMessage={`Dobrý den, mám zájem o nemovitost č. ${x.number}. Prosím o více informací.`}
+              submitLabel="Odeslat poptávku"
+            />
+          </div>
         </aside>
       </div>
 
-      {!sold ? (
-        <div className="mobile-cta">
-          <a className="btn btn-line" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
-            <IconPhone /> Zavolat
-          </a>
-          <a className="btn btn-gold" href="#poptavka">
-            {x.status === "reserved" ? "Chci být první" : "Mám zájem"}
-          </a>
-        </div>
-      ) : null}
+      <div className="mobile-cta">
+        <a className="btn btn-line" href={`tel:${x.broker_phone.replace(/\s/g, "")}`}>
+          <IconPhone /> Zavolat
+        </a>
+        <a className="btn btn-gold" href="#poptavka">
+          Mám zájem
+        </a>
+      </div>
 
       {similar.length ? (
         <section className="section-tight" aria-labelledby="podobne" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
-              <h2 id="podobne">Další nabídky {x.country === "EG" ? "v Egyptě" : "v Česku"}</h2>
+              <h2 id="podobne">Další nabídky {x.country === "EG" ? "v Egyptě" : "v České republice"}</h2>
               <span className="rule" aria-hidden="true" />
             </div>
             <div className="cards">

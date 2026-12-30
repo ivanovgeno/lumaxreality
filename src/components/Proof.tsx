@@ -61,7 +61,6 @@ export function ReviewsSection({ id = "recenze" }: { id?: string }) {
                 <blockquote>{x.text}</blockquote>
                 <footer>
                   <strong>{x.author}</strong>
-                  {x.date ? <span>{x.date}</span> : null}
                 </footer>
               </li>
             ))}

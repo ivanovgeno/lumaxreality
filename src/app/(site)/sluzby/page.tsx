@@ -3,36 +3,61 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Služby",
-  description: "Prodej a pronájem nemovitostí, odhad ceny, foto a video, home staging, právní servis a financování. Česko i Egypt.",
+  description:
+    "Prodej, pronájem a výkup nemovitostí, odhad ceny, smluvní dokumentace, příprava a focení, inzerce na více než 30 portálech a financování.",
 };
 
-const GROUPS = [
+type Service = { h: string; lead: string; text: string; points?: [string, string][]; link?: { href: string; label: string } };
+
+const SERVICES: Service[] = [
   {
-    h: "Prodej a pronájem",
-    items: [
-      ["Odhad tržní ceny", "Podle skutečně prodaných nemovitostí v okolí, ne podle přání."],
-      ["Kompletní realitní servis", "Od první schůzky přes prohlídky a vyjednávání až po předání."],
-      ["Pronájem a výběr nájemníka", "Prověření zájemců, nájemní smlouva, předávací protokol."],
-    ],
+    h: "Prodej nemovitosti",
+    lead: "Postaráme se o vše od první schůzky přes inzerci a osobní prohlídky až po podpis smluv a zaplacení kupní ceny.",
+    text: "Obvyklou cenu ve vaší lokalitě zjistíme z cenových map a najdeme přednosti, které mohou cenu zvýšit. Nemovitost nabídneme i investorům, se kterými spolupracujeme, a pokud to dává smysl, zajistíme prodej v aukci.",
+    link: { href: "/chci-prodat", label: "Chci prodat" },
   },
   {
-    h: "Marketing nemovitosti",
-    items: [
-      ["Fotografie a video", "Vlastní tým, profesionální technika, upravené fotografie."],
-      ["Dron", "Letecké záběry domu, pozemku i okolí."],
-      ["Home staging", "Úprava interiéru, aby nemovitost na fotkách i při prohlídce vypadala co nejlépe."],
-      ["Půdorysy a virtuální prohlídka", "Aby zájemce věděl, co ho čeká, ještě než přijede."],
-      ["Sociální sítě", "Reels a kampaně na Instagramu a Facebooku, které natáčíme sami."],
-      ["Portály", "Sreality, iDNES Reality a další, s jedním zadáním z naší administrace."],
-    ],
+    h: "Pronájem nemovitosti",
+    lead: "Zájemce o pronájem osobně prověříme, abyste měli větší jistotu včasného placení i slušného zacházení s nemovitostí.",
+    text: "Na jednu nabídku se často ozve spousta lidí a prohlídek může být nespočet. Vybereme za vás vhodné zájemce, zorganizujeme prohlídky a připravíme smlouvy k podpisu.",
   },
   {
-    h: "Právo a financování",
-    items: [
-      ["Právní servis", "Kupní smlouvy, úschova a návrh na vklad přes ověřené advokáty."],
-      ["Hypotéky", "Spolupráce s hypotečními poradci pro kupující i pro vás."],
-      ["Egypt", "Prověření developera a smlouvy, koupě v EUR, vše vysvětlené česky."],
+    h: "Smlouvy a právní služby",
+    lead: "Dobře připravená smlouva je základ každého obchodu. Proto na ní spolupracujeme s advokáty.",
+    text: "Připravíme smlouvy zprostředkovatelské, rezervační i kupní a předávací protokoly. Pomůžeme i tehdy, když s námi nemovitost neprodáváte ani nekupujete.",
+  },
+  {
+    h: "Příprava nemovitosti",
+    lead: "Přijít s fotoaparátem a udělat pár fotek dnes nestačí. Nemovitost připravíme tak, aby se prodala za co nejlepší cenu.",
+    text: "",
+    points: [
+      ["Vystěhování", "Podle potřeby zajistíme kompletní vystěhování."],
+      ["Home staging", "Před focením nemovitost uklidíme a zařídíme tak, aby vynikla."],
+      ["Profesionální fotografie", "Nafotíme ji v nejlepší kvalitě a z úhlů, které prodávají."],
+      ["Video a virtuální prohlídka", "Natočíme video nebo připravíme 3D prohlídku v systému Matterport."],
     ],
+    link: { href: "/jak-prodavame", label: "Jak prodáváme" },
+  },
+  {
+    h: "Inzerce",
+    lead: "Inzerujeme na více než 30 realitních serverech včetně Sreality a Reality iDNES. Samotný inzerát ale nestačí.",
+    text: "Nemovitost dostane vlastní webovou stránku s adresou, kterou můžete sami sdílet třeba na Facebooku. Informaci o ní pošleme i investorům z našich kontaktů.",
+  },
+  {
+    h: "Financování",
+    lead: "Našli jste vysněné bydlení, ale stojí víc, než máte naspořeno? Pomůžeme s financováním, například hypotékou.",
+    text: "Spolupracujeme s finančními poradci, kteří sledují aktuální situaci na trhu a představí vám dostupné možnosti.",
+  },
+  {
+    h: "Odhad nemovitosti",
+    lead: "Cenu posoudíme podle znalosti místního trhu, aktuálních trendů a poptávky.",
+    text: "Dostanete realistický odhad, díky kterému nemovitost nenadhodnotíte ani nepodhodnotíte.",
+    link: { href: "/chci-prodat#odhad", label: "Odhad ceny zdarma" },
+  },
+  {
+    h: "Výkup nemovitostí",
+    lead: "Spolupracujeme s investory, kteří nemovitosti vykupují a pomáhají řešit exekuce a insolvence.",
+    text: "Pokud jste se dostali do tíživé situace, ozvěte se nám. Projdeme s vámi, jaké máte možnosti.",
   },
 ];
 
@@ -40,32 +65,42 @@ export default function Sluzby() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <nav className="crumbs" aria-label="Drobečková navigace">
-          <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Služby</span>
-        </nav>
-        <h1>Co pro vás uděláme</h1>
-        <p className="lede">Všechno, co prodej nebo koupě nemovitosti potřebuje, pod jednou střechou a s jedním makléřem.</p>
+        <h1>Služby</h1>
+        <p className="lede">
+          Kromě prodeje a pronájmu vám pomůžeme se vším, co je při prodeji nebo koupi nemovitosti potřeba.
+        </p>
       </header>
       <div className="section" style={{ paddingTop: "var(--s-5)" }}>
-        {GROUPS.map((g) => (
-          <section key={g.h} className="svc-group" aria-labelledby={g.h}>
-            <h2 id={g.h}>{g.h}</h2>
-            <dl>
-              {g.items.map(([t, d]) => (
-                <div key={t}>
-                  <dt>{t}</dt>
-                  <dd>{d}</dd>
-                </div>
-              ))}
-            </dl>
+        {SERVICES.map((s) => (
+          <section key={s.h} className="svc-group svc-row">
+            <h2>{s.h}</h2>
+            <div>
+              <p className="svc-lead">{s.lead}</p>
+              {s.text ? <p>{s.text}</p> : null}
+              {s.points ? (
+                <dl>
+                  {s.points.map(([t, d]) => (
+                    <div key={t}>
+                      <dt>{t}</dt>
+                      <dd>{d}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {s.link ? (
+                <Link href={s.link.href} className="link-arrow">
+                  {s.link.label}
+                </Link>
+              ) : null}
+            </div>
           </section>
         ))}
         <div className="cta-row">
           <Link href="/chci-prodat" className="btn btn-gold">
             Chci prodat nemovitost
           </Link>
-          <Link href="/kontakt" className="btn btn-line">
-            Kontakt
+          <Link href="/o-nas#tym" className="btn btn-line">
+            Napsat makléři
           </Link>
         </div>
       </div>

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { cities, countListings, findListings } from "@/lib/listings";
+import { countListings, findListings, places, type PlaceCount } from "@/lib/listings";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
-import { CONTACT } from "@/components/site";
+import { BuyerSection } from "@/components/BuyerSection";
+import { getContent } from "@/lib/content";
+import { isDirector, team } from "@/lib/team";
 import { IconArrow, IconCheck, IconMail, IconPhone, IconPin } from "@/components/icons";
 import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
 
@@ -20,6 +22,20 @@ const SERVICES = [
   "Financování s hypotečními poradci",
 ];
 
+function Places({ path, id, country, items }: { path: string; id: string; country: "CZ" | "EG"; items: PlaceCount[] }) {
+  return (
+    <ul className="place-list">
+      {items.map((p) => (
+        <li key={p.name}>
+          <Link href={`${path}?place=${encodeURIComponent(`${country}:${p.name}`)}#${id}`}>
+            {p.name} <span className="tnum">{p.count}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Home() {
   const cz = countListings({ country: "CZ" });
   const eg = countListings({ country: "EG" });
@@ -27,29 +43,38 @@ export default function Home() {
   const czNew = findListings({ country: "CZ", limit: 4 });
   const egNew = findListings({ country: "EG", limit: 4 });
   const newest = [czNew.slice(0, 2), egNew.slice(0, 2), czNew.slice(2, 4), egNew.slice(2, 4)].flat();
-  const czPlaces = cities("CZ");
-  const egPlaces = cities("EG");
+  const czPlaces = places("CZ");
+  const egPlaces = places("EG");
+
+  const teamPhoto = getContent("team").url;
+  const leaders = team().filter(isDirector);
 
   return (
     <>
       <section className="hero" aria-label="Dva trhy, jedna kancelář">
-        <Link href="/nabidka?country=CZ" className="market market-cz">
+        <Link href="/cesko" className="market market-cz">
           <img src="/photos/hero-cz.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />
           <span className="market-label">
-            <IconPin />
-            Česko <span className="count tnum">{cz} {pluralOffers(cz)}</span>
+            <span className="market-name">
+              <IconPin />
+              Česká republika
+            </span>
+            <span className="count tnum">{cz} {pluralOffers(cz)}</span>
           </span>
         </Link>
         <Link href="/egypt" className="market market-eg">
           <img src="/photos/hero-eg.webp" alt="Vila s osvětleným bazénem v Sahl Hasheesh večer" fetchPriority="high" />
           <span className="market-label">
-            <IconPin />
-            Egypt <span className="count tnum">{eg} {pluralOffers(eg)}</span>
+            <span className="market-name">
+              <IconPin />
+              Egypt
+            </span>
+            <span className="count tnum">{eg} {pluralOffers(eg)}</span>
           </span>
         </Link>
         <div className="hero-center">
           <h1>
-            Reality <em>bez stresu</em>
+            Maximum <em>pro váš domov</em>
           </h1>
           <SearchBar czPlaces={czPlaces} egPlaces={egPlaces} id="hero" />
         </div>
@@ -72,6 +97,8 @@ export default function Home() {
         </div>
       </section>
 
+      <BuyerSection place="CZ" />
+
       <section className="section-tight" aria-labelledby="trhy">
         <div className="wrap">
           <div className="section-head">
@@ -79,36 +106,26 @@ export default function Home() {
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="split">
-            <Link href="/nabidka?country=CZ" className="split-tile">
+            <div className="split-tile">
               <img src="/photos/cesko.webp" alt="" loading="lazy" />
-              <h3>Východní Čechy</h3>
-              <p>
-                Jaroměř, Dvůr Králové nad Labem, Hradec Králové, Náchod, Trutnov a okolí. Rodinné domy, byty, pozemky i
-                komerční prostory, které osobně známe.
-              </p>
-              <div className="facts tnum">
-                <span>{cz} {pluralOffers(cz)}</span>
-                <span>Ceny v Kč</span>
-              </div>
-              <span className="link-arrow">
-                Nabídka v Česku <IconArrow />
-              </span>
-            </Link>
-            <Link href="/egypt" className="split-tile">
+              <h3>
+                <Link href="/cesko">Česká republika</Link>
+              </h3>
+              <Places path="/cesko" id="nabidka-cesko" country="CZ" items={czPlaces} />
+              <Link href="/cesko" className="link-arrow">
+                Nabídka v České republice <IconArrow />
+              </Link>
+            </div>
+            <div className="split-tile">
               <img src="/photos/egypt.webp" alt="" loading="lazy" />
-              <h3>Egypt, Rudé moře</h3>
-              <p>
-                Hurghada, Sahl Hasheesh a El Gouna. Apartmány a vily u moře s celým procesem koupe vysvětleným česky, od
-                výběru po převod.
-              </p>
-              <div className="facts tnum">
-                <span>{eg} {pluralOffers(eg)}</span>
-                <span>Ceny v €</span>
-              </div>
-              <span className="link-arrow">
+              <h3>
+                <Link href="/egypt">Egypt</Link>
+              </h3>
+              <Places path="/egypt" id="nabidka-egypt" country="EG" items={egPlaces} />
+              <Link href="/egypt" className="link-arrow">
                 Nabídka v Egyptě <IconArrow />
-              </span>
-            </Link>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -121,7 +138,7 @@ export default function Home() {
             </h2>
             <p className="lede">
               Od prvního setkání po předání klíčů. Nemovitost připravíme, nafotíme a natočíme vlastním týmem, naceníme ji
-              podle skutečného trhu a vedeme celý obchod až k podpisu.
+              podle skutečného trhu a vedeme celý obchod až k podpisu. Spolupracujeme s PPS advokáti Hradec Králové a iv Production.
             </p>
             <div className="actions">
               <Link href="/chci-prodat" className="btn btn-gold">
@@ -150,9 +167,13 @@ export default function Home() {
 
       <section className="section about-x" aria-labelledby="o-nas">
         <div className="wrap">
-          {/* whole-team photo goes here; until it exists the frame shows the logo */}
-          <figure className="team-photo" data-empty="true">
-            <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} loading="lazy" />
+          {/* the team photo from Administrace → Web; until it exists the frame shows the logo */}
+          <figure className="team-photo" data-empty={teamPhoto ? undefined : "true"}>
+            {teamPhoto ? (
+              <img src={teamPhoto} alt="Tým LUMAX Reality" loading="lazy" />
+            ) : (
+              <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} loading="lazy" />
+            )}
             <figcaption>Tým LUMAX Reality</figcaption>
           </figure>
 
@@ -210,23 +231,31 @@ export default function Home() {
           </ul>
 
           <div className="about-foot">
-            <div className="areas" aria-label="Lokality">
-              {["Jaroměř", "Dvůr Králové n. L.", "Hradec Králové", "Náchod", "Trutnov", "Hurghada", "Sahl Hasheesh", "El Gouna"].map((a) => (
-                <span key={a}>{a}</span>
+            <ul className="leaders">
+              {leaders.map((m) => (
+                <li key={m.key}>
+                  <strong>{m.name}</strong>
+                  <span>{m.title}</span>
+                  {m.phone ? (
+                    <a className="tnum" href={`tel:${m.phone.replace(/\s/g, "")}`}>
+                      <IconPhone /> {m.phone}
+                    </a>
+                  ) : null}
+                  {m.email ? (
+                    <a href={`mailto:${m.email}`}>
+                      <IconMail /> {m.email}
+                    </a>
+                  ) : (
+                    <Link href="/o-nas#tym">
+                      <IconMail /> Napsat zprávu
+                    </Link>
+                  )}
+                </li>
               ))}
-            </div>
-            <div className="about-contact">
-              <div>
-                <strong>{CONTACT.person}</strong>
-                <span>{CONTACT.role}</span>
-              </div>
-              <a className="tnum" href={CONTACT.phoneHref}>
-                <IconPhone /> {CONTACT.phone}
-              </a>
-              <a href={`mailto:${CONTACT.email}`}>
-                <IconMail /> {CONTACT.email}
-              </a>
-            </div>
+            </ul>
+            <Link href="/o-nas" className="link-arrow">
+              Více o nás <IconArrow />
+            </Link>
           </div>
         </div>
       </section>

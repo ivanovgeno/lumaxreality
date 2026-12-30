@@ -1,21 +1,25 @@
 import type { ListingFilter } from "./listings";
 import { CATEGORIES, type Category, type Country } from "./codebook";
+import { isRegion } from "./regions";
 
 export type RawParams = Record<string, string | string[] | undefined>;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
-/** URL → listing filter. place = "CZ" | "EG" | "CZ:Jaroměř"; price = "CZK:4000000". */
+/** URL → listing filter. place = "CZ" | "EG" | "CZ:Královéhradecký kraj" | "CZ:Jaroměř" | "EG:Sahl Hasheesh"; price = "CZK:4000000". */
 export function parseSearch(sp: RawParams) {
   const offer = one(sp.offer) === "rent" ? "rent" : one(sp.offer) === "sale" ? "sale" : undefined;
   const category = one(sp.category) && one(sp.category)! in CATEGORIES ? (one(sp.category) as Category) : undefined;
   let country = one(sp.country) === "CZ" || one(sp.country) === "EG" ? (one(sp.country) as Country) : undefined;
   let city: string | undefined;
+  let region: string | undefined;
   const place = one(sp.place);
   if (place) {
     const [c, ...rest] = place.split(":");
     if (c === "CZ" || c === "EG") country = c;
-    if (rest.length) city = rest.join(":");
+    const name = rest.join(":");
+    if (c === "CZ" && isRegion(name)) region = name;
+    else if (name) city = name;
   }
   let priceMax: number | undefined;
   let priceMin: number | undefined;
@@ -38,7 +42,7 @@ export function parseSearch(sp: RawParams) {
   // availability: everything on offer, only free, or only reserved
   const dostupnost = one(sp.dostupnost) === "volne" || one(sp.dostupnost) === "rezervovane" ? one(sp.dostupnost) : undefined;
   const statuses: ListingFilter["statuses"] = dostupnost === "volne" ? ["active"] : dostupnost === "rezervovane" ? ["reserved"] : undefined;
-  const filter: ListingFilter = { offer, category, country, city, priceMax, priceMin, priceCurrency, sort, q, statuses };
+  const filter: ListingFilter = { offer, category, country, city, region, priceMax, priceMin, priceCurrency, sort, q, statuses };
   return { filter, values: { offer, category, place, price, sort, country, q, dostupnost } };
 }
 

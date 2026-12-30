@@ -115,7 +115,7 @@ function migrate(db: DatabaseSync) {
 
   CREATE TABLE IF NOT EXISTS leads (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind        TEXT NOT NULL,                  -- sell | contact | enquiry | estimate
+    kind        TEXT NOT NULL,                  -- sell | contact | enquiry | estimate | buyer
     listing_id  INTEGER REFERENCES listings(id) ON DELETE SET NULL,
     name        TEXT NOT NULL,
     phone       TEXT,
@@ -292,6 +292,8 @@ function migrate(db: DatabaseSync) {
     at         TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `);
+  add("leads", "broker_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL"); // written to this person directly from the team list
+  add("leads", "to_name", "TEXT"); // who the visitor wrote to, also when the person has no account
   add("costs", "batch", "TEXT");
   add("costs", "vat_rate", "INTEGER NOT NULL DEFAULT 0"); // 21 | 12 | 0
   add("costs", "vat", "INTEGER NOT NULL DEFAULT 0"); // VAT in CZK; amount stays the base without VAT

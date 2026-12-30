@@ -20,7 +20,7 @@ const site = process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "LUMAX Reality — Reality bez stresu", template: "%s | LUMAX Reality" },
+  title: { default: "LUMAX Reality — Maximum pro váš domov", template: "%s | LUMAX Reality" },
   description:
     "Realitní kancelář LUMAX Reality: prodej a pronájem nemovitostí v Královéhradeckém kraji a v Egyptě (Hurghada, Sahl Hasheesh). Profesionální foto, video a kompletní servis od prvního setkání po předání.",
   openGraph: { type: "website", locale: "cs_CZ", siteName: "LUMAX Reality" },
@@ -32,7 +32,7 @@ export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" className={`${montserrat.variable} ${playfair.variable}`}>
+    <html lang="cs" data-scroll-behavior="smooth" className={`${montserrat.variable} ${playfair.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -332,9 +332,19 @@ export default async function EditListing({
               </div>
               <div className="adm-card">
                 <h2>Na webu</h2>
-                <Link className="link-arrow" href={`/nemovitost/${l.slug}`} target="_blank">
-                  Otevřít inzerát <IconExternal />
-                </Link>
+                {l.status === "active" ? (
+                  <Link className="link-arrow" href={`/nemovitost/${l.slug}`} target="_blank">
+                    Otevřít inzerát <IconExternal />
+                  </Link>
+                ) : (
+                  <p className="adm-hint">
+                    {l.status === "reserved"
+                      ? "Rezervovaná nemovitost je v nabídce vidět, ale inzerát se návštěvníkům neotevře."
+                      : l.status === "sold"
+                        ? "Nemovitost je na stránce Realizováno i na mapě, bez ceny a bez detailu."
+                        : "Nemovitost teď na webu není."}
+                  </p>
+                )}
               </div>
               <div className="adm-card">
                 <h2>Smazat</h2>

@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cities, findListings } from "@/lib/listings";
+import { findListings, places } from "@/lib/listings";
 import { parseSearch, withParams, type RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
 import { eurRate } from "@/lib/rates";
-import { WatchdogForm } from "@/components/WatchdogForm";
-import { cleanQuery, describeQuery } from "@/lib/watchdogs";
+import { BuyerSection } from "@/components/BuyerSection";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Nabídka nemovitostí",
-  description: "Aktuální nabídka domů, bytů, pozemků a komerčních nemovitostí v Česku a apartmánů a vil v Egyptě.",
+  description: "Aktuální nabídka domů, bytů, pozemků a komerčních nemovitostí v České republice a apartmánů a vil v Egyptě.",
 };
 
 export default async function Nabidka({ searchParams }: { searchParams: Promise<RawParams> }) {
@@ -37,87 +36,83 @@ export default async function Nabidka({ searchParams }: { searchParams: Promise<
   const avail = (d?: string) => `/nabidka${withParams(base, { dostupnost: d })}`;
   const countryTab = (c?: "CZ" | "EG") =>
     withParams(base, { country: c, place: undefined, price: undefined, offer: c === "EG" ? undefined : base.offer });
-  const watchQuery = cleanQuery({ ...values, country: values.country ?? filter.country });
   const heading =
-    filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v Česku" : "Nabídka nemovitostí";
+    filter.country === "EG" ? "Nemovitosti v Egyptě" : filter.country === "CZ" ? "Nemovitosti v České republice" : "Nabídka nemovitostí";
 
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <nav className="crumbs" aria-label="Drobečková navigace">
-          <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Nabídka</span>
-        </nav>
-        <h1>{heading}</h1>
-      </header>
+    <>
+      <div className="wrap">
+        <header className="page-head">
+          <h1>{heading}</h1>
+        </header>
 
-      <div className="filters">
-        <div className="tabs" role="list">
-          <Link role="listitem" className="tab" href={`/nabidka${countryTab()}`} aria-current={!filter.country}>
-            Vše
-          </Link>
-          <Link role="listitem" className="tab" href={`/nabidka${countryTab("CZ")}`} aria-current={filter.country === "CZ"}>
-            Česko
-          </Link>
-          <Link role="listitem" className="tab" href={`/nabidka${countryTab("EG")}`} aria-current={filter.country === "EG"}>
-            Egypt
-          </Link>
+        <div className="filters">
+          <div className="tabs" role="list">
+            <Link role="listitem" className="tab" href={`/nabidka${countryTab()}`} aria-current={!filter.country}>
+              Vše
+            </Link>
+            <Link role="listitem" className="tab" href={`/nabidka${countryTab("CZ")}`} aria-current={filter.country === "CZ"}>
+              Česká republika
+            </Link>
+            <Link role="listitem" className="tab" href={`/nabidka${countryTab("EG")}`} aria-current={filter.country === "EG"}>
+              Egypt
+            </Link>
+          </div>
+          <SearchBar
+            key={filter.country ?? "all"}
+            czPlaces={places("CZ")}
+            egPlaces={places("EG")}
+            values={values}
+            id="filtr"
+            market={filter.country}
+          />
         </div>
-        <SearchBar
-          key={filter.country ?? "all"}
-          czPlaces={cities("CZ")}
-          egPlaces={cities("EG")}
-          values={values}
-          id="filtr"
-          market={filter.country}
-        />
-      </div>
 
-      <div className="result-bar">
-        <span>
-          <strong className="tnum">{listings.length}</strong> {pluralOffers(listings.length)}
-        </span>
-        <nav className="avail" aria-label="Dostupnost">
-          <Link href={avail()} aria-current={!values.dostupnost}>
-            Vše <span className="tnum">{all.length}</span>
-          </Link>
-          <Link href={avail("volne")} aria-current={values.dostupnost === "volne"}>
-            Volné <span className="tnum">{all.length - reservedCount}</span>
-          </Link>
-          <Link href={avail("rezervovane")} aria-current={values.dostupnost === "rezervovane"} data-kind="reserved">
-            Rezervované <span className="tnum">{reservedCount}</span>
-          </Link>
-        </nav>
-        <nav className="sort" aria-label="Řazení">
-          <Link href={`/nabidka${withParams(base, { sort: undefined })}`} aria-current={values.sort === "new"}>
-            Nejnovější
-          </Link>
-          <Link href={`/nabidka${withParams(base, { sort: "price_asc" })}`} aria-current={values.sort === "price_asc"}>
-            Nejlevnější
-          </Link>
-          <Link href={`/nabidka${withParams(base, { sort: "price_desc" })}`} aria-current={values.sort === "price_desc"}>
-            Nejdražší
-          </Link>
-        </nav>
-      </div>
+        <div className="result-bar">
+          <span>
+            <strong className="tnum">{listings.length}</strong> {pluralOffers(listings.length)}
+          </span>
+          <nav className="avail" aria-label="Dostupnost">
+            <Link href={avail()} aria-current={!values.dostupnost}>
+              Vše <span className="tnum">{all.length}</span>
+            </Link>
+            <Link href={avail("volne")} aria-current={values.dostupnost === "volne"}>
+              Volné <span className="tnum">{all.length - reservedCount}</span>
+            </Link>
+            <Link href={avail("rezervovane")} aria-current={values.dostupnost === "rezervovane"} data-kind="reserved">
+              Rezervované <span className="tnum">{reservedCount}</span>
+            </Link>
+          </nav>
+          <nav className="sort" aria-label="Řazení">
+            <Link href={`/nabidka${withParams(base, { sort: undefined })}`} aria-current={values.sort === "new"}>
+              Nejnovější
+            </Link>
+            <Link href={`/nabidka${withParams(base, { sort: "price_asc" })}`} aria-current={values.sort === "price_asc"}>
+              Nejlevnější
+            </Link>
+            <Link href={`/nabidka${withParams(base, { sort: "price_desc" })}`} aria-current={values.sort === "price_desc"}>
+              Nejdražší
+            </Link>
+          </nav>
+        </div>
 
-      {listings.length ? (
-        <div className="cards section-tight" style={{ paddingTop: 0 }}>
-          {listings.map((l, i) => (
-            <ListingCard key={l.id} l={l} priority={i < 4} showCountry={!filter.country} />
-          ))}
-        </div>
-      ) : (
-        <div className="empty" style={{ marginBottom: "var(--s-9)" }}>
-          <h2>Tomuhle výběru teď nic neodpovídá</h2>
-          <p>Zkuste uvolnit cenu nebo lokalitu. Nebo nám řekněte, co hledáte, a dáme vědět, jakmile se objeví.</p>
-          <Link href="/kontakt" className="btn btn-line">
-            Napsat, co hledám
-          </Link>
-        </div>
-      )}
-      <div className="watchdog-wrap">
-        <WatchdogForm key={watchQuery} query={watchQuery} label={describeQuery(watchQuery)} />
+        {listings.length ? (
+          <div className="cards section-tight" style={{ paddingTop: 0 }}>
+            {listings.map((l, i) => (
+              <ListingCard key={l.id} l={l} priority={i < 4} showCountry={!filter.country} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty" style={{ marginBottom: "var(--s-9)" }}>
+            <h2>Tomuhle výběru teď nic neodpovídá</h2>
+            <p>Zkuste uvolnit lokalitu. Nebo nám řekněte, co hledáte, a dáme vědět, jakmile se objeví.</p>
+            <Link href="#hledam" className="btn btn-line">
+              Napsat, co hledám
+            </Link>
+          </div>
+        )}
       </div>
-    </div>
+      <BuyerSection place={values.place ?? filter.country ?? "CZ"} offer={filter.offer} category={values.category} />
+    </>
   );
 }

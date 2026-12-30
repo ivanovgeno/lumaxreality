@@ -1,0 +1,23 @@
+import "server-only";
+import { publicBrokers, type User } from "./users";
+import { CONTACT, PEOPLE } from "@/components/site";
+
+/* Who the web shows as the team: public broker profiles from the administration plus people without an account yet.
+   key is what an enquiry form carries; the recipient's address is always looked up here, never taken from the form. */
+
+export type Member = Pick<User, "name" | "title"> &
+  Partial<Pick<User, "id" | "phone" | "email" | "photo_url" | "region" | "languages" | "bio" | "whatsapp" | "instagram" | "facebook" | "linkedin">> & { key: string };
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export function team(): Member[] {
+  const users: Member[] = publicBrokers().map((u) => ({ ...u, key: `u-${u.id}` }));
+  if (!users.length) users.push({ key: "kancelar", name: CONTACT.person, title: CONTACT.role, phone: CONTACT.phone, email: CONTACT.email });
+  const rest = PEOPLE.filter((p) => !users.some((u) => same(u.name, p.name)));
+  // the company directors first, then the brokers
+  return [...users, ...rest].sort((a, b) => Number(isDirector(b)) - Number(isDirector(a)));
+}
+
+export const isDirector = (m: Pick<Member, "title">) => /jednatel/i.test(m.title);
+
+export const memberByKey = (key: string): Member | null => team().find((m) => m.key === key) ?? null;

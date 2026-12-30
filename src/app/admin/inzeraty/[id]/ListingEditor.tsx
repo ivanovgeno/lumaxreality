@@ -1,5 +1,6 @@
 "use client";
 
+import { CZ_REGIONS, regionOf } from "@/lib/regions";
 import { useActionState, useRef, useState } from "react";
 import { saveListingAction, type SaveState } from "../../actions";
 import {
@@ -131,7 +132,7 @@ export function ListingEditor({
           <label className="field-l">
             <span>Země</span>
             <select name="country" value={country} onChange={(e) => setCountry(e.target.value as "CZ" | "EG")}>
-              <option value="CZ">Česko</option>
+              <option value="CZ">Česká republika</option>
               <option value="EG">Egypt</option>
             </select>
           </label>
@@ -189,6 +190,21 @@ export function ListingEditor({
         <legend>Lokalita</legend>
         <div className="adm-grid4">
           <Input name="city" label={country === "EG" ? "Město (např. Hurghada)" : "Obec"} value={l.city} required />
+          {country === "CZ" ? (
+            <label className="field-l">
+              <span>
+                Kraj <em> *</em>
+              </span>
+              <select name="region" defaultValue={regionOf(l) ?? ""} required>
+                <option value="">Vyberte kraj</option>
+                {CZ_REGIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <Input name="district" label={country === "EG" ? "Oblast / resort" : "Část obce"} value={l.district} />
           <Input name="street" label="Ulice" value={l.street} />
           <div className="adm-grid2">

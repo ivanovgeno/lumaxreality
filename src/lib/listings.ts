@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { db } from "./db";
 import type { Category, Country, Feature, Offer, PortalKey, Status } from "./codebook";
+import { regionOf } from "./regions";
 
 export type Listing = {
   id: number;
@@ -89,6 +90,8 @@ export type ListingFilter = {
   offer?: Offer;
   category?: Category;
   city?: string;
+  /** a Czech region by its full name ("Královéhradecký kraj") */
+  region?: string;
   priceMax?: number;
   priceMin?: number;
   /** the currency the price limits are in */
@@ -143,8 +146,11 @@ export function findListings(f: ListingFilter = {}): Listing[] {
     f.sort === "price_asc" ? "price IS NULL, price ASC" :
     f.sort === "price_desc" ? "price IS NULL, price DESC" :
     "COALESCE(published_at, created_at) DESC, number DESC";
-  const sql = `SELECT * FROM listings WHERE ${where.join(" AND ")} ORDER BY ${order}${f.limit ? ` LIMIT ${Math.floor(f.limit)}` : ""}`;
-  return (db().prepare(sql).all(...args) as unknown as Row[]).map((r) => hydrate(r));
+  const sql = `SELECT * FROM listings WHERE ${where.join(" AND ")} ORDER BY ${order}${f.limit && !f.region ? ` LIMIT ${Math.floor(f.limit)}` : ""}`;
+  let rows = db().prepare(sql).all(...args) as unknown as Row[];
+  // the region may be told from the town, so it is compared here and not in SQL
+  if (f.region) rows = rows.filter((r) => regionOf(r) === f.region).slice(0, f.limit);
+  return rows.map((r) => hydrate(r));
 }
 
 /** Quick status change (reserve, mark as realised…) without touching the rest of the listing. Caller syncs the portals. */
@@ -181,14 +187,20 @@ export function allListings(brokerId?: number): Listing[] {
   return (db().prepare(`SELECT * FROM listings ${brokerId ? "WHERE broker_id = ?" : ""} ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserved' THEN 1 WHEN 'draft' THEN 2 WHEN 'paused' THEN 3 WHEN 'sold' THEN 4 ELSE 5 END, number DESC`).all(...(brokerId ? [brokerId] : [])) as unknown as Row[]).map((r) => hydrate(r));
 }
 
-export function cities(country?: Country): string[] {
+export type PlaceCount = { name: string; count: number };
+
+/** Where there is something on offer right now: Czech regions, or resorts in Egypt. Empty places never appear. */
+export function places(country: Country): PlaceCount[] {
   ensureSeeded();
   const rows = db()
-    .prepare(
-      `SELECT DISTINCT COALESCE(NULLIF(district,''), city) AS c FROM listings WHERE status IN ('active','reserved') ${country ? "AND country = ?" : ""} ORDER BY c`,
-    )
-    .all(...(country ? [country] : [])) as { c: string }[];
-  return rows.map((r) => r.c);
+    .prepare("SELECT country, region, city, district FROM listings WHERE status IN ('active','reserved') AND country = ?")
+    .all(country) as { country: Country; region: string | null; city: string; district: string | null }[];
+  const n = new Map<string, number>();
+  for (const r of rows) {
+    const name = country === "CZ" ? regionOf(r) : r.district || r.city;
+    if (name) n.set(name, (n.get(name) ?? 0) + 1);
+  }
+  return [...n].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "cs"));
 }
 
 export function slugify(s: string): string {
@@ -290,7 +302,7 @@ export function ensureSeeded() {
   const imgUrl = (p: string) => {
     const [id, ...rest] = p.split("/");
     const tail = rest.join("/");
-    return base + id + "/" + (tail.startsWith("x-none-ke") ? tail : "x-none-ke-wm-5392281a/" + tail);
+    return base + id + "/" + (/^(x-none|\d+x\d+)-/.test(tail) ? tail : "x-none-ke-wm-5392281a/" + tail);
   };
   type SeedRow = Record<string, unknown> & { number: string; title: string; images?: string[]; desc?: string; video?: boolean };
   const insert = (s: SeedRow, status: Status, idx: number) => {
@@ -301,7 +313,11 @@ export function ensureSeeded() {
       offer: s.offer as Offer,
       category: s.category as Category,
       country: (s.country as Country) ?? "CZ",
+      region: (s.region as string) ?? null,
       city: s.city as string,
+      lat: (s.lat as number) ?? null,
+      lng: (s.lng as number) ?? null,
+      hide_street: (s.hide_street as number) ?? 0,
       district: (s.district as string) ?? null,
       street: (s.street as string) ?? null,
       price: (s.price as number) ?? null,

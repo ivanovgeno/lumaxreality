@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT } from "@/components/site";
+import { Legal } from "@/components/Legal";
 
-export const metadata: Metadata = { title: "Zásady cookies", robots: { index: false } };
+export const metadata: Metadata = { title: "Zásady cookies", description: "Jaké cookies web LUMAX Reality ukládá a jak je smazat." };
 
 export default function Cookies() {
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <nav className="crumbs" aria-label="Drobečková navigace">
-          <Link href="/">Úvod</Link> <span aria-hidden="true">/</span> <span>Cookies</span>
-        </nav>
-        <h1>Zásady cookies</h1>
-      </header>
-      <div className="prose legal section" style={{ paddingTop: 0 }}>
+    <Legal path="/zasady-cookies" title="Zásady cookies">
         <p>
           Cookies jsou malé soubory, které si prohlížeč ukládá při návštěvě webu. Na tomto webu je používáme jen tam, kde jsou
           nutné, a nesledujeme vás pro reklamu.
@@ -45,7 +39,7 @@ export default function Cookies() {
         <p>Některé části stránek načítáme od jiných poskytovatelů. Ti mohou zpracovávat vaši IP adresu a ukládat vlastní cookies podle svých zásad:</p>
         <ul>
           <li>
-            <strong>Mapa u nemovitosti a na stránce Kontakt:</strong> OpenStreetMap.
+            <strong>Mapa u nemovitosti a na stránkách O nás a Realizováno:</strong> OpenStreetMap.
           </li>
           <li>
             <strong>Video u nemovitosti:</strong> YouTube v režimu se zvýšenou ochranou soukromí, Vimeo nebo náš vlastní server.
@@ -67,10 +61,6 @@ export default function Cookies() {
           Dotazy posílejte na <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. Více o zpracování údajů najdete v{" "}
           <Link href="/ochrana-osobnich-udaju">zásadách ochrany osobních údajů</Link>.
         </p>
-        <p>
-          <strong>Text je pracovní a před spuštěním webu ho musí schválit kancelář.</strong>
-        </p>
-      </div>
-    </div>
+    </Legal>
   );
 }

@@ -4,6 +4,7 @@ import { db } from "./db";
 import { findListings, type Listing } from "./listings";
 import { parseSearch } from "./search";
 import { eurRate } from "./rates";
+import { mailConfigured, sendMail } from "./mail";
 import { CATEGORIES, OFFERS, COUNTRIES } from "./codebook";
 
 /* "Hlídací pes": a buyer leaves an e-mail with a search and hears about new listings that match it.
@@ -37,27 +38,12 @@ export function describeQuery(query: string): string {
   const parts: string[] = [];
   parts.push(filter.category ? CATEGORIES[filter.category] : "Všechny nemovitosti");
   if (filter.offer) parts.push(OFFERS[filter.offer].toLowerCase());
-  if (filter.city) parts.push(filter.city);
+  if (filter.region ?? filter.city) parts.push((filter.region ?? filter.city)!);
   else if (filter.country) parts.push(COUNTRIES[filter.country]);
   const cur = filter.priceCurrency === "EUR" ? "€" : "Kč";
   if (filter.priceMax) parts.push(`do ${filter.priceMax.toLocaleString("cs-CZ")} ${cur}`);
   if (filter.priceMin) parts.push(`nad ${filter.priceMin.toLocaleString("cs-CZ")} ${cur}`);
   return parts.join(" · ");
-}
-
-/** Search that finds listings like this one: same market, type, offer and town, price up to +20 %. */
-export function queryLike(l: Listing): string {
-  const raw: Record<string, string | undefined> = {
-    country: l.country,
-    offer: l.country === "EG" ? undefined : l.offer,
-    category: l.category,
-    place: `${l.country}:${l.city}`,
-  };
-  if (l.price && !l.price_hidden && l.price_unit === "total") {
-    const step = l.currency === "EUR" ? 10000 : 100000;
-    raw.price = `${l.currency}:${Math.ceil((l.price * 1.2) / step) * step}`;
-  }
-  return cleanQuery(raw);
 }
 
 export function addWatchdog(w: { email: string; name?: string | null; query: string; source: Watchdog["source"]; listing_id?: number | null }) {
@@ -130,19 +116,6 @@ export function digest(w: Watchdog, items: Listing[]) {
     `Nechcete už tyto zprávy dostávat? Odhlásit se můžete zde: ${site()}/hlidaci-pes/odhlasit?t=${w.token}`,
   ].join("\n");
   return { subject, text };
-}
-
-export const mailConfigured = () => !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
-
-/** Sends through Resend (https://resend.com) when RESEND_API_KEY and MAIL_FROM are set. */
-async function sendMail(to: string, subject: string, text: string) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, reply_to: process.env.MAIL_REPLY_TO || undefined }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
 }
 
 export async function sendDigests(): Promise<{ sent: number; skipped: number; errors: string[]; dryRun: boolean }> {

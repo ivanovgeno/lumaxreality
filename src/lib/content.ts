@@ -32,9 +32,13 @@ export type CaseStudy = {
   quote_author: string;
 };
 
-type Shape = { reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy };
+/** The large photo on O nás and on the homepage; url is an upload under /media. */
+export type TeamPhoto = { url: string | null };
+
+type Shape = { team: TeamPhoto; reviews: Reviews; stats: Stat[]; reels: Reel[]; mortgage: Mortgage; case: CaseStudy };
 
 const DEFAULTS: Shape = {
+  team: { url: null },
   reviews: captured.reviews, // the real Google reviews; what the office saves in the admin replaces them
   stats: [],
   reels: [],

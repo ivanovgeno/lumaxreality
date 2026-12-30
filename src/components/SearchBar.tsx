@@ -1,15 +1,10 @@
 import { CATEGORIES } from "@/lib/codebook";
-import { IconHome, IconPin, IconTag, IconWallet } from "./icons";
+import type { PlaceCount } from "@/lib/listings";
+import { IconHome, IconPin, IconTag } from "./icons";
 
-const PRICES_CZK = [2_000_000, 4_000_000, 6_000_000, 8_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000];
-const PRICES_EUR = [50_000, 100_000, 150_000, 250_000, 400_000];
-const TOP_CZK = 50_000_000;
-const TOP_EUR = 400_000;
-const eur = (p: number) => (p >= 1_000_000 ? `${(p / 1_000_000).toLocaleString("cs-CZ")} mil. €` : `${p.toLocaleString("cs-CZ")} €`);
+export type SearchValues = { offer?: string; category?: string; place?: string; dostupnost?: string };
 
-export type SearchValues = { offer?: string; category?: string; place?: string; price?: string; dostupnost?: string };
-
-/* One search across both markets. Location values carry the country, so "Egypt" or a Czech town narrows it. */
+/* One search across both markets. Locations are Czech regions and Egyptian resorts, only those with something on offer. */
 export function SearchBar({
   czPlaces,
   egPlaces,
@@ -18,16 +13,19 @@ export function SearchBar({
   market,
   action = "/nabidka",
 }: {
-  czPlaces: string[];
-  egPlaces: string[];
+  czPlaces: PlaceCount[];
+  egPlaces: PlaceCount[];
   values?: SearchValues;
   id?: string;
-  /** Limit places and prices to one market (the Egypt page). */
+  /** Limit places to one market (the country pages). */
   market?: "CZ" | "EG";
   action?: string;
 }) {
   const cz = market !== "EG";
   const eg = market !== "CZ";
+  // an older link may search a single town: keep it selectable, so sending the form again does not lose it
+  const [pc, ...pn] = (values.place ?? "").split(":");
+  const extra = pn.length && !(pc === "EG" ? egPlaces : czPlaces).some((p) => p.name === pn.join(":")) ? pn.join(":") : null;
   return (
     <form className="search" action={action} method="get" role="search" aria-label="Hledat nemovitost">
       {values.dostupnost ? <input type="hidden" name="dostupnost" value={values.dostupnost} /> : null}
@@ -63,12 +61,13 @@ export function SearchBar({
         <span className="sr-only">Lokalita</span>
         <select name="place" defaultValue={values.place ?? ""} id={`${id}-place`}>
           <option value="">Lokalita</option>
+          {extra ? <option value={values.place}>{extra}</option> : null}
           {cz ? (
-            <optgroup label="Česko">
-              <option value="CZ">Celé Česko</option>
-              {czPlaces.map((c) => (
-                <option key={c} value={`CZ:${c}`}>
-                  {c}
+            <optgroup label="Česká republika">
+              <option value="CZ">Celá Česká republika</option>
+              {czPlaces.map(({ name }) => (
+                <option key={name} value={`CZ:${name}`}>
+                  {name}
                 </option>
               ))}
             </optgroup>
@@ -76,38 +75,11 @@ export function SearchBar({
           {eg ? (
             <optgroup label="Egypt">
               <option value="EG">Celý Egypt</option>
-              {egPlaces.map((c) => (
-                <option key={c} value={`EG:${c}`}>
-                  {c}
+              {egPlaces.map(({ name }) => (
+                <option key={name} value={`EG:${name}`}>
+                  {name}
                 </option>
               ))}
-            </optgroup>
-          ) : null}
-        </select>
-      </label>
-      <label className="field">
-        <IconWallet />
-        <span className="sr-only">Cena do</span>
-        <select name="price" defaultValue={values.price ?? ""} id={`${id}-price`}>
-          <option value="">Cena</option>
-          {cz ? (
-            <optgroup label="Česko (Kč)">
-              {PRICES_CZK.map((p) => (
-                <option key={p} value={`CZK:${p}`}>
-                  do {(p / 1_000_000).toLocaleString("cs-CZ")} mil. Kč
-                </option>
-              ))}
-              <option value={`CZK:${TOP_CZK}+`}>nad {(TOP_CZK / 1_000_000).toLocaleString("cs-CZ")} mil. Kč</option>
-            </optgroup>
-          ) : null}
-          {eg ? (
-            <optgroup label="Egypt (€)">
-              {PRICES_EUR.map((p) => (
-                <option key={p} value={`EUR:${p}`}>
-                  do {eur(p)}
-                </option>
-              ))}
-              <option value={`EUR:${TOP_EUR}+`}>nad {eur(TOP_EUR)}</option>
             </optgroup>
           ) : null}
         </select>
