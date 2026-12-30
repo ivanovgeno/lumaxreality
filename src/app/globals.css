@@ -5452,6 +5452,30 @@ article.card[data-reserved]:hover .card-media img {
 
 /* ---------- services, legal ---------- */
 
+.svc-row {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-7);
+  align-items: center;
+  padding-block: var(--s-7);
+}
+.svc-row > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.svc-row h2 {
+  margin-bottom: var(--s-3);
+  font-size: 26px;
+}
+@media (max-width: 860px) {
+  .svc-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    padding-block: var(--s-6);
+  }
+}
 .svc-row p {
   max-width: 68ch;
   color: var(--text-2);
