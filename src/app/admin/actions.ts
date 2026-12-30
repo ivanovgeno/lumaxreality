@@ -573,7 +573,7 @@ export async function saveTeamPhotoAction(_p: WebState, fd: FormData): Promise<W
   try {
     const url = await photoFrom(fd, getContent("team").url);
     setContent("team", { url });
-    return webDone(url ? "Fotka týmu je na webu." : "Uloženo. Bez fotky týmu web ukazuje fotku domu a logo.");
+    return webDone(url ? "Fotka týmu je na webu." : "Uloženo. Bez fotky týmu web ukazuje logo.");
   } catch (e) {
     return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
   }

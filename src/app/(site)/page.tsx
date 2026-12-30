@@ -4,7 +4,7 @@ import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/SearchBar";
 import { BuyerSection } from "@/components/BuyerSection";
-import { getContent } from "@/lib/content";
+import { TeamPhoto } from "@/components/TeamPhoto";
 import { isDirector, team } from "@/lib/team";
 import { IconArrow, IconCheck, IconMail, IconPhone, IconPin } from "@/components/icons";
 import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
@@ -46,7 +46,6 @@ export default function Home() {
   const czPlaces = places("CZ");
   const egPlaces = places("EG");
 
-  const teamPhoto = getContent("team").url;
   const leaders = team().filter(isDirector);
 
   return (
@@ -175,15 +174,7 @@ export default function Home() {
 
       <section className="section about-x" aria-labelledby="o-nas">
         <div className="wrap">
-          {/* the team photo from Administrace → Web; until it exists the frame shows the logo */}
-          <figure className="team-photo" data-empty={teamPhoto ? undefined : "true"}>
-            {teamPhoto ? (
-              <img src={teamPhoto} alt="Tým LUMAX Reality" loading="lazy" />
-            ) : (
-              <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} loading="lazy" />
-            )}
-            <figcaption>Tým LUMAX Reality</figcaption>
-          </figure>
+          <TeamPhoto />
 
           <div className="about-intro">
             <div>
