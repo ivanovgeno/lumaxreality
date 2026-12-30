@@ -5345,15 +5345,6 @@ article.card[data-reserved]:hover .card-media img {
 .deal-pin circle {
   fill: #000;
 }
-.deal-pin [data-rent="true"] {
-  fill: #000;
-  stroke: var(--gold);
-  stroke-width: 2;
-}
-.deal-pin [data-rent="true"] circle {
-  fill: var(--gold);
-  stroke: none;
-}
 .deal-pin b {
   position: absolute;
   inset: 5px 0 auto;
@@ -5395,27 +5386,6 @@ article.card[data-reserved]:hover .card-media img {
 .deal-pop strong {
   display: block;
   color: var(--gold);
-}
-.deals-key {
-  display: inline-flex;
-  gap: 20px;
-}
-.deals-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-2);
-}
-.deals-key span::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  background: var(--gold);
-}
-.deals-key [data-kind="rent"]::before {
-  background: #000;
 }
 
 /* ---------- services, legal ---------- */
@@ -5709,97 +5679,17 @@ article.card[data-reserved]:hover .card-media img {
   }
 }
 
-/* ---------- realised deals: figures beside the map, first on the page ---------- */
+/* ---------- realised deals: the map is first on the page, wide and low ---------- */
 
-.deals-top {
-  display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 48px);
+.deals {
   margin-bottom: var(--s-7);
 }
-.deals-sum {
-  align-self: start;
-  font-variant-numeric: lining-nums tabular-nums;
-  padding: clamp(24px, 2.4vw, 36px);
-  border: 1px solid var(--gold-deep);
-  border-radius: var(--radius-sm);
-  background: var(--ink-2);
-}
-.deals-total strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(88px, 8.5vw, 132px);
-  font-weight: 600;
-  line-height: 0.95;
-  color: var(--gold);
-}
-.deals-total span {
-  display: block;
-  margin-top: var(--s-3);
-  font-size: 20px;
-  font-weight: 600;
-}
-.deals-bar {
-  display: flex;
-  gap: 4px;
-  height: 8px;
-  margin-block: var(--s-5);
-}
-.deals-bar span {
-  flex: 0 1 0;
-  border: 2px solid var(--gold);
-  border-radius: 4px;
-  background: var(--gold);
-}
-.deals-bar span[data-kind="rent"] {
-  background: transparent;
-}
-.deals-sum dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-4);
-  margin: 0;
-}
-.deals-sum dl div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-}
-.deals-sum dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(44px, 4vw, 60px);
-  font-weight: 600;
-  line-height: 1;
-}
-.deals-sum dt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-2);
-}
-.deals-sum dt::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  background: var(--gold);
-}
-.deals-sum [data-kind="rent"] dt::before {
-  background: transparent;
+.deals-map {
+  height: clamp(300px, 26vw, 380px);
 }
 .card-also {
   font-size: 15px;
   color: var(--text-2);
-}
-@media (max-width: 980px) {
-  .deals-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .deals-sum {
-    align-self: auto;
-  }
 }
 
 /* ---------- services as cards ---------- */

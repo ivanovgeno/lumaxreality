@@ -17,7 +17,7 @@ export function DealsMap({ pins }: { pins: DealPin[] }) {
     (async () => {
       const L = (await import("leaflet")).default;
       if (gone || !box.current) return;
-      map = L.map(box.current, { scrollWheelZoom: false, zoomControl: false, maxZoom: 15, minZoom: 4 });
+      map = L.map(box.current, { scrollWheelZoom: true, zoomControl: false, maxZoom: 15, minZoom: 4 });
       L.control.zoom({ zoomInTitle: "Přiblížit", zoomOutTitle: "Oddálit" }).addTo(map);
       map.attributionControl.setPrefix(false);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -62,7 +62,7 @@ export function DealsMap({ pins }: { pins: DealPin[] }) {
             alt: label,
             icon: L.divIcon({
               className: "deal-pin",
-              html: `<svg viewBox="0 0 30 40" aria-hidden="true" data-rent="${n === 1 && rent}"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.4 15 39 15 39s14-13.6 14-24.1C29 7.2 22.7 1 15 1z"/>${n > 1 ? "" : '<circle cx="15" cy="15" r="5"/>'}</svg>${n > 1 ? `<b>${n}</b>` : ""}`,
+              html: `<svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.4 15 39 15 39s14-13.6 14-24.1C29 7.2 22.7 1 15 1z"/>${n > 1 ? "" : '<circle cx="15" cy="15" r="5"/>'}</svg>${n > 1 ? `<b>${n}</b>` : ""}`,
               iconSize: [30, 40],
               iconAnchor: [15, 39],
               popupAnchor: [0, -36],
@@ -87,10 +87,6 @@ export function DealsMap({ pins }: { pins: DealPin[] }) {
     <div className="deals">
       <div className="deals-map" ref={box} role="region" aria-label="Mapa realizovaných obchodů" />
       <p className="loc-note">
-        <span className="deals-key tnum">
-          <span data-kind="sold">Prodáno</span>
-          <span data-kind="rent">Pronajato</span>
-        </span>
         <span>Poloha je přibližná, adresy klientů nezveřejňujeme.</span>
       </p>
     </div>

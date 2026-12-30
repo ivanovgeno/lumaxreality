@@ -46,44 +46,16 @@ function chipText(group: Listing[]): string {
   return [part(group.length - rent, "Prodáno"), part(rent, "Pronajato")].filter(Boolean).join(", ");
 }
 
-const dealsWord = (n: number) => (n === 1 ? "obchod" : n > 1 && n < 5 ? "obchody" : "obchodů");
-
 export default async function Realizovano() {
   const done = findListings({ statuses: ["sold"] });
   const spots = await pins(done);
-  const rented = done.filter(isRent).length;
-  const sold = done.length - rented;
   return (
     <div className="wrap">
       <header className="page-head">
         <h1>Realizované obchody</h1>
         <p className="lede">Nemovitosti, které už mají nové majitele nebo nájemníky.</p>
       </header>
-      {done.length ? (
-        <section className="deals-top" aria-label="Přehled realizovaných obchodů">
-          <div className="deals-sum tnum">
-            <p className="deals-total">
-              <strong>{done.length}</strong>
-              <span>{dealsWord(done.length)} celkem</span>
-            </p>
-            <div className="deals-bar" aria-hidden="true">
-              <span style={{ flexGrow: sold }} />
-              <span style={{ flexGrow: rented }} data-kind="rent" />
-            </div>
-            <dl>
-              <div>
-                <dt>Prodáno</dt>
-                <dd>{sold}</dd>
-              </div>
-              <div data-kind="rent">
-                <dt>Pronajato</dt>
-                <dd>{rented}</dd>
-              </div>
-            </dl>
-          </div>
-          {spots.length ? <DealsMap pins={spots} /> : null}
-        </section>
-      ) : null}
+      {spots.length ? <DealsMap pins={spots} /> : null}
       <div className="cards">
         {byBuilding(done).map((group, i) => {
           const l = group[0];
