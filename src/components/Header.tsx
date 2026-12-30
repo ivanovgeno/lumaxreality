@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CONTACT, NAV } from "./site";
+import { NAV } from "./site";
 import { IconClose, IconMenu, IconPhone } from "./icons";
 
-export function Header() {
+export function Header({ phone, phoneHref }: { phone: string; phoneHref: string }) {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -67,9 +67,9 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <a className="phone tnum" href={CONTACT.phoneHref} aria-label={`Zavolat ${CONTACT.phone}`}>
+          <a className="phone tnum" href={phoneHref} aria-label={`Zavolat ${phone}`}>
             <IconPhone />
-            <span>{CONTACT.phone}</span>
+            <span>{phone}</span>
           </a>
           <button
             className="menu-btn"
@@ -89,9 +89,9 @@ export function Header() {
             {n.label}
           </Link>
         ))}
-        <a className="phone tnum" href={CONTACT.phoneHref}>
+        <a className="phone tnum" href={phoneHref}>
           <IconPhone />
-          {CONTACT.phone}
+          {phone}
         </a>
       </nav>
     </>

@@ -7,7 +7,7 @@ import { VISIBLE_STATUSES } from "@/lib/codebook";
 import { place } from "@/lib/format";
 import { SELL_STEPS } from "@/components/sell-steps";
 import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +28,7 @@ const CRAFT = [
 ];
 
 export default function JakProdavame() {
+  const contact = office();
   const c = getContent("case");
   const listing = c.listing_id ? getListing(c.listing_id) : null;
   const ref = listing && VISIBLE_STATUSES.includes(listing.status) ? listing : null;
@@ -173,8 +174,8 @@ export default function JakProdavame() {
               <Link href="/chci-prodat#odhad" className="btn btn-gold">
                 Odhad ceny zdarma
               </Link>
-              <a href={CONTACT.phoneHref} className="btn btn-line tnum">
-                <IconPhone /> {CONTACT.phone}
+              <a href={contact.phoneHref} className="btn btn-line tnum">
+                <IconPhone /> {contact.phone}
               </a>
             </div>
           </div>

@@ -43,6 +43,9 @@ async function lookup(q: string): Promise<{ lat: number; lng: number } | null> {
   return hit;
 }
 
+/** Position of a full address; null when the map does not know it. */
+export const addressSpot = (street: string, city: string) => lookup(`${street}, ${city}, Česko`);
+
 export async function mapSpot(l: Listing): Promise<MapSpot | null> {
   if (l.lat && l.lng) return { lat: l.lat, lng: l.lng, exact: !l.hide_street };
   const country = COUNTRY[l.country];

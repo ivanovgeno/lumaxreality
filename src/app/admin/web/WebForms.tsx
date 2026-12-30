@@ -1,12 +1,16 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import type { CaseStudy, Mortgage, Reel, Review, Reviews, Stat, TeamPhoto } from "@/lib/content";
+import Link from "next/link";
+import { startTransition, useActionState, useRef, useState } from "react";
+import type { TeamRow } from "@/lib/team";
+import type { CaseStudy, Mortgage, Office, Reel, Review, Reviews, Stat, TeamPhoto } from "@/lib/content";
 import { TRACKING_FIELDS, type Tracking, type TrackingKey } from "@/lib/tracking";
 import { IconDown, IconPlus, IconTrash, IconUp } from "@/components/icons";
 import {
   saveCaseAction,
   saveMortgageAction,
+  saveOfficeAction,
+  savePeopleAction,
   saveReelsAction,
   saveReviewsAction,
   saveStatsAction,
@@ -62,6 +66,203 @@ function RowTools({ i, n, move, remove }: { i: number; n: number; move: (i: numb
         <IconTrash />
       </button>
     </div>
+  );
+}
+
+/* ---------- team ---------- */
+
+type EditRow = TeamRow & { drop?: boolean; preview?: string };
+
+function PersonPhoto({ src, name }: { src: string | null | undefined; name: string }) {
+  if (src) return <img className="adm-person-photo" src={src} alt="" />;
+  return (
+    <span className="adm-person-photo" aria-hidden="true">
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+export function PeopleForm({ initial }: { initial: TeamRow[] }) {
+  const [state, action, pending] = useActionState<WebState, FormData>(savePeopleAction, null);
+  const [rows, setRows] = useState<EditRow[]>(initial);
+  const [open, setOpen] = useState<string | null>(null);
+  // after a save the server sends the stored team; it replaces the edited one
+  const [from, setFrom] = useState(initial);
+  if (from !== initial && !pending) {
+    setFrom(initial);
+    if (state?.ok) setRows(initial);
+  }
+  const set = (key: string, patch: Partial<EditRow>) => setRows((r) => r.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+  const move = (i: number, d: number) =>
+    setRows((r) => {
+      const n = [...r];
+      [n[i], n[i + d]] = [n[i + d], n[i]];
+      return n;
+    });
+  const add = () => {
+    const key = `p-${Date.now().toString(36)}`;
+    setRows((r) => [...r, { key, name: "", title: "", phone: "", email: "", photo_url: null, hidden: false, account: false }]);
+    setOpen(key);
+  };
+  const remove = (x: EditRow) => {
+    if (x.name && !confirm(`Odebrat z týmu: ${x.name}? Platí to až po uložení. Když ho chcete na webu jen dočasně nemít, použijte „Skrýt na webu“.`)) return;
+    setRows((r) => r.filter((y) => y.key !== x.key));
+  };
+  return (
+    <form
+      className="adm-card"
+      id="lide"
+      onSubmit={(e) => {
+        // submitted by hand: a form action would clear the chosen photos when the server refuses something
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
+      <h2>Náš tým</h2>
+      <p className="adm-hint">
+        Pořadí je stejné jako na stránce O nás. Kdo má ve funkci slovo „jednatel“, je i na úvodní stránce. Bez e-mailu se u člověka neukáže
+        tlačítko „Napsat zprávu“.
+      </p>
+      <input type="hidden" name="items" value={JSON.stringify(rows.map((x) => ({ ...x, preview: undefined, photo_url: undefined })))} />
+      <ol className="adm-list">
+        {rows.map((x, i) => {
+          const photo = x.preview ?? (x.drop ? null : x.photo_url);
+          const label = x.name || "Nový člověk";
+          return (
+            <li key={x.key} className="adm-person" data-hidden={x.hidden}>
+              <div className="adm-person-head">
+                <PersonPhoto src={photo} name={x.name} />
+                <div className="adm-person-name">
+                  <strong>{label}</strong>
+                  <span>
+                    {x.title}
+                    {x.hidden ? " · skrytý na webu" : ""}
+                  </span>
+                </div>
+                <div className="adm-row-tools">
+                  {x.account ? (
+                    <Link className="btn btn-line adm-sm" href={x.key.startsWith("u-") ? `/admin/makleri/${x.key.slice(2)}` : "/admin/makleri"}>
+                      Upravit účet
+                    </Link>
+                  ) : (
+                    <button type="button" className="btn btn-line adm-sm" aria-expanded={open === x.key} onClick={() => setOpen(open === x.key ? null : x.key)}>
+                      {open === x.key ? "Zavřít" : "Upravit"}
+                    </button>
+                  )}
+                  <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Posunout výš: ${label}`}>
+                    <IconUp />
+                  </button>
+                  <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={`Posunout níž: ${label}`}>
+                    <IconDown />
+                  </button>
+                </div>
+              </div>
+              {x.account ? null : (
+                <div className="adm-person-form" hidden={open !== x.key}>
+                  <div className="adm-grid2">
+                    <label className="field-l">
+                      <span>Jméno</span>
+                      <input value={x.name} maxLength={80} onChange={(e) => set(x.key, { name: e.target.value })} />
+                    </label>
+                    <label className="field-l">
+                      <span>Funkce</span>
+                      <input value={x.title} maxLength={80} onChange={(e) => set(x.key, { title: e.target.value })} placeholder="realitní makléř" />
+                    </label>
+                    <label className="field-l">
+                      <span>Telefon</span>
+                      <input value={x.phone} maxLength={30} inputMode="tel" onChange={(e) => set(x.key, { phone: e.target.value })} placeholder="+420 777 123 456" />
+                    </label>
+                    <label className="field-l">
+                      <span>E-mail</span>
+                      <input value={x.email} maxLength={120} inputMode="email" onChange={(e) => set(x.key, { email: e.target.value })} />
+                    </label>
+                  </div>
+                  <label className="field-l">
+                    <span>{photo ? "Vyměnit fotku" : "Fotka"} (nejlépe na výšku, obličej v horní části)</span>
+                    <input
+                      name={`photo-${x.key}`}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        set(x.key, { preview: f ? URL.createObjectURL(f) : undefined, drop: false });
+                      }}
+                    />
+                  </label>
+                  {x.photo_url && !x.preview ? (
+                    <label className="adm-check">
+                      <input type="checkbox" checked={!!x.drop} onChange={(e) => set(x.key, { drop: e.target.checked })} /> Odebrat fotku
+                    </label>
+                  ) : null}
+                  <label className="adm-check">
+                    <input type="checkbox" checked={x.hidden} onChange={(e) => set(x.key, { hidden: e.target.checked })} /> Skrýt na webu
+                  </label>
+                  <button type="button" className="btn btn-line adm-sm adm-person-remove" onClick={() => remove(x)}>
+                    <IconTrash /> Odebrat z týmu
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="adm-form-end">
+        <button type="button" className="btn btn-line adm-sm" onClick={add}>
+          <IconPlus /> Přidat člověka
+        </button>
+        <Save pending={pending} />
+      </div>
+      <Msg s={state} />
+    </form>
+  );
+}
+
+/* ---------- office contacts ---------- */
+
+export function OfficeForm({ initial }: { initial: Office }) {
+  const [state, action, pending] = useActionState<WebState, FormData>(saveOfficeAction, null);
+  // controlled, so a refused value stays in the form to be corrected
+  const start = { ...initial, spot: `${initial.lat}, ${initial.lng}` };
+  const [v, setV] = useState(start);
+  const [from, setFrom] = useState(initial);
+  if (from !== initial && !pending) {
+    setFrom(initial);
+    if (state?.ok) setV(start);
+  }
+  const field = (k: Exclude<keyof typeof v, "lat" | "lng">, label: string, more?: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <label className="field-l">
+      <span>{label}</span>
+      <input name={k} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} {...more} />
+    </label>
+  );
+  return (
+    <form action={action} className="adm-card" id="kontakty">
+      <h2>Kontakty kanceláře</h2>
+      <p className="adm-hint">
+        Změní se v hlavičce, patičce, na stránce O nás, u formulářů i v právních textech. Na tento e-mail chodí poptávky, které nepatří
+        konkrétnímu makléři. Osobní telefon a e-mail makléře se mění v jeho účtu.
+      </p>
+      <div className="adm-grid2">
+        {field("phone", "Telefon", { inputMode: "tel", required: true })}
+        {field("email", "E-mail", { inputMode: "email", required: true })}
+        {field("street", "Ulice a číslo", { required: true })}
+        {field("city", "PSČ a město", { required: true, placeholder: "551 01 Jaroměř" })}
+        {field("facebook", "Facebook", { type: "url", placeholder: "https://www.facebook.com/…" })}
+        {field("instagram", "Instagram", { type: "url", placeholder: "https://www.instagram.com/…" })}
+        {field("tiktok", "TikTok", { type: "url", placeholder: "https://www.tiktok.com/@…" })}
+        {field("spot", "Poloha na mapě")}
+      </div>
+      <p className="adm-hint">
+        Prázdná síť se na webu neukáže. Po změně adresy se poloha na mapě najde sama. Když nesedí, klikněte v Google Mapách pravým tlačítkem
+        na dům, zkopírujte obě čísla a vložte je do pole Poloha na mapě. Sídlo v právních textech se řídí touto adresou, název firmy a IČO tu
+        změnit nejde.
+      </p>
+      <div className="adm-form-end">
+        <Save pending={pending} />
+      </div>
+      <Msg s={state} />
+    </form>
   );
 }
 

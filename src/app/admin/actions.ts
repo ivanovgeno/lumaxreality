@@ -579,6 +579,89 @@ export async function saveTeamPhotoAction(_p: WebState, fd: FormData): Promise<W
   }
 }
 
+const PHONE = /^\+?[\d\s()/-]{9,22}$/;
+const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** People without an account and the order of the whole team. Rows of accounts only keep their place. */
+export async function savePeopleAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { setContent } = await import("@/lib/content");
+  const { isAccountKey, teamRows } = await import("@/lib/team");
+  type Row = import("@/lib/content").Person & { drop?: boolean };
+  const before = new Map(teamRows().map((r) => [r.key, r]));
+  const rows = parseRows<Row>(fd, "items").slice(0, 60);
+  const seen = new Set<string>();
+  const list: import("@/lib/content").Person[] = [];
+  for (const r of rows) {
+    const key = cut(r.key, 40);
+    if (!/^[\w-]+$/.test(key) || seen.has(key)) return { error: "Seznam se načetl špatně. Obnovte stránku a zkuste to znovu." };
+    seen.add(key);
+    const old = before.get(key);
+    if (isAccountKey(key) || old?.account) {
+      // switched off in the meantime: nothing to keep a place for
+      if (old) list.push({ key, name: old.name, title: old.title, phone: "", email: "", photo_url: old.photo_url, hidden: false });
+      continue;
+    }
+    const p = { key, name: cut(r.name, 80), title: cut(r.title, 80), phone: cut(r.phone, 30), email: cut(r.email, 120), hidden: r.hidden === true };
+    const file = fd.get(`photo-${key}`);
+    const hasFile = file instanceof File && file.size > 0;
+    if (!p.name && !p.title && !p.phone && !p.email && !hasFile) continue; // an empty new row
+    if (!p.name) return { error: "U jednoho člověka chybí jméno." };
+    if (!p.title) return { error: `${p.name}: doplňte funkci, třeba „realitní makléř“.` };
+    if (p.phone && !PHONE.test(p.phone)) return { error: `${p.name}: telefon nemá správný tvar. Vzor: +420 777 123 456` };
+    if (p.email && !MAIL.test(p.email)) return { error: `${p.name}: e-mail nemá správný tvar.` };
+    if (hasFile && !file.type.startsWith("image/")) return { error: `${p.name}: fotka musí být obrázek (JPG, PNG nebo WebP).` };
+    list.push({ ...p, photo_url: r.drop ? null : (old?.photo_url ?? null) });
+  }
+  // everything is valid, only now are the photos stored
+  try {
+    for (const p of list) {
+      const file = fd.get(`photo-${p.key}`);
+      if (!isAccountKey(p.key) && file instanceof File && file.size > 0) p.photo_url = (await storeUploads([file]))[0] ?? p.photo_url;
+    }
+  } catch (e) {
+    return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
+  setContent("people", list);
+  return webDone("Uloženo. Tým na webu je aktuální.");
+}
+
+export async function saveOfficeAction(_p: WebState, fd: FormData): Promise<WebState> {
+  await requireOwner();
+  const { getContent, setContent } = await import("@/lib/content");
+  const { addressSpot } = await import("@/lib/geocode");
+  const old = getContent("office");
+  const o = { ...old, phone: cut(fd.get("phone"), 30), email: cut(fd.get("email"), 120), street: cut(fd.get("street"), 100), city: cut(fd.get("city"), 100) };
+  if (!PHONE.test(o.phone)) return { error: "Telefon nemá správný tvar. Vzor: +420 777 123 456" };
+  if (!MAIL.test(o.email)) return { error: "E-mail nemá správný tvar." };
+  if (!o.street) return { error: "Doplňte ulici a číslo." };
+  if (!/^\d{3} \d{2} \S/.test(o.city)) return { error: "Město pište i s PSČ, třeba „551 01 Jaroměř“." };
+  for (const [k, host, name] of [
+    ["facebook", "facebook.com", "Facebook"],
+    ["instagram", "instagram.com", "Instagram"],
+    ["tiktok", "tiktok.com", "TikTok"],
+  ] as const) {
+    const v = cut(fd.get(k), 300);
+    if (v && !new RegExp(`^https://([\\w-]+\\.)*${host.replace(".", "\\.")}/`, "i").test(v)) return { error: `${name}: vložte celý odkaz na profil, začíná https://www.${host}/` };
+    o[k] = v;
+  }
+  const spot = cut(fd.get("spot"), 60);
+  const typed = spot.match(/^(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/);
+  if (spot && !typed) return { error: "Poloha na mapě: dvě čísla oddělená čárkou, třeba 50.34555, 15.91045." };
+  const moved = o.street !== old.street || o.city !== old.city;
+  if (typed && (Number(typed[1]) !== old.lat || Number(typed[2]) !== old.lng)) {
+    o.lat = Number(typed[1]);
+    o.lng = Number(typed[2]);
+  } else if (moved || !typed) {
+    const hit = await addressSpot(o.street, o.city.replace(/^\d{3} \d{2} /, ""));
+    if (!hit) return { error: "Adresu se nepodařilo najít na mapě, nic se neuložilo. Zkontrolujte ji, nebo doplňte polohu z Google Map." };
+    o.lat = hit.lat;
+    o.lng = hit.lng;
+  }
+  setContent("office", o);
+  return webDone("Uloženo. Kontakty jsou na celém webu aktuální.");
+}
+
 export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<WebState> {
   await requireOwner();
   const { setContent } = await import("@/lib/content");

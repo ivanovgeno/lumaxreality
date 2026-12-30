@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DEFAULT_TITLE, jsonLdHtml, pageMeta, siteUrl } from "@/lib/seo";
-import { CLAIM, CONTACT } from "@/components/site";
+import { CLAIM } from "@/components/site";
+import { office } from "@/lib/office";
 import { countListings, findListings, places, type PlaceCount } from "@/lib/listings";
 import { pluralOffers } from "@/lib/format";
 import { ListingCard } from "@/components/ListingCard";
@@ -24,9 +25,10 @@ export const metadata: Metadata = pageMeta({
 });
 
 /** Who the office is, for the information panel in search results. */
-const office = () => {
+const officeData = () => {
+  const contact = office();
   const site = siteUrl();
-  const [, zip, town] = CONTACT.city.match(/^(\d{3} \d{2}) (.+)$/) ?? [];
+  const [, zip, town] = contact.city.match(/^(\d{3} \d{2}) (.+)$/) ?? [];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -35,18 +37,18 @@ const office = () => {
         "@type": "RealEstateAgent",
         "@id": `${site}/#kancelar`,
         name: "LUMAX Reality",
-        legalName: CONTACT.company,
+        legalName: contact.company,
         slogan: CLAIM,
         url: `${site}/`,
         logo: `${site}/brand/icon-512.png`,
         image: `${site}/nahled/web`,
-        telephone: CONTACT.phone,
-        email: CONTACT.email,
-        identifier: { "@type": "PropertyValue", propertyID: "IČO", value: CONTACT.ico },
-        address: { "@type": "PostalAddress", streetAddress: CONTACT.street, postalCode: zip, addressLocality: town, addressCountry: "CZ" },
-        geo: { "@type": "GeoCoordinates", latitude: CONTACT.spot.lat, longitude: CONTACT.spot.lng },
+        telephone: contact.phone,
+        email: contact.email,
+        identifier: { "@type": "PropertyValue", propertyID: "IČO", value: contact.ico },
+        address: { "@type": "PostalAddress", streetAddress: contact.street, postalCode: zip, addressLocality: town, addressCountry: "CZ" },
+        geo: { "@type": "GeoCoordinates", latitude: contact.spot.lat, longitude: contact.spot.lng },
         areaServed: ["Královéhradecký kraj", "Česká republika", "Egypt"],
-        sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.tiktok].filter(Boolean),
+        sameAs: [contact.facebook, contact.instagram, contact.tiktok].filter(Boolean),
       },
     ],
   };
@@ -91,7 +93,7 @@ export default function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(office())} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(officeData())} />
       <section className="hero" aria-label="Dva trhy, jedna kancelář">
         <Link href="/cesko" className="market market-cz">
           <img src="/photos/hero-cz.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />

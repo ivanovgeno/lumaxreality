@@ -1904,6 +1904,7 @@ p {
   border-color: var(--gold);
 }
 .adm-table-wrap {
+  position: relative; /* keeps the hidden labels inside, otherwise they widen the page on phones */
   overflow-x: auto;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
@@ -5926,4 +5927,121 @@ article.card[data-reserved]:hover .card-media img {
 .adm-feeds a {
   color: var(--gold);
   overflow-wrap: anywhere;
+}
+
+/* ---------- admin: team ---------- */
+
+.adm-person-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.adm-person-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-2);
+  color: var(--gold);
+  font-weight: 600;
+  object-fit: cover;
+  object-position: top;
+}
+.adm-person-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.adm-person-name span {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.adm-person .adm-row-tools {
+  align-items: center;
+}
+.adm-person[data-hidden="true"] .adm-person-photo {
+  opacity: 0.4;
+}
+.adm-person-form:not([hidden]) {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-soft);
+}
+.adm-person-remove {
+  justify-self: start;
+}
+@media (max-width: 560px) {
+  .adm-person-head {
+    flex-wrap: wrap;
+  }
+  .adm-person-name {
+    flex-basis: calc(100% - 56px - var(--s-3));
+  }
+  .adm-person .adm-row-tools {
+    width: 100%;
+  }
+  .adm-person .adm-row-tools .btn {
+    margin-right: auto;
+  }
+}
+
+/* ---------- admin: header on narrow screens ---------- */
+
+.adm-main .adm-card[id] {
+  scroll-margin-top: 80px;
+}
+@media (max-width: 860px) {
+  .adm-main .adm-card[id] {
+    scroll-margin-top: 112px;
+  }
+  .adm-savebar {
+    top: 96px;
+  }
+  .adm-bar,
+  .adm-bar-in {
+    height: auto;
+  }
+  .adm-bar-in {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 8px 0;
+  }
+  .adm-bar .brand {
+    display: block;
+    margin-right: auto;
+  }
+  /* the sections get a row of their own and slide sideways when they do not fit */
+  .adm-bar nav {
+    order: 1;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    gap: var(--s-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .adm-bar nav::-webkit-scrollbar {
+    display: none;
+  }
+  .adm-bar nav a,
+  .adm-bar nav a:last-child {
+    display: block;
+    flex: none;
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 600px) {
+  .adm-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-savebar,
+  .adm-savebar .adm-actions {
+    flex-wrap: wrap;
+  }
 }

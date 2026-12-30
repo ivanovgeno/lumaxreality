@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 import { SELL_STEPS as STEPS } from "@/components/sell-steps";
 import { StepArt } from "@/components/StepArt";
@@ -20,6 +20,7 @@ export const metadata: Metadata = pageMeta({
 
 
 export default function ChciProdat() {
+  const contact = office();
   return (
     <>
       <section className="page-hero page-hero-short">
@@ -63,8 +64,8 @@ export default function ChciProdat() {
             <p>Napište nám pár údajů o nemovitosti. Ozveme se a domluvíme schůzku.</p>
             <LeadForm kind="sell" withProperty submitLabel="Chci odhad ceny" />
           </div>
-          <a className="btn btn-line tnum" href={CONTACT.phoneHref}>
-            <IconPhone /> Raději zavolám: {CONTACT.phone}
+          <a className="btn btn-line tnum" href={contact.phoneHref}>
+            <IconPhone /> Raději zavolám: {contact.phone}
           </a>
         </aside>
       </div>

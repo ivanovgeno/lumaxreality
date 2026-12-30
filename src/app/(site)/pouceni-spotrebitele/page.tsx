@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Company, Disputes, Legal, Mail, Phone } from "@/components/Legal";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 
 export const metadata: Metadata = pageMeta({
   path: "/pouceni-spotrebitele",
@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function Pouceni() {
+  const contact = office();
   return (
     <Legal path="/pouceni-spotrebitele" title="Poučení spotřebitele">
       <p>
@@ -78,7 +79,7 @@ export default function Pouceni() {
       <p>Vyplňte tento formulář a pošlete ho zpět pouze v případě, že chcete od smlouvy odstoupit.</p>
       <div className="legal-form">
         <p>
-          Adresát: {CONTACT.company}, {CONTACT.street}, {CONTACT.city}, e-mail {CONTACT.email}
+          Adresát: {contact.company}, {contact.street}, {contact.city}, e-mail {contact.email}
         </p>
         <p>Oznamuji, že tímto odstupuji od smlouvy o poskytnutí těchto služeb: smlouva o realitním zprostředkování</p>
         <dl>

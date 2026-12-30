@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT } from "./site";
+import { office } from "@/lib/office";
 
 export const LEGAL_FROM = "1. 1. 2027";
 /** Company register entry of the office, as the public register states it. */
@@ -35,19 +35,27 @@ export function Legal({ path, title, children }: { path: (typeof PAGES)[number][
 }
 
 export function Company() {
+  const c = office();
   return (
     <>
-      {CONTACT.company}, se sídlem {CONTACT.street}, {CONTACT.city}, IČO {CONTACT.ico}, {REGISTER}
+      {c.company}, se sídlem {c.address}, IČO {c.ico}, {REGISTER}
     </>
   );
 }
 
-export const Mail = () => <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>;
-export const Phone = () => (
-  <a className="tnum" href={CONTACT.phoneHref}>
-    {CONTACT.phone}
-  </a>
-);
+export function Mail() {
+  const { email } = office();
+  return <a href={`mailto:${email}`}>{email}</a>;
+}
+
+export function Phone() {
+  const { phone, phoneHref } = office();
+  return (
+    <a className="tnum" href={phoneHref}>
+      {phone}
+    </a>
+  );
+}
 
 /** Out-of-court consumer disputes: address per the public register and coi.gov.cz, checked 12/2026. */
 export function Disputes() {

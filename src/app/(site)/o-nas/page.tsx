@@ -6,7 +6,7 @@ import { ReviewsSection, Stats } from "@/components/Proof";
 import { getContent } from "@/lib/content";
 import { WriteTo } from "@/components/WriteTo";
 import { team, type Member } from "@/lib/team";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 import { IconExternal, IconMail, IconPhone } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +19,6 @@ export const generateMetadata = (): Metadata =>
     title: "O nás: realitní kancelář z Jaroměře",
     description: "LUMAX Reality je realitní kancelář z Jaroměře. Poznejte náš tým, podívejte se, kde nás najdete, a přečtěte si, co o nás říkají klienti.",
   });
-
-const MAPY = "https://mapy.cz/zakladni?q=Na%20Zavadilce%20795%2C%20Jarom%C4%9B%C5%99";
-const ROUTE = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`LUMAX Reality, ${CONTACT.street}, ${CONTACT.city}`)}`;
 
 function Socials({ b }: { b: Member }) {
   const links = [
@@ -51,6 +48,9 @@ const initials = (name: string) =>
 
 export default function ONas() {
   const people = team();
+  const contact = office();
+  const mapy = `https://mapy.cz/zakladni?q=${encodeURIComponent(contact.address)}`;
+  const route = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`LUMAX Reality, ${contact.address}`)}`;
   const photo = getContent("team").url;
   return (
     <>
@@ -125,31 +125,31 @@ export default function ONas() {
           </div>
           <div className="office">
             <div className="office-info">
-              <strong>{CONTACT.company}</strong>
+              <strong>{contact.company}</strong>
               <p>
-                {CONTACT.street}
+                {contact.street}
                 <br />
-                {CONTACT.city}
+                {contact.city}
                 <br />
-                IČO {CONTACT.ico}
+                IČO {contact.ico}
               </p>
-              <a className="tnum" href={CONTACT.phoneHref}>
-                <IconPhone /> {CONTACT.phone}
+              <a className="tnum" href={contact.phoneHref}>
+                <IconPhone /> {contact.phone}
               </a>
-              <a href={`mailto:${CONTACT.email}`}>
-                <IconMail /> {CONTACT.email}
+              <a href={`mailto:${contact.email}`}>
+                <IconMail /> {contact.email}
               </a>
               <WriteTo name="Napište kanceláři" label="Napsat kanceláři" className="btn btn-gold" />
             </div>
             <div className="office-map">
-              <MapFrame close spot={CONTACT.spot} place={`${CONTACT.street}, ${CONTACT.city}`} />
+              <MapFrame close spot={contact.spot} place={contact.address} />
               <div className="loc-note">
                 <span>Po domluvě přijedeme i k vám.</span>
                 <span className="office-links">
-                  <a href={MAPY} target="_blank" rel="noopener">
+                  <a href={mapy} target="_blank" rel="noopener">
                     Otevřít na Mapy.cz <IconExternal />
                   </a>
-                  <a href={ROUTE} target="_blank" rel="noopener">
+                  <a href={route} target="_blank" rel="noopener">
                     Naplánovat trasu <IconExternal />
                   </a>
                 </span>

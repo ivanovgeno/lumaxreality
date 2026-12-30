@@ -1,6 +1,6 @@
 import "server-only";
 import { siteUrl } from "./seo";
-import { CONTACT } from "@/components/site";
+import { office } from "./office";
 import { getListing } from "./listings";
 import type { Member } from "./team";
 
@@ -35,7 +35,7 @@ export type LeadMail = {
 export async function notifyLead(l: LeadMail) {
   if (!mailConfigured()) return;
   const listing = l.listingId ? getListing(l.listingId) : null;
-  const to = l.to?.email || (l.to ? null : listing?.broker_email) || CONTACT.email;
+  const to = l.to?.email || (l.to ? null : listing?.broker_email) || office().email;
   const site = siteUrl();
   const text = [
     l.to ? `Zpráva pro: ${l.to.name}` : null,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { Company, Legal, Mail, Phone } from "@/components/Legal";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 
 export const metadata: Metadata = pageMeta({
   path: "/oznamovaci-system",
@@ -28,6 +28,7 @@ const AREAS = [
 ];
 
 export default function Oznamovani() {
+  const contact = office();
   return (
     <Legal path="/oznamovaci-system" title="Vnitřní oznamovací systém">
       <p>
@@ -37,10 +38,10 @@ export default function Oznamovani() {
       <h2>Kde oznámení podat</h2>
       <ul>
         <li>
-          Příslušná osoba: {CONTACT.person}, <Phone />, <Mail />. Oznámení přijme osobně, telefonicky i e-mailem.
+          Příslušná osoba: {contact.person}, <Phone />, <Mail />. Oznámení přijme osobně, telefonicky i e-mailem.
         </li>
         <li>
-          Písemně na adresu {CONTACT.street}, {CONTACT.city}, v obálce označené „VNITŘNÍ OZNAMOVACÍ SYSTÉM“ a „Neotevírat, důvěrné“.
+          Písemně na adresu {contact.street}, {contact.city}, v obálce označené „VNITŘNÍ OZNAMOVACÍ SYSTÉM“ a „Neotevírat, důvěrné“.
         </li>
         <li>
           Oznámení můžete podat také přímo{" "}

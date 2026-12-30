@@ -4,10 +4,11 @@ import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { findListings } from "@/lib/listings";
+import { teamRows } from "@/lib/team";
 import { capiConfigured } from "@/lib/meta-capi";
 import { measures } from "@/lib/tracking";
 import { AdminNav } from "../AdminNav";
-import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, TeamPhotoForm, TrackingForm } from "./WebForms";
+import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, OfficeForm, PeopleForm, TeamPhotoForm, TrackingForm } from "./WebForms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Obsah webu · Administrace", robots: { index: false } };
@@ -30,7 +31,12 @@ export default async function WebContent() {
   const tracking = getContent("tracking");
   const services = [tracking.ga4, tracking.gads, tracking.meta, tracking.tiktok, tracking.sklikRtg || tracking.sklikConv, tracking.gtm].filter(Boolean).length;
   const site = siteUrl();
+  const people = teamRows();
+  const shown = people.filter((p) => !p.hidden).length;
+  const contacts = getContent("office");
   const status = [
+    ["Kontakty", contacts.phone, "#kontakty"],
+    ["Náš tým", shown ? cz(shown, "člověk", "lidé", "lidí") : null, "#lide"],
     ["Fotka týmu", team.url ? "nahraná" : null, "#tym"],
     ["Recenze", reviews.items.length || reviews.rating ? cz(reviews.items.length, "recenze", "recenze", "recenzí") : null, "#recenze"],
     ["Čísla", stats.length ? cz(stats.length, "číslo", "čísla", "čísel") : null, "#cisla"],
@@ -56,6 +62,8 @@ export default async function WebContent() {
           ))}
         </nav>
         <div className="adm-editor">
+          <OfficeForm initial={contacts} />
+          <PeopleForm initial={people} />
           <TeamPhotoForm initial={team} />
           <ReviewsForm initial={reviews} />
           <StatsForm initial={stats} sold={sold.length} />

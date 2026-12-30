@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { CONTACT } from "@/components/site";
+import { office } from "@/lib/office";
 import { Legal } from "@/components/Legal";
 import { CookieSettings } from "@/components/Measure";
 import { getContent } from "@/lib/content";
@@ -26,6 +26,7 @@ const services = (t: Tracking) =>
   ].filter((r): r is string[] => Array.isArray(r));
 
 export default function Cookies() {
+  const contact = office();
   const t = getContent("tracking");
   const on = measures(t);
   return (
@@ -123,7 +124,7 @@ export default function Cookies() {
           nepřihlásíte do administrace.
         </p>
         <p>
-          Dotazy posílejte na <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. Více o zpracování údajů najdete v{" "}
+          Dotazy posílejte na <a href={`mailto:${contact.email}`}>{contact.email}</a>. Více o zpracování údajů najdete v{" "}
           <Link href="/ochrana-osobnich-udaju">zásadách ochrany osobních údajů</Link>.
         </p>
     </Legal>
