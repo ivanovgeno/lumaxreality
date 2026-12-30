@@ -5900,18 +5900,15 @@ article.card[data-reserved]:hover .card-media img {
   position: relative;
 }
 
-/* six people: three in a row on a laptop, all six on a wide screen */
+/* the team: three in a row on a tablet, four on a computer */
 @media (min-width: 700px) {
   .team {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1240px) {
+@media (min-width: 1000px) {
   .team {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 20px;
-  }
-  .team li a[href^="mailto"] {
-    font-size: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 48px;
   }
 }

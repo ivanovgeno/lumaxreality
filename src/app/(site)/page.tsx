@@ -139,7 +139,7 @@ export default function Home() {
             <p className="lede">
               Od prvního setkání po předání klíčů. Nemovitost připravíme, nafotíme a natočíme vlastním týmem, naceníme ji
               podle skutečného trhu a vedeme celý obchod až k podpisu. Spolupracujeme s{" "}
-              <a href="https://www.ppsadvokati.cz/" target="_blank" rel="noopener">
+              <a href="https://www.ppsadvokati.cz/tym/frantisek-divisek" target="_blank" rel="noopener">
                 PPS advokáti Hradec Králové
               </a>{" "}
               a{" "}
