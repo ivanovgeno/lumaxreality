@@ -75,7 +75,7 @@ export function ensureOwner() {
   if (n === 0) {
     const pw = process.env.ADMIN_PASSWORD;
     if (!pw) return; // cannot bootstrap without a password; login explains it
-    d.prepare("INSERT INTO users (email, name, phone, role, title, password_hash) VALUES (?, ?, ?, 'owner', ?, ?)").run(
+    d.prepare("INSERT INTO users (email, name, phone, role, title, photo_url, password_hash) VALUES (?, ?, ?, 'owner', ?, '/photos/tym/maxmilian-dlabola.webp', ?)").run(
       process.env.ADMIN_EMAIL ?? "dlabola@lumaxreality.cz",
       process.env.ADMIN_NAME ?? "Maxmilian Dlabola",
       process.env.ADMIN_PHONE ?? "+420 733 509 348",

@@ -17,7 +17,7 @@ export function team(): Member[] {
     photo_url: u.photo_url ?? PEOPLE.find((p) => same(p.name, u.name))?.photo_url ?? null,
     key: `u-${u.id}`,
   }));
-  if (!users.length) users.push({ key: "kancelar", name: CONTACT.person, title: CONTACT.role, phone: CONTACT.phone, email: CONTACT.email });
+  if (!users.length) users.push({ key: "kancelar", name: CONTACT.person, title: CONTACT.role, phone: CONTACT.phone, email: CONTACT.email, photo_url: "/photos/tym/maxmilian-dlabola.webp" });
   const rest = PEOPLE.filter((p) => !users.some((u) => same(u.name, p.name)));
   // the company directors first, then the brokers
   return [...users, ...rest].sort((a, b) => Number(isDirector(b)) - Number(isDirector(a)));

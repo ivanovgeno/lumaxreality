@@ -5665,3 +5665,50 @@ article.card[data-reserved]:hover .card-media img {
     display: none; /* room for the whole label */
   }
 }
+
+/* what a listing offers besides photos, in the corner of its card; under the rent chip when there is one */
+.card-media {
+  container-type: inline-size;
+}
+.card-has {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+}
+.card-has[data-below] {
+  top: 44px;
+}
+.card-has > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.82);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.card-has svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+@container (max-width: 300px) {
+  .card-has .long {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 1100px) {
+  .team {
+    grid-template-columns: repeat(5, minmax(0, 1fr)); /* the whole team in one row */
+  }
+}

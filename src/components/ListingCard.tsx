@@ -3,7 +3,7 @@ import type { Listing } from "@/lib/listings";
 import { formatPrice, mainArea, priceGuide, shortPlace } from "@/lib/format";
 import { eurRate } from "@/lib/rates";
 import { COUNTRIES, OFFERS } from "@/lib/codebook";
-import { IconArea, IconPin } from "./icons";
+import { IconArea, IconCube, IconPin, IconPlay } from "./icons";
 
 /** showCountry: off where the whole list is one country (the Egypt page, a country tab, similar listings) */
 export async function ListingCard({ l, priority = false, showCountry = true }: { l: Listing; priority?: boolean; showCountry?: boolean }) {
@@ -33,6 +33,20 @@ export async function ListingCard({ l, priority = false, showCountry = true }: {
         ) : null}
         {l.offer === "rent" ? (
           <span className="chip chip-right">{OFFERS.rent}</span>
+        ) : null}
+        {l.video_file || l.video_url || l.tour_url ? (
+          <span className="card-has" data-below={l.offer === "rent" ? "true" : undefined}>
+            {l.video_file || l.video_url ? (
+              <span>
+                <IconPlay /> Video
+              </span>
+            ) : null}
+            {l.tour_url ? (
+              <span>
+                <IconCube /> <span>3D<span className="long"> prohlídka</span></span>
+              </span>
+            ) : null}
+          </span>
         ) : null}
         <span className="card-price tnum">
           {formatPrice(l)}
