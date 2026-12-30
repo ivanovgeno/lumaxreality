@@ -138,7 +138,15 @@ export default function Home() {
             </h2>
             <p className="lede">
               Od prvního setkání po předání klíčů. Nemovitost připravíme, nafotíme a natočíme vlastním týmem, naceníme ji
-              podle skutečného trhu a vedeme celý obchod až k podpisu. Spolupracujeme s PPS advokáti Hradec Králové a iv Production.
+              podle skutečného trhu a vedeme celý obchod až k podpisu. Spolupracujeme s{" "}
+              <a href="https://www.ppsadvokati.cz/" target="_blank" rel="noopener">
+                PPS advokáti Hradec Králové
+              </a>{" "}
+              a{" "}
+              <a href="https://www.ivproduction.cz/" target="_blank" rel="noopener">
+                Iv Production
+              </a>
+              .
             </p>
             <div className="actions">
               <Link href="/chci-prodat" className="btn btn-gold">

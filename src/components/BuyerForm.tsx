@@ -8,7 +8,7 @@ import { CZ_REGIONS } from "@/lib/regions";
 
 export type BuyerDefaults = { offer?: string; category?: string; place?: string };
 
-/** "Buďte první": what the buyer wants, where and for how much. New listings that match go to their e-mail. */
+/** "Buďte první": what the buyer wants, and where. New listings that match go to their e-mail. */
 export function BuyerForm({ defaults = {}, resorts }: { defaults?: BuyerDefaults; resorts: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitBuyer, null);
   const f = { ...defaults, ...(state?.fields ?? {}) } as Record<string, string | undefined>;
@@ -82,22 +82,6 @@ export function BuyerForm({ defaults = {}, resorts }: { defaults?: BuyerDefaults
           <label className="field-l">
             <span>Město a okolí</span>
             <input name="detail" placeholder={egypt ? "např. přímo u moře" : "např. Jaroměř a okolí"} defaultValue={f.detail} />
-          </label>
-        </div>
-      </fieldset>
-      <fieldset className="buyer-set">
-        <legend>Za kolik</legend>
-        <div className="buyer-price">
-          <label className="field-l">
-            <span>Nejvýš</span>
-            <input name="budget" inputMode="numeric" placeholder={egypt ? "např. 120 000" : "např. 4 500 000"} defaultValue={f.budget} />
-          </label>
-          <label className="field-l">
-            <span>Měna</span>
-            <select name="currency" defaultValue={f.currency ?? (egypt ? "EUR" : "CZK")} key={`${egypt}${f.currency}`}>
-              <option value="CZK">Kč</option>
-              <option value="EUR">€</option>
-            </select>
           </label>
         </div>
       </fieldset>

@@ -22,7 +22,7 @@ export async function ListingCard({ l, priority = false, showCountry = true }: {
             decoding="async"
           />
         ) : null}
-        {showCountry ? <span className="chip">{COUNTRIES[l.country]}</span> : null}
+        {showCountry ? <span className="chip">{l.country === "CZ" ? "Česko" : COUNTRIES[l.country]}</span> : null}
         {l.country === "EG" && l.cz_seller ? (
           <span className={showCountry ? "chip chip-cz" : "chip chip-cz chip-top"} title="Přímo od českého prodávajícího">
             Český majitel

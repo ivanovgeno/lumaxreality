@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["Výběr", "Vyberete si z nabídky, nebo nám řeknete, co hledáte, kde a za kolik. Ozveme se, když se taková nemovitost objeví."],
+  ["Výběr", "Vyberete si z nabídky, nebo nám řeknete, co a kde hledáte. Ozveme se, když se taková nemovitost objeví."],
   ["Prohlídka", "Nemovitost si projdete s makléřem na místě a dostanete odpovědi na stav domu, provozní náklady i okolí."],
   ["Rezervace a prověření", "Nemovitost vám zarezervujeme a zkontrolujeme katastr, vlastnictví a případná omezení."],
   ["Financování a smlouvy", "S hypotékou pomůže finanční poradce. Kupní smlouvu a úschovu peněz zajistí ověřený advokát."],

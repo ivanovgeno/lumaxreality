@@ -50,24 +50,14 @@ export async function submitLead(_prev: FormState, fd: FormData): Promise<FormSt
   return { ok: true };
 }
 
-/* ---------- Buďte první: what the buyer looks for, where and for how much ---------- */
-
-/** "4 500 000", "4.500.000", "4,5 mil" → number */
-function money(raw: string): number | null {
-  const m = raw.toLowerCase().replace(/[\s\u00a0]/g, "").match(/^(\d[\d.,]*)(mil|m|tis|t)?/);
-  if (!m) return null;
-  const n = m[2] ? Number(m[1].replace(",", ".")) * (m[2].startsWith("m") ? 1e6 : 1e3) : Number(m[1].replace(/[.,]/g, ""));
-  return Number.isFinite(n) && n > 0 && n < 1e10 ? Math.round(n) : null;
-}
+/* ---------- Buďte první: what the buyer looks for and where ---------- */
 
 export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormState> {
   const s = (k: string) => String(fd.get(k) ?? "").trim().slice(0, 300);
   if (s("website")) return { ok: true, done: "Děkujeme" }; // honeypot
-  const fields = Object.fromEntries(["offer", "category", "place", "detail", "budget", "currency", "name", "email", "phone", "consent"].map((k) => [k, s(k)]));
+  const fields = Object.fromEntries(["offer", "category", "place", "detail", "name", "email", "phone", "consent"].map((k) => [k, s(k)]));
   if (!fields.name) return { error: "Vyplňte prosím jméno.", fields };
   if (!EMAIL.test(fields.email)) return { error: "Nabídky posíláme e-mailem. Zadejte prosím platnou adresu.", fields };
-  const budget = fields.budget ? money(fields.budget) : null;
-  if (fields.budget && !budget) return { error: "Částku zadejte číslem, například 4 500 000.", fields };
   if (fd.get("consent") !== "on") return { error: "Pro zasílání nabídek potřebujeme váš souhlas.", fields };
   const [c, name = ""] = s("place").split(":");
   const country = c === "EG" ? "EG" : "CZ";
@@ -77,7 +67,6 @@ export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormS
     offer: country === "EG" ? undefined : fields.offer === "rent" ? "rent" : "sale", // Egypt is sale only
     category: fields.category in CATEGORIES ? fields.category : undefined,
     place,
-    price: budget ? `${fields.currency === "EUR" ? "EUR" : "CZK"}:${budget}` : undefined,
   });
   const want = describeQuery(query);
   addWatchdog({ email: fields.email, name: fields.name, query, source: "search" });

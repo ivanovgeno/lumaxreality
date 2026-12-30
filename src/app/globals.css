@@ -431,7 +431,7 @@ p {
   justify-items: center;
   gap: 4px;
   white-space: nowrap;
-  font-size: clamp(18px, 1.55vw, 24px);
+  font-size: clamp(22.5px, 1.94vw, 30px);
   font-weight: 600;
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
 }
@@ -441,13 +441,13 @@ p {
   gap: 12px;
 }
 .market-label svg {
-  width: 22px;
-  height: 24px;
+  width: 27px;
+  height: 30px;
   color: var(--gold);
   filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.5));
 }
 .market-label .count {
-  font-size: 16px;
+  font-size: 19.2px;
   font-weight: 400;
 }
 
@@ -600,14 +600,14 @@ p {
     transform: none;
     justify-items: start;
     white-space: normal;
-    font-size: 18px;
+    font-size: 22.5px;
   }
   .market-label svg {
-    width: 18px;
-    height: 20px;
+    width: 22px;
+    height: 25px;
   }
   .market-label .count {
-    font-size: 14px;
+    font-size: 16.8px;
   }
   .market::after {
     background: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 55%), rgba(0, 0, 0, 0.2);
@@ -5289,11 +5289,6 @@ video.media-frame[data-shape="portrait"] {
   font-weight: 600;
   color: var(--gold);
 }
-.buyer-price {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px;
-  gap: var(--s-4);
-}
 .buyer .form {
   gap: var(--s-5);
 }
@@ -5549,8 +5544,11 @@ article.card[data-reserved]:hover .card-media img {
     grid-template-columns: 1fr;
   }
   .market-name {
+    /* the pin above the name, so the larger name fits half of a phone */
+    flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
-    font-size: 15px;
+    font-size: min(18.75px, 5vw);
     white-space: nowrap;
   }
   .team {
@@ -5559,4 +5557,14 @@ article.card[data-reserved]:hover .card-media img {
   .page-hero::before {
     background: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.78) 55%, rgba(0, 0, 0, 0.25) 100%);
   }
+}
+
+.band .lede a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.band .lede a:hover {
+  color: var(--text);
 }
