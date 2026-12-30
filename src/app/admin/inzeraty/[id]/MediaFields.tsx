@@ -192,7 +192,7 @@ export function VideoField({ url, file, orientation }: { url?: string | null; fi
         </div>
         <div className="adm-media-col">
           <label className="field-l">
-            <span className="adm-sub">Nebo odkaz (YouTube, Vimeo)</span>
+            <span className="adm-sub">Nebo odkaz (YouTube, Vimeo, Google Disk)</span>
             <input
               name="video_url"
               type="url"
@@ -214,7 +214,9 @@ export function VideoField({ url, file, orientation }: { url?: string | null; fi
                 ? "YouTube video poznáno, na webu se přehraje přímo na stránce."
                 : src.kind === "vimeo"
                   ? "Vimeo video poznáno, na webu se přehraje přímo na stránce."
-                  : "Tenhle odkaz se na webu zobrazí jako tlačítko, přehrát na stránce ho nejde."}
+                  : src.kind === "drive"
+                    ? "Video z Google Disku poznáno. Aby se návštěvníkům přehrálo, musí být sdílené pro každého, kdo má odkaz."
+                    : "Tenhle odkaz se na webu zobrazí jako tlačítko, přehrát na stránce ho nejde."}
             </small>
           ) : null}
           <small className="adm-hint">Na portály (Sreality) se posílá odkaz na YouTube. Nahraný soubor se přehrává na našem webu.</small>

@@ -4,6 +4,7 @@
 export type VideoSource =
   | { kind: "youtube"; id: string; embed: string; watch: string }
   | { kind: "vimeo"; id: string; embed: string; watch: string }
+  | { kind: "drive"; id: string; embed: string; watch: string }
   | { kind: "file"; src: string }
   | { kind: "link"; href: string };
 
@@ -16,6 +17,12 @@ export function youtubeId(url: string): string | null {
 
 export function vimeoId(url: string): string | null {
   const m = url.match(/vimeo\.com\/(?:video\/)?(\d{6,})/i);
+  return m ? m[1] : null;
+}
+
+/** Google Drive file; it plays for visitors only when it is shared with anyone who has the link. */
+export function driveId(url: string): string | null {
+  const m = url.match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:.*&)?id=)([\w-]{20,})/i);
   return m ? m[1] : null;
 }
 
@@ -32,6 +39,8 @@ export function videoSource(url: string | null | undefined): VideoSource | null 
     };
   const vm = vimeoId(url);
   if (vm) return { kind: "vimeo", id: vm, embed: `https://player.vimeo.com/video/${vm}?dnt=1`, watch: `https://vimeo.com/${vm}` };
+  const gd = driveId(url);
+  if (gd) return { kind: "drive", id: gd, embed: `https://drive.google.com/file/d/${gd}/preview`, watch: `https://drive.google.com/file/d/${gd}/view` };
   return { kind: "link", href: url };
 }
 
