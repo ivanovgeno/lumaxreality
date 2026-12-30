@@ -34,7 +34,7 @@ export default function JakProdavame() {
   return (
     <>
       <section className="page-hero page-hero-short">
-        <img src="/photos/hero-cz.webp" alt="" />
+        <img src="/photos/jak-prodavame.webp" alt="" />
         <div className="wrap">
           <h1>Jak prodáváme nemovitosti</h1>
           <p className="lede">

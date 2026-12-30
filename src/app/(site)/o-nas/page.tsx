@@ -48,7 +48,7 @@ export default function ONas() {
   return (
     <>
       <section className="page-hero about-hero">
-        <img src={photo ?? "/photos/cesko.webp"} alt={photo ? "Tým LUMAX Reality" : "Rodinný dům s červenou střechou v zeleni"} fetchPriority="high" />
+        <img src={photo ?? "/photos/jaromer.webp"} alt={photo ? "Tým LUMAX Reality" : "Střechy města s kostelní věží z dronu"} fetchPriority="high" />
         <div className="wrap">
           <h1>O nás</h1>
           <p className="lede">

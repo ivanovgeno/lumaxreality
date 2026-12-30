@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconArrow } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Služby",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
     "Prodej, pronájem a výkup nemovitostí, odhad ceny, smluvní dokumentace, příprava a focení, inzerce na více než 30 portálech a financování.",
 };
 
-type Service = { h: string; img: string; alt: string; lead: string; text: string; points?: [string, string][]; link?: { href: string; label: string } };
+type Service = { h: string; img: string; alt: string; lead: string; text: string; link?: { href: string; label: string } };
 
 const SERVICES: Service[] = [
   {
@@ -37,13 +38,7 @@ const SERVICES: Service[] = [
     img: "priprava",
     alt: "Kuchyně připravená na focení s prostřeným stolem",
     lead: "Přijít s fotoaparátem a udělat pár fotek dnes nestačí. Nemovitost připravíme tak, aby se prodala za co nejlepší cenu.",
-    text: "",
-    points: [
-      ["Vystěhování", "Podle potřeby zajistíme kompletní vystěhování."],
-      ["Home staging", "Před focením nemovitost uklidíme a zařídíme tak, aby vynikla."],
-      ["Profesionální fotografie", "Nafotíme ji v nejlepší kvalitě a z úhlů, které prodávají."],
-      ["Video a virtuální prohlídka", "Natočíme video nebo připravíme 3D prohlídku v systému Matterport."],
-    ],
+    text: "Zajistíme vystěhování, úklid a home staging, profesionální fotografie a video nebo 3D prohlídku v systému Matterport.",
     link: { href: "/jak-prodavame", label: "Jak prodáváme" },
   },
   {
@@ -86,42 +81,34 @@ export default function Sluzby() {
           Kromě prodeje a pronájmu vám pomůžeme se vším, co je při prodeji nebo koupi nemovitosti potřeba.
         </p>
       </header>
-      <div className="section" style={{ paddingTop: "var(--s-5)" }}>
+      <ul className="svc-cards">
         {SERVICES.map((s, i) => (
-          <section key={s.h} className="svc-group svc-row">
+          <li key={s.h} className="card svc-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/photos/sluzby/${s.img}.webp`} alt={s.alt} width={1080} height={810} loading={i < 2 ? "eager" : "lazy"} />
-            <div>
+            <img src={`/photos/sluzby/${s.img}.webp`} alt={s.alt} width={1080} height={810} loading={i < 3 ? "eager" : "lazy"} />
+            <div className="svc-body">
               <h2>{s.h}</h2>
               <p className="svc-lead">{s.lead}</p>
-              {s.text ? <p>{s.text}</p> : null}
-              {s.points ? (
-                <dl>
-                  {s.points.map(([t, d]) => (
-                    <div key={t}>
-                      <dt>{t}</dt>
-                      <dd>{d}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
+              <p>{s.text}</p>
               {s.link ? (
                 <Link href={s.link.href} className="link-arrow">
-                  {s.link.label}
+                  {s.link.label} <IconArrow />
                 </Link>
               ) : null}
             </div>
-          </section>
+          </li>
         ))}
-        <div className="cta-row">
+        <li className="card svc-card svc-ask">
+          <h2>Nevíte, co z toho potřebujete?</h2>
+          <p>Zavolejte nebo napište. Projdeme vaši situaci a řekneme vám, čím začít.</p>
           <Link href="/chci-prodat" className="btn btn-gold">
             Chci prodat nemovitost
           </Link>
           <Link href="/o-nas#tym" className="btn btn-line">
             Napsat makléři
           </Link>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   );
 }

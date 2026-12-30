@@ -83,14 +83,13 @@ export function DealsMap({ pins }: { pins: DealPin[] }) {
       map?.remove();
     };
   }, [pins]);
-  const sold = pins.filter((p) => !p.rent).length;
   return (
     <div className="deals">
       <div className="deals-map" ref={box} role="region" aria-label="Mapa realizovaných obchodů" />
       <p className="loc-note">
         <span className="deals-key tnum">
-          <span data-kind="sold">Prodáno {sold}</span>
-          <span data-kind="rent">Pronajato {pins.length - sold}</span>
+          <span data-kind="sold">Prodáno</span>
+          <span data-kind="rent">Pronajato</span>
         </span>
         <span>Poloha je přibližná, adresy klientů nezveřejňujeme.</span>
       </p>

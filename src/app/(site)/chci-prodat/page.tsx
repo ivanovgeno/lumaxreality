@@ -4,6 +4,7 @@ import { LeadForm } from "@/components/LeadForm";
 import { CONTACT } from "@/components/site";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 import { SELL_STEPS as STEPS } from "@/components/sell-steps";
+import { StepArt } from "@/components/StepArt";
 import { ReviewsSection, Stats } from "@/components/Proof";
 
 // reviews and figures come from the admin, so the page renders per request
@@ -19,7 +20,7 @@ export default function ChciProdat() {
   return (
     <>
       <section className="page-hero page-hero-short">
-        <img src="/photos/hero-cz.webp" alt="" />
+        <img src="/photos/chci-prodat.webp" alt="" />
         <div className="wrap">
           <h1>Prodejte s klidem. Zbytek je na nás.</h1>
           <Link href="/jak-prodavame" className="link-arrow">
@@ -34,9 +35,10 @@ export default function ChciProdat() {
           <h2 id="postup" className="h2">
             Jak prodej probíhá
           </h2>
-          <ol className="steps steps-col">
-            {STEPS.map(([h, p]) => (
+          <ol className="steps steps-col steps-art">
+            {STEPS.map(([h, p], i) => (
               <li key={h}>
+                <StepArt step={i} />
                 <h3>{h}</h3>
                 <p>{p}</p>
               </li>

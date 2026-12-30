@@ -26,7 +26,7 @@ export default async function Cesko({ searchParams }: { searchParams: Promise<Ra
   return (
     <>
       <section className="page-hero">
-        <img src="/photos/hero-cz.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />
+        <img src="/photos/cesko.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />
         <div className="wrap">
           <h1>Bydlení v České republice</h1>
           <p className="lede">

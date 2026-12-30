@@ -107,7 +107,7 @@ export default function Home() {
           </div>
           <div className="split">
             <div className="split-tile">
-              <img src="/photos/cesko.webp" alt="" loading="lazy" />
+              <img src="/photos/cesko-obec.webp" alt="" loading="lazy" />
               <h3>
                 <Link href="/cesko">Česká republika</Link>
               </h3>

@@ -26,7 +26,7 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
   return (
     <>
       <section className="page-hero">
-        <img src="/photos/hero-eg.webp" alt="Vila s osvětleným bazénem v Sahl Hasheesh večer" fetchPriority="high" />
+        <img src="/photos/egypt-more.webp" alt="Výhled z balkonu na přístav a Rudé moře" fetchPriority="high" />
         <div className="wrap">
           <h1>Bydlení u Rudého moře</h1>
           <p className="lede">
