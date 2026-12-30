@@ -49,7 +49,7 @@ export default function ONas() {
     <>
       <section className="page-hero">
         {/* the team photo from Administrace → Web takes over once it is uploaded */}
-        <img src={photo ?? "/photos/bazen-zapad.webp"} alt={photo ? "Tým LUMAX Reality" : "Střešní terasa s bazénem v Egyptě při západu slunce"} fetchPriority="high" />
+        <img src={photo ?? "/photos/bazen-zapad.webp"} alt={photo ? "Tým LUMAX Reality" : "Střešní terasa s bazénem v Egyptě při západu slunce"} className={photo ? undefined : "hero-right"} fetchPriority="high" />
         <div className="wrap">
           <h1>O nás</h1>
           <p className="lede">
