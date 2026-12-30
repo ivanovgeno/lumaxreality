@@ -5777,16 +5777,16 @@ article.card[data-reserved]:hover .card-media img {
   position: relative;
 }
 
-/* the team: three in a row on a tablet, four on a computer */
+/* the team: three in a row on a tablet, five on a computer */
 @media (min-width: 700px) {
   .team {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 48px;
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1240px) {
   .team {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 48px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
