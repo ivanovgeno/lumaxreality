@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MapFrame } from "@/components/LocationMap";
 import { ReviewsSection, Stats } from "@/components/Proof";
-import { TeamPhoto } from "@/components/TeamPhoto";
+import { getContent } from "@/lib/content";
 import { WriteTo } from "@/components/WriteTo";
 import { team, type Member } from "@/lib/team";
 import { CONTACT } from "@/components/site";
@@ -44,24 +44,29 @@ const initials = (name: string) =>
 
 export default function ONas() {
   const people = team();
+  const photo = getContent("team").url;
   return (
     <>
-      <div className="wrap about-top">
-        <TeamPhoto first standIn={{ src: "/photos/bazen-zapad.webp", alt: "Střešní terasa s bazénem v Egyptě při západu slunce" }} />
-        <div className="about-intro">
+      <section className="page-hero">
+        {/* the team photo from Administrace → Web takes over once it is uploaded */}
+        <img src={photo ?? "/photos/bazen-zapad.webp"} alt={photo ? "Tým LUMAX Reality" : "Střešní terasa s bazénem v Egyptě při západu slunce"} fetchPriority="high" />
+        <div className="wrap">
           <h1>O nás</h1>
-          <div className="prose">
-            <p className="lead">
-              Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji a v Egyptě u Rudého
-              moře. Náš tým tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému
-              klientovi.
-            </p>
-            <p>
-              Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
-              ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první
-              schůzky a stanovení ceny přes podpis smluv až po předání nemovitosti.
-            </p>
-          </div>
+          <p className="lede">
+            Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji a v Egyptě u Rudého
+            moře. Náš tým tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému
+            klientovi.
+          </p>
+        </div>
+      </section>
+
+      <div className="wrap about-more">
+        <div className="prose">
+          <p>
+            Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
+            ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první schůzky a
+            stanovení ceny přes podpis smluv až po předání nemovitosti.
+          </p>
         </div>
         <Stats className="stats-band" />
       </div>

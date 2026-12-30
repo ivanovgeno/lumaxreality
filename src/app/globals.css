@@ -3941,7 +3941,6 @@ video.media-frame[data-shape="portrait"] {
   font-weight: 600;
   color: var(--gold);
 }
-.about-intro h1,
 .about-intro h2 {
   margin: 0;
   font-size: clamp(32px, 3.6vw, 54px);
@@ -5790,11 +5789,7 @@ article.card[data-reserved]:hover .card-media img {
   }
 }
 
-/* O nás opens with the same team photo frame as the homepage */
-.about-top {
-  padding-top: var(--s-6);
-}
-.about-top .about-intro {
-  border-bottom: 0;
-  padding-bottom: var(--s-5);
+/* O nás: the text under the hero */
+.about-more {
+  padding-block: var(--s-6) var(--s-5);
 }
