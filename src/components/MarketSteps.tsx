@@ -5,7 +5,6 @@ export function MarketSteps({ title, steps }: { title: string; steps: string[][]
       <div className="wrap">
         <div className="section-head">
           <h2 id="postup">{title}</h2>
-          <span className="rule" aria-hidden="true" />
         </div>
         <ol className="steps">
           {steps.map(([h, p]) => (
