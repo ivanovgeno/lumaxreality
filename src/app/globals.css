@@ -5751,3 +5751,39 @@ article.card[data-reserved]:hover .card-media img {
     background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
   }
 }
+
+/* phone and tablet: the same centred block as on the desktop, names in the middle of each photo, headline below them */
+@media (max-width: 900px) {
+  .hero {
+    --names: 84px;
+    --size: clamp(40px, 11vw, 64px);
+  }
+  .hero-center h1 {
+    justify-self: center;
+    align-self: center;
+    max-width: 9em; /* always two lines, the sum below counts with them */
+    padding: var(--names) 0 0;
+    font-size: var(--size);
+  }
+  .market-label {
+    top: calc(50% - (var(--names) + 2 * var(--size)) / 2);
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    justify-items: center;
+    line-height: 1.2;
+    width: max-content;
+    white-space: nowrap;
+  }
+  .hero .market::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.56) 28%, rgba(0, 0, 0, 0.56) 72%, rgba(0, 0, 0, 0.35) 100%);
+  }
+}
+@media (max-width: 560px) {
+  .hero {
+    --names: 102px;
+  }
+  .market-name {
+    align-items: center;
+  }
+}
