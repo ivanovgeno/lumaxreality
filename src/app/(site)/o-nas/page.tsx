@@ -94,9 +94,11 @@ export default function ONas() {
                 {b.languages ? <span className="team-meta">Mluví: {b.languages}</span> : null}
                 {b.bio ? <p className="team-bio">{b.bio}</p> : null}
                 <Socials b={b} />
-                <div className="team-write">
-                  <WriteTo to={b.key} name={b.name} title={b.title} />
-                </div>
+                {b.email ? (
+                  <div className="team-write">
+                    <WriteTo to={b.key} name={b.name} title={b.title} />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

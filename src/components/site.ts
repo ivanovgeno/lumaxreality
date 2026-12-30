@@ -27,8 +27,8 @@ export const PEOPLE: { key: string; name: string; title: string; phone?: string;
   { key: "kristyna-skodova", name: "Kristýna Škodová", title: "realitní makléřka", phone: "+420 775 384 808", email: "skodova@lumaxreality.cz", photo_url: "/photos/tym/kristyna-skodova.webp" },
   { key: "frantisek-divisek", name: "JUDr. František Divíšek", title: "advokát", phone: "+420 775 990 127", email: "divisek@ppsadvokati.cz", photo_url: "/photos/tym/frantisek-divisek.webp" },
   { key: "geno-ivanov", name: "Geno Ivanov", title: "foto a video expert", phone: "+420 773 210 194", email: "video@ivproduction.cz", photo_url: "/photos/tym/geno-ivanov.webp" },
-  { key: "ludmila-krcova", name: "Ludmila Krčová", title: "tvář Egypta", photo_url: "/photos/tym/ludmila-krcova.webp" },
   { key: "voge-media", name: "VOGE Media", title: "marketingová agentura", phone: "+420 737 188 557", email: "info@vogemedia.cz", photo_url: "/photos/tym/voge-media.webp" },
+  { key: "ludmila-krcova", name: "Ludmila Krčová", title: "tvář Egypta", photo_url: "/photos/tym/ludmila-krcova.webp" },
 ];
 
 export const NAV = [
