@@ -56,7 +56,7 @@ export function DealsMap({ pins }: { pins: DealPin[] }) {
         for (const g of groups) {
           const n = g.pins.length;
           const rent = g.pins.every((p) => p.rent);
-          const label = n > 1 ? `${n} obchody v okolí` : `${rent ? "Pronajato" : "Prodáno"}: ${g.pins[0].title}`;
+          const label = n > 1 ? `${n} ${n < 5 ? "obchody" : "obchodů"} v okolí` : `${rent ? "Pronajato" : "Prodáno"}: ${g.pins[0].title}`;
           const marker = L.marker([g.pins[0].lat, g.pins[0].lng], {
             title: label,
             alt: label,

@@ -1037,6 +1037,636 @@
    "lat": 50.352649,
    "lng": 16.15004,
    "hide_street": 1
+  },
+  {
+   "number": "0051",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 4+kk se zahradou a garáží, Vinaře, okres Kutná Hora",
+   "city": "Vinaře",
+   "region": "Středočeský kraj",
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0051/600x450-scalecrop-ke/13.png.jpg.webp"
+   ],
+   "lat": 49.909745,
+   "lng": 15.498271,
+   "hide_street": 1
+  },
+  {
+   "number": "0047",
+   "offer": "sale",
+   "category": "land",
+   "title": "Prodej stavebního pozemku 1 310 m², Starý Ples",
+   "city": "Starý Ples",
+   "region": "Královéhradecký kraj",
+   "area_plot": 1310,
+   "price_hidden": 1,
+   "images": [
+    "0047/600x450-scalecrop-ke/dji-0969.jpg.webp"
+   ],
+   "lat": 50.339863,
+   "lng": 15.965195,
+   "hide_street": 1
+  },
+  {
+   "number": "0045",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, Jaroměř – ul. Josefa Šímy",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0045/600x450-scalecrop-ke/img-1122.jpeg.webp"
+   ],
+   "lat": 50.343444,
+   "lng": 15.912777,
+   "hide_street": 1
+  },
+  {
+   "number": "0044",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+1 s balkonem, 56,7 m², Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 56.7,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0044/600x450-scalecrop-ke/20250530-190119.jpg.webp"
+   ],
+   "lat": 50.352362,
+   "lng": 15.916015,
+   "hide_street": 1
+  },
+  {
+   "number": "0042",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, 62 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 62,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0042/600x450-scalecrop-ke/20250305-134017.jpg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
+  },
+  {
+   "number": "0041",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 3+1, 59,6 m², Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 59.6,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0041/600x450-scalecrop-ke/img-0845.jpeg.webp"
+   ],
+   "lat": 50.352362,
+   "lng": 15.916015,
+   "hide_street": 1
+  },
+  {
+   "number": "0040",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+1, 34,8 m², Jaroměř – ul. Karla Lánského",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 34.8,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0040/600x450-scalecrop-ke/20250902-085156.jpg.webp"
+   ],
+   "lat": 50.352111,
+   "lng": 15.917049,
+   "hide_street": 1
+  },
+  {
+   "number": "0038",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, 40 m², Nové Město nad Metují – Krčín",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 40,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0038/600x450-scalecrop-ke/img-0674.jpeg.webp"
+   ],
+   "lat": 50.352121,
+   "lng": 16.125626,
+   "hide_street": 1
+  },
+  {
+   "number": "0037",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 36,8 m², Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 36.8,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0037/600x450-scalecrop-ke/img-0447.jpeg.webp"
+   ],
+   "lat": 50.34397,
+   "lng": 15.912978,
+   "hide_street": 1
+  },
+  {
+   "number": "0036",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 35 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 35,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0036/600x450-scalecrop-ke/20251003-162005.jpg.webp"
+   ],
+   "lat": 50.355785,
+   "lng": 16.147463,
+   "hide_street": 1
+  },
+  {
+   "number": "0035",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 36,8 m², Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 36.8,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0035/600x450-scalecrop-ke/img-0447.jpeg.webp"
+   ],
+   "lat": 50.34397,
+   "lng": 15.912978,
+   "hide_street": 1
+  },
+  {
+   "number": "0033",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 3+kk, 82 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 82,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0033/600x450-scalecrop-ke/img-0056.jpeg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
+  },
+  {
+   "number": "0031",
+   "offer": "sale",
+   "category": "house",
+   "title": "Prodej rodinného domu 5+kk, pozemek 2 349 m², Vlkov u Jaroměře",
+   "city": "Vlkov",
+   "region": "Královéhradecký kraj",
+   "area_plot": 2349,
+   "price_hidden": 1,
+   "images": [
+    "0031/600x450-scalecrop-ke/dg6a0879.jpg.webp"
+   ],
+   "lat": 50.31434,
+   "lng": 15.899012,
+   "hide_street": 1
+  },
+  {
+   "number": "0030",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 3+1, 73,6 m², Pardubice – Polabiny",
+   "city": "Pardubice",
+   "region": "Pardubický kraj",
+   "area_usable": 73.6,
+   "price_hidden": 1,
+   "images": [
+    "0030/600x450-scalecrop-ke/dg6a0957.jpg.webp"
+   ],
+   "lat": 50.04271,
+   "lng": 15.75216,
+   "hide_street": 1
+  },
+  {
+   "number": "0029",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 1+kk, 28,2 m², Náchod",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "area_usable": 28.2,
+   "price_hidden": 1,
+   "images": [
+    "0029/600x450-scalecrop-ke/20250328-092053.jpg.webp"
+   ],
+   "lat": 50.412697,
+   "lng": 16.164037,
+   "hide_street": 1
+  },
+  {
+   "number": "0027",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, 56 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 56,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0027/600x450-scalecrop-ke/20250305-134017.jpg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
+  },
+  {
+   "number": "0026",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 35 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 35,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0026/600x450-scalecrop-ke/20251003-162005.jpg.webp"
+   ],
+   "lat": 50.355785,
+   "lng": 16.147463,
+   "hide_street": 1
+  },
+  {
+   "number": "0025",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk se skladem, 32 m², Jaroměř – Josefov",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 32,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0025/600x450-scalecrop-ke/20251002-145826.jpg.webp"
+   ],
+   "lat": 50.336109,
+   "lng": 15.919504,
+   "hide_street": 1
+  },
+  {
+   "number": "0024",
+   "offer": "rent",
+   "category": "other",
+   "title": "Pronájem zděné garáže 18 m², Jaroměř – ul. Bavlnářská",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 18,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0024/600x450-scalecrop-ke/img-20250714-wa0004.jpg.webp"
+   ],
+   "lat": 50.345161,
+   "lng": 15.917619,
+   "hide_street": 1
+  },
+  {
+   "number": "0023",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 4+1, 73,5 m², Jaroměř – Na Zavadilce",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 73.5,
+   "price_hidden": 1,
+   "images": [
+    "0023/600x450-scalecrop-ke/dji-0369.jpg.webp"
+   ],
+   "lat": 50.344223,
+   "lng": 15.908919,
+   "hide_street": 1
+  },
+  {
+   "number": "0022",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+1, Jaroměř – ul. Josefa Šímy",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0022/600x450-scalecrop-ke/20250924-100610-1.jpg.webp"
+   ],
+   "lat": 50.343954,
+   "lng": 15.911235,
+   "hide_street": 1
+  },
+  {
+   "number": "0021",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+kk, 42,2 m², Náchod – ul. Duhová",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "area_usable": 42.2,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0021/600x450-scalecrop-ke/20250913-130355.jpg.webp"
+   ],
+   "lat": 50.405208,
+   "lng": 16.16306,
+   "hide_street": 1
+  },
+  {
+   "number": "0020",
+   "offer": "sale",
+   "category": "house",
+   "title": "Prodej rodinného domu, Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "price_hidden": 1,
+   "images": [
+    "0020/600x450-scalecrop-ke/dg6a0572.jpg.webp"
+   ],
+   "lat": 50.352745,
+   "lng": 15.913482,
+   "hide_street": 1
+  },
+  {
+   "number": "0019",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 1+1, 34,8 m², Jaroměř – ul. Karla Lánského",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 34.8,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0019/600x450-scalecrop-ke/20250902-085156.jpg.webp"
+   ],
+   "lat": 50.352111,
+   "lng": 15.917049,
+   "hide_street": 1
+  },
+  {
+   "number": "0018",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 3+1, 74 m², Jaroměř – ul. Josefa Šímy",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 74,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0018/600x450-scalecrop-ke/20250814-185620.jpg.webp"
+   ],
+   "lat": 50.344428,
+   "lng": 15.912943,
+   "hide_street": 1
+  },
+  {
+   "number": "0017",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 3+1, 74 m², Jaroměř – ul. Na Studánkách",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 74,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0017/600x450-scalecrop-ke/20250714-153413.jpg.webp"
+   ],
+   "lat": 50.344606,
+   "lng": 15.910053,
+   "hide_street": 1
+  },
+  {
+   "number": "0015",
+   "offer": "rent",
+   "category": "other",
+   "title": "Pronájem zděné garáže 18 m², Jaroměř – ul. Bavlnářská",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 18,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0015/600x450-scalecrop-ke/img-20250714-wa0004.jpg.webp"
+   ],
+   "lat": 50.345161,
+   "lng": 15.917619,
+   "hide_street": 1
+  },
+  {
+   "number": "0014",
+   "offer": "rent",
+   "category": "other",
+   "title": "Pronájem zděné garáže 18 m², Jaroměř – ul. Bavlnářská",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 18,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0014/600x450-scalecrop-ke/img-20250714-wa0010.jpg.webp"
+   ],
+   "lat": 50.345161,
+   "lng": 15.917619,
+   "hide_street": 1
+  },
+  {
+   "number": "0012",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+1 s balkonem, 56,7 m², Jaroměř",
+   "city": "Jaroměř",
+   "region": "Královéhradecký kraj",
+   "area_usable": 56.7,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0012/600x450-scalecrop-ke/20250530-190119.jpg.webp"
+   ],
+   "lat": 50.352362,
+   "lng": 15.916015,
+   "hide_street": 1
+  },
+  {
+   "number": "0011",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, 56 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 56,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0011/600x450-scalecrop-ke/20250305-134017.jpg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
+  },
+  {
+   "number": "0010",
+   "offer": "sale",
+   "category": "land",
+   "title": "Prodej stavebního pozemku 920 m², Smržov",
+   "city": "Smržov",
+   "region": "Královéhradecký kraj",
+   "area_plot": 920,
+   "price_hidden": 1,
+   "images": [
+    "0010/600x450-scalecrop-ke/dji-0197-pano.jpg.webp"
+   ],
+   "lat": 50.301875,
+   "lng": 15.920305,
+   "hide_street": 1
+  },
+  {
+   "number": "0009",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+1, 52,7 m², Náchod",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "area_usable": 52.7,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0009/600x450-scalecrop-ke/20250418-102623.jpg.webp"
+   ],
+   "lat": 50.414099,
+   "lng": 16.16672,
+   "hide_street": 1
+  },
+  {
+   "number": "0007",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Podnájem bytu 1+kk, Náchod",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0007/600x450-scalecrop-ke/20250328-092053.jpg.webp"
+   ],
+   "lat": 50.412697,
+   "lng": 16.164037,
+   "hide_street": 1
+  },
+  {
+   "number": "0006",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Podnájem bytu 1+kk, Náchod",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0006/600x450-scalecrop-ke/20250328-092053.jpg.webp"
+   ],
+   "lat": 50.412697,
+   "lng": 16.164037,
+   "hide_street": 1
+  },
+  {
+   "number": "0004",
+   "offer": "rent",
+   "category": "flat",
+   "title": "Pronájem bytu 2+kk, 56 m², Nové Město nad Metují",
+   "city": "Nové Město nad Metují",
+   "region": "Královéhradecký kraj",
+   "area_usable": 56,
+   "price_unit": "month",
+   "price_hidden": 1,
+   "images": [
+    "0004/600x450-scalecrop-ke/20250305-134017.jpg.webp"
+   ],
+   "lat": 50.352649,
+   "lng": 16.15004,
+   "hide_street": 1
+  },
+  {
+   "number": "0003",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 2+kk, 47,3 m², Náchod",
+   "city": "Náchod",
+   "region": "Královéhradecký kraj",
+   "area_usable": 47.3,
+   "price_hidden": 1,
+   "images": [
+    "0003/600x450-scalecrop-ke/venek.jpg.webp"
+   ],
+   "lat": 50.424562,
+   "lng": 16.165845,
+   "hide_street": 1
+  },
+  {
+   "number": "0002",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 3+1, 72,2 m², Dvůr Králové nad Labem",
+   "city": "Dvůr Králové nad Labem",
+   "region": "Královéhradecký kraj",
+   "area_usable": 72.2,
+   "price_hidden": 1,
+   "images": [
+    "0002/600x450-scalecrop-ke/img-20250221-wa0062.jpg.webp"
+   ],
+   "lat": 50.430487,
+   "lng": 15.818458,
+   "hide_street": 1
+  },
+  {
+   "number": "0001",
+   "offer": "sale",
+   "category": "flat",
+   "title": "Prodej bytu 3+1, 89,5 m², Mečeříž, okres Mladá Boleslav",
+   "city": "Mečeříž",
+   "region": "Středočeský kraj",
+   "area_usable": 89.5,
+   "price_hidden": 1,
+   "images": [
+    "0001/600x450-scalecrop-ke/dji-0331.jpg.webp"
+   ],
+   "lat": 50.290977,
+   "lng": 14.733717,
+   "hide_street": 1
   }
  ]
 }

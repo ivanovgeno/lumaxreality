@@ -20,7 +20,7 @@ export const CONTACT = {
 };
 
 /** People shown on the web who have no account in the administration yet. Once an account with the same name exists, it takes over. */
-export const PEOPLE: { key: string; name: string; title: string }[] = [{ key: "daniel-krc", name: "Daniel Krč", title: "jednatel" }];
+export const PEOPLE: { key: string; name: string; title: string }[] = [{ key: "daniel-krc", name: "Daniel Krč", title: "jednatel a specialista na Egypt" }];
 
 export const NAV = [
   { href: "/nabidka", label: "Nabídka" },
