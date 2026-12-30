@@ -5712,3 +5712,42 @@ article.card[data-reserved]:hover .card-media img {
     grid-template-columns: repeat(5, minmax(0, 1fr)); /* the whole team in one row */
   }
 }
+
+/* desktop hero: country names, headline and search form one block centred in the photos.
+   --names is the height of the names with the space below them; both parts are placed from the same sum. */
+@media (min-width: 901px) {
+  .hero {
+    --names: clamp(116px, 9.4vw, 144px);
+    --head: clamp(44px, 5.15vw, 79px);
+    --space: clamp(28px, 2.6vw, 40px);
+  }
+  .hero-center {
+    padding-top: var(--names);
+    gap: var(--space);
+  }
+  .hero-center::before {
+    top: 50%;
+  }
+  .market-label {
+    top: calc(50% - (var(--names) + var(--head) + var(--space) + 68px) / 2);
+    font-size: clamp(27px, 2.33vw, 36px);
+    line-height: 1.2;
+  }
+  .market-label svg {
+    width: 32px;
+    height: 36px;
+  }
+  .market-label .count {
+    font-size: 21px;
+  }
+}
+@media (min-width: 901px) {
+  /* a soft shade only behind the names, which now lie over the bright facade */
+  .market-label::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -56px -96px;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  }
+}
