@@ -5794,9 +5794,9 @@ article.card[data-reserved]:hover .card-media img {
   padding-block: var(--s-6) var(--s-5);
 }
 
-/* the picture moved 30 % to the right, clear of the text; its left edge fades into the black page */
+/* the picture moved 15 % to the right, clear of the text; its left edge fades into the black page */
 .page-hero > img.hero-right {
-  left: 30%;
+  left: 15%;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
 }
@@ -5806,6 +5806,6 @@ article.card[data-reserved]:hover .card-media img {
     left: 0;
     -webkit-mask-image: none;
     mask-image: none;
-    object-position: 32% 50%;
+    object-position: 41% 50%;
   }
 }
