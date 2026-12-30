@@ -47,7 +47,7 @@ export default function ONas() {
   return (
     <>
       <div className="wrap about-top">
-        <TeamPhoto first />
+        <TeamPhoto first standIn={{ src: "/photos/bazen-zapad.webp", alt: "Střešní terasa s bazénem v Egyptě při západu slunce" }} />
         <div className="about-intro">
           <h1>O nás</h1>
           <div className="prose">

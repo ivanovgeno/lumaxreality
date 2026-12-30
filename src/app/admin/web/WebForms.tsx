@@ -271,7 +271,7 @@ export function TeamPhotoForm({ initial }: { initial: TeamPhoto }) {
   return (
     <form action={action} className="adm-card" id="tym">
       <h2>Fotka týmu</h2>
-      <p className="adm-hint">Jedna fotka pro úvodní stránku i začátek stránky O nás, změní se na obou najednou. Nejlépe hodně na šířku (21 : 9), na telefonu se ukáže její střed. Bez fotky je na obou místech logo.</p>
+      <p className="adm-hint">Jedna fotka pro úvodní stránku i začátek stránky O nás, změní se na obou najednou. Nejlépe hodně na šířku (21 : 9), na telefonu se ukáže její střed. Bez ní je na úvodní stránce logo a v O nás zástupná fotka.</p>
       {initial.url ? <img src={initial.url} alt="Současná fotka týmu" style={{ maxWidth: 420, width: "100%", borderRadius: "var(--radius-sm)" }} /> : null}
       <label className="field-l">
         <span>{initial.url ? "Vyměnit fotku" : "Vybrat fotku"}</span>
