@@ -4,6 +4,7 @@ import { countListings } from "@/lib/listings";
 import type { RawParams } from "@/lib/search";
 import { pluralOffers } from "@/lib/format";
 import { MarketListings } from "@/components/MarketListings";
+import { LoopVideo } from "@/components/LoopVideo";
 import { MarketSteps } from "@/components/MarketSteps";
 import { BuyerSection } from "@/components/BuyerSection";
 
@@ -40,6 +41,12 @@ export default async function Cesko({ searchParams }: { searchParams: Promise<Ra
             {n} {pluralOffers(n)} v České republice
           </a>
         </div>
+      </section>
+      <section className="wrap film-section" aria-labelledby="prezentace">
+        <h2 id="prezentace" className="h2">
+          Jak vypadá naše prezentace
+        </h2>
+        <LoopVideo name="cesko-prezentace" label="Video: ukázka prezentací, ve kterých Maxmilian Dlabola představuje nemovitosti v Česku" wide />
       </section>
       <MarketSteps title="Jak koupě v České republice probíhá" steps={STEPS} />
       <MarketListings market="CZ" sp={sp} />

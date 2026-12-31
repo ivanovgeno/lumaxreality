@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { IconMuted, IconPause, IconPlay, IconSound } from "./icons";
 
-const FILE = "/video/jak-prodavame.mp4";
-const FILE_SMALL = "/video/jak-prodavame-mobil.mp4";
-
-/* The film about the six selling steps: starts by itself, muted (browsers allow nothing else), and loops.
+/* A film that is part of the page: starts by itself, muted (browsers allow nothing else), and loops.
    autoplay + muted + playsinline stand in the HTML itself, because Safari may refuse a start that comes only
    from a script. If it still refuses (Low Power Mode, a site setting), the first touch, click or key starts it.
-   Behind the film a tiny blurred copy of the picture carries its light into the page, so no edge is seen. */
-export function StepsVideo() {
+   Behind the film a tiny blurred copy of the picture carries its light into the page, so no edge is seen.
+   Files in public/video: <name>.mp4, <name>-mobil.mp4 for phones and <name>.webp, the first frame.
+   `wide` is for 16:9 films, the default is 9:16. */
+export function LoopVideo({ name, label, wide = false }: { name: string; label: string; wide?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const glow = useRef<HTMLCanvasElement>(null);
   const stopped = useRef(false); // paused by the visitor: do not start again on scroll
@@ -85,12 +84,12 @@ export function StepsVideo() {
   };
 
   return (
-    <div className="steps-film">
-      <canvas ref={glow} className="steps-film-glow" width={36} height={64} aria-hidden />
+    <div className={wide ? "steps-film film-wide" : "steps-film"}>
+      <canvas ref={glow} className="steps-film-glow" width={wide ? 64 : 36} height={wide ? 36 : 64} aria-hidden />
       <video
         ref={ref}
-        poster="/video/jak-prodavame.webp"
-        aria-label="Video: Maxmilian Dlabola provází šesti kroky prodeje nemovitosti"
+        poster={`/video/${name}.webp`}
+        aria-label={label}
         autoPlay
         muted
         loop
@@ -99,8 +98,8 @@ export function StepsVideo() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       >
-        <source src={FILE_SMALL} type="video/mp4" media="(max-width: 700px)" />
-        <source src={FILE} type="video/mp4" />
+        <source src={`/video/${name}-mobil.mp4`} type="video/mp4" media="(max-width: 700px)" />
+        <source src={`/video/${name}.mp4`} type="video/mp4" />
       </video>
       <div className="steps-film-bar">
         <button type="button" onClick={toggle} aria-label={playing ? "Pozastavit video" : "Přehrát video"}>
