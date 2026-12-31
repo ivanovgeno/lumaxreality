@@ -3912,21 +3912,26 @@ video.media-frame[data-shape="portrait"] {
   color: var(--text-2);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
-/* until the team photo arrives: a low quiet band with the logo, not a big empty frame */
-.team-photo[data-empty="true"] {
-  display: grid;
-  place-items: center;
-  aspect-ratio: auto;
-  height: clamp(160px, 18vw, 240px);
-  background: var(--ink-2);
+/* the group picture has the black of the page, so it needs no frame; its outer portraits line up with the texts */
+.team-wall {
+  display: block;
+  margin: 0 -1.55% clamp(12px, 1.5vw, 24px);
 }
-.team-photo[data-empty="true"] img {
-  width: min(40%, 320px);
+.team-wall img {
+  display: block;
+  width: 100%;
   height: auto;
-  object-fit: contain;
 }
-.team-photo[data-empty="true"] figcaption {
-  display: none;
+@media (max-width: 760px) {
+  .team-wall {
+    max-width: 520px;
+    margin: 0 auto var(--s-6);
+  }
+}
+@media (max-width: 520px) {
+  .team-wall {
+    margin-inline: calc(-1 * var(--gutter));
+  }
 }
 .about-intro {
   display: grid;
