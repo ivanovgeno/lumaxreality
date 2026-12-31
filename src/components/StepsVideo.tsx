@@ -6,10 +6,13 @@ import { IconMuted, IconPause, IconPlay, IconSound } from "./icons";
 const FILE = "/video/jak-prodavame.mp4";
 const FILE_SMALL = "/video/jak-prodavame-mobil.mp4";
 
-/* The film about the six selling steps. It starts by itself, muted (browsers allow nothing else), loops,
-   and rests while it is off the screen. The file is fetched only when the visitor gets near it. */
+/* The film about the six selling steps: starts by itself, muted (browsers allow nothing else), and loops.
+   autoplay + muted + playsinline stand in the HTML itself, because Safari may refuse a start that comes only
+   from a script. If it still refuses (Low Power Mode, a site setting), the first touch, click or key starts it.
+   Behind the film a tiny blurred copy of the picture carries its light into the page, so no edge is seen. */
 export function StepsVideo() {
   const ref = useRef<HTMLVideoElement>(null);
+  const glow = useRef<HTMLCanvasElement>(null);
   const stopped = useRef(false); // paused by the visitor: do not start again on scroll
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -17,35 +20,49 @@ export function StepsVideo() {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    v.defaultMuted = true; // React leaves the attribute out when it creates the element in the browser
     v.muted = true;
-    stopped.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const load = () => {
-      if (!v.getAttribute("src")) v.src = window.matchMedia("(max-width: 700px)").matches ? FILE_SMALL : FILE;
+    let visible = false;
+
+    const start = () => {
+      if (visible && !stopped.current && v.paused) v.play().catch(() => {});
     };
-    const near = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          load();
-          near.disconnect();
-        }
-      },
-      { rootMargin: "400px" },
-    );
     const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) v.pause();
-        else if (!stopped.current) {
-          load();
-          v.play().catch(() => {}); // refused (battery saver): the play button stays
-        }
+      (entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) start();
+        else v.pause();
+        setPlaying(!v.paused); // autoplay may have begun before React listened
       },
-      { threshold: 0.15 },
+      { threshold: 0.05 },
     );
-    near.observe(v);
     seen.observe(v);
+
+    const gestures = ["pointerdown", "touchend", "keydown"] as const;
+    const onGesture = (e: Event) => {
+      if (!(e.target instanceof Element && e.target.closest(".steps-film-bar"))) start();
+    };
+    gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+    v.addEventListener("canplay", start);
+    document.addEventListener("visibilitychange", start);
+
+    const c = glow.current;
+    const ctx = c?.getContext("2d");
+    const paint = () => {
+      if (c && ctx && v.readyState >= 2) ctx.drawImage(v, 0, 0, c.width, c.height);
+    };
+    v.addEventListener("loadeddata", paint);
+    const timer = window.setInterval(() => {
+      if (!v.paused) paint();
+    }, 80);
+
     return () => {
-      near.disconnect();
       seen.disconnect();
+      gestures.forEach((g) => window.removeEventListener(g, onGesture));
+      v.removeEventListener("canplay", start);
+      v.removeEventListener("loadeddata", paint);
+      document.removeEventListener("visibilitychange", start);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -69,17 +86,22 @@ export function StepsVideo() {
 
   return (
     <div className="steps-film">
+      <canvas ref={glow} className="steps-film-glow" width={36} height={64} aria-hidden />
       <video
         ref={ref}
         poster="/video/jak-prodavame.webp"
         aria-label="Video: Maxmilian Dlabola provází šesti kroky prodeje nemovitosti"
+        autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-      />
+      >
+        <source src={FILE_SMALL} type="video/mp4" media="(max-width: 700px)" />
+        <source src={FILE} type="video/mp4" />
+      </video>
       <div className="steps-film-bar">
         <button type="button" onClick={toggle} aria-label={playing ? "Pozastavit video" : "Přehrát video"}>
           {playing ? <IconPause /> : <IconPlay />}

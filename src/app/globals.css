@@ -6132,17 +6132,33 @@ article.card[data-reserved]:hover .card-media img {
   margin-inline: auto;
   aspect-ratio: 9 / 16;
 }
-/* no frame: the picture melts into the page on all four sides */
-.steps-film video {
+/* no frame: the picture fades on all sides into its own blurred light, and that into the page */
+.steps-film video,
+.steps-film-glow {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.steps-film video {
+  --side: transparent, rgba(0, 0, 0, 0.35) 3%, rgba(0, 0, 0, 0.85) 7%, #000 12%, #000 88%, rgba(0, 0, 0, 0.85) 93%, rgba(0, 0, 0, 0.35) 97%, transparent;
+  --rise: transparent, rgba(0, 0, 0, 0.22) 5%, rgba(0, 0, 0, 0.6) 10%, rgba(0, 0, 0, 0.9) 16%, #000 22%, #000 72%, rgba(0, 0, 0, 0.7) 84%, rgba(0, 0, 0, 0.2) 94%, transparent;
   object-fit: cover;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(to right, var(--side)), linear-gradient(to bottom, var(--rise));
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, var(--side)), linear-gradient(to bottom, var(--rise));
   mask-composite: intersect;
+}
+.steps-film-glow {
+  filter: blur(44px);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.steps-head,
+.steps-duo .steps,
+.steps-wide + .two-col {
+  position: relative;
+  z-index: 1;
 }
 .steps-film-bar {
   position: absolute;
@@ -6184,6 +6200,13 @@ article.card[data-reserved]:hover .card-media img {
     max-width: none;
     aspect-ratio: auto;
   }
+  /* the film reaches past its column: a little under the steps, and above and below them */
+  .steps-film video,
+  .steps-film-glow {
+    inset: -88px -54px -88px -42px;
+    width: calc(100% + 96px);
+    height: calc(100% + 176px);
+  }
 }
 /* small laptops: lower drawings and tighter text, so the film keeps its 9:16 and no caption is cut */
 @media (min-width: 1121px) and (max-width: 1300px) {
@@ -6200,5 +6223,19 @@ article.card[data-reserved]:hover .card-media img {
   .steps-duo .steps p {
     font-size: 15px;
     line-height: 1.5;
+  }
+}
+@media (max-width: 700px) {
+  .steps-film {
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .steps-film video {
+    -webkit-mask-image: linear-gradient(to bottom, var(--rise));
+    mask-image: linear-gradient(to bottom, var(--rise));
+  }
+  .steps-film-glow {
+    display: none;
   }
 }
