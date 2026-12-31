@@ -6190,39 +6190,55 @@ article.card[data-reserved]:hover .card-media img {
   width: 20px;
   height: 20px;
 }
-/* side by side: the film is exactly as tall as all six steps */
+/* on a computer the film and all six steps share one screen: the height comes from the window
+   (less the header, the heading and some air), the drawings take what the texts leave */
 @media (min-width: 1121px) {
   .steps-duo {
-    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-    gap: clamp(24px, 3.4vw, 56px);
+    --film-h: clamp(450px, calc(100svh - 190px), 760px);
+    grid-template-columns: calc(var(--film-h) * 9 / 16) minmax(0, 1fr);
+    gap: clamp(36px, 3.4vw, 56px);
+    min-height: var(--film-h);
   }
   .steps-film {
     max-width: none;
     aspect-ratio: auto;
   }
-  /* the film reaches past its column: a little under the steps, and above and below them */
+  /* the faded edge lies outside the column, so the film looks as tall as the steps */
   .steps-film video,
   .steps-film-glow {
-    inset: -88px -54px -88px -42px;
-    width: calc(100% + 96px);
-    height: calc(100% + 176px);
-  }
-}
-/* small laptops: lower drawings and tighter text, so the film keeps its 9:16 and no caption is cut */
-@media (min-width: 1121px) and (max-width: 1300px) {
-  .steps-duo {
-    gap: 32px;
+    inset: -36px -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 72px);
   }
   .steps-duo .steps-col {
-    gap: 24px 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 28px clamp(18px, 1.7vw, 28px);
+  }
+  .steps-duo .steps li {
+    display: flex;
+    flex-direction: column;
   }
   .steps-duo .step-art {
-    aspect-ratio: 2 / 1;
-    margin-bottom: 12px;
+    flex: 1 1 72px;
+    min-height: 72px;
+    height: 0;
+    margin-bottom: 14px;
+  }
+  .steps-duo .steps h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
   }
   .steps-duo .steps p {
     font-size: 15px;
     line-height: 1.5;
+    min-height: 6em; /* four lines, so the drawings of one row end at the same height */
+  }
+}
+@media (min-width: 1121px) and (max-width: 1300px) {
+  .steps-duo .steps p {
+    font-size: 14px;
+    min-height: 7.5em;
   }
 }
 @media (max-width: 700px) {
