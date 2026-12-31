@@ -6472,3 +6472,36 @@ article.card[data-reserved]:hover .card-media img {
     scroll-snap-align: center;
   }
 }
+
+/* phones: the photo stays clear on top with the heading at its faded edge,
+   the paragraph stands below it on black instead of over the picture */
+@media (max-width: 760px) {
+  #obsah .page-hero:has(.lede) {
+    --photo: clamp(250px, 76vw, 420px);
+    display: block;
+    min-height: 0;
+    padding-block: 0 var(--s-5);
+  }
+  #obsah .page-hero:has(.lede) > img {
+    position: relative;
+    display: block;
+    height: var(--photo);
+  }
+  #obsah .page-hero:has(.lede)::before {
+    inset: 0 0 auto;
+    height: calc(var(--photo) + 1px);
+    background: linear-gradient(0deg, #000 4%, rgba(0, 0, 0, 0.72) 26%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.12) 100%);
+  }
+  #obsah .page-hero:has(.lede) > .wrap {
+    margin-top: -72px;
+  }
+  #obsah .page-hero .lede {
+    margin-bottom: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  #obsah .page-hero .lede + .btn {
+    margin-top: var(--s-5);
+  }
+}

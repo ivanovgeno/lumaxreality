@@ -60,8 +60,8 @@ export default function ONas() {
         <div className="wrap">
           <h1>O nás</h1>
           <p className="lede">
-            Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji a v Egyptě u Rudého
-            moře. Náš tým tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému
+            Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji a v Egyptě u Rudého
+            moře. Náš tým tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému
             klientovi.
           </p>
         </div>
@@ -70,8 +70,8 @@ export default function ONas() {
       <div className="wrap about-more">
         <div className="prose">
           <p>
-            Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
-            ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první schůzky a
+            Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
+            ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první schůzky a
             stanovení ceny přes podpis smluv až po předání nemovitosti.
           </p>
         </div>

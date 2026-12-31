@@ -31,10 +31,10 @@ export default async function Cesko({ searchParams }: { searchParams: Promise<Ra
       <section className="page-hero">
         <img src="/photos/cesko.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />
         <div className="wrap">
-          <h1>Bydlení v České republice</h1>
+          <h1>Bydlení v České republice</h1>
           <p className="lede">
-            Rodinné domy, byty, pozemky i komerční prostory. Nejvíc jich máme v Královéhradeckém kraji, kde jsme doma a kde trh
-            známe nejlépe. Prodej i pronájem, ceny v korunách.
+            Rodinné domy, byty, pozemky i komerční prostory. Nejvíc jich máme v Královéhradeckém kraji, kde jsme doma a kde trh
+            známe nejlépe. Prodej i pronájem, ceny v korunách.
           </p>
           <a href="#nabidka-cesko" className="btn btn-gold tnum">
             {n} {pluralOffers(n)} v České republice

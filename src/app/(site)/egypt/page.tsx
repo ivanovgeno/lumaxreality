@@ -31,10 +31,10 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
       <section className="page-hero">
         <img src="/photos/egypt-promenada.webp" alt="Západ slunce nad Rudým mořem a promenádou s kamennými oblouky" fetchPriority="high" style={{ objectPosition: "94% 50%" }} />
         <div className="wrap">
-          <h1>Bydlení u Rudého moře</h1>
+          <h1>Bydlení u Rudého moře</h1>
           <p className="lede">
-            Hurghada, Sahl Hasheesh a El Gouna. Apartmány a vily, které jsme viděli na vlastní oči, s cenou v eurech a
-            s celým postupem koupě vysvětleným česky.
+            Hurghada, Sahl Hasheesh a El Gouna. Apartmány a vily, které jsme viděli na vlastní oči, s cenou v eurech a
+            s celým postupem koupě vysvětleným česky.
           </p>
           <a href="#nabidka-egypt" className="btn btn-gold tnum">
             {n} {pluralOffers(n)} v Egyptě

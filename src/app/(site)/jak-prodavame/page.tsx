@@ -42,7 +42,7 @@ export default function JakProdavame() {
         <div className="wrap">
           <h1>Jak prodáváme nemovitosti</h1>
           <p className="lede">
-            Prodej nestojí na inzerátu, ale na přípravě. Nemovitost připravíme, nafotíme a natočíme vlastním týmem a ukážeme ji
+            Prodej nestojí na inzerátu, ale na přípravě. Nemovitost připravíme, nafotíme a natočíme vlastním týmem a ukážeme ji
             lidem, kteří ji opravdu hledají.
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function JakProdavame() {
             <h2 id="zacit">
               Prodáváte? <em>Začněme odhadem ceny.</em>
             </h2>
-            <p className="lede">Přijedeme, nemovitost projdeme a navrhneme cenu i postup prodeje. Zdarma a nezávazně.</p>
+            <p className="lede">Přijedeme, nemovitost projdeme a navrhneme cenu i postup prodeje. Zdarma a nezávazně.</p>
             <div className="actions">
               <Link href="/chci-prodat#odhad" className="btn btn-gold">
                 Odhad ceny zdarma
