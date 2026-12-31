@@ -6268,10 +6268,10 @@ article.card[data-reserved]:hover .card-media img {
   text-align: center;
 }
 .steps-film.film-wide {
-  width: min(100%, calc((100svh - 210px) * 16 / 9));
+  width: min(100%, calc((100svh - 210px) * var(--ratio, 16 / 9)));
   min-width: min(100%, 640px);
   max-width: none;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--ratio, 16 / 9);
 }
 .steps-film.film-wide video,
 .steps-film.film-wide .steps-film-glow {
@@ -6295,7 +6295,7 @@ article.card[data-reserved]:hover .card-media img {
     position: static;
     display: block;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--ratio, 16 / 9);
   }
   /* the picture is small here: the buttons stand under it, not over the speaker */
   .film-wide .steps-film-bar {

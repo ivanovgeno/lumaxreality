@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IconMuted, IconPause, IconPlay, IconSound } from "./icons";
 
 /* A film that is part of the page: starts by itself, muted (browsers allow nothing else), and loops.
@@ -8,8 +8,8 @@ import { IconMuted, IconPause, IconPlay, IconSound } from "./icons";
    from a script. If it still refuses (Low Power Mode, a site setting), the first touch, click or key starts it.
    Behind the film a tiny blurred copy of the picture carries its light into the page, so no edge is seen.
    Files in public/video: <name>.mp4, <name>-mobil.mp4 for phones and <name>.webp, the first frame.
-   `wide` is for 16:9 films, the default is 9:16. */
-export function LoopVideo({ name, label, wide = false }: { name: string; label: string; wide?: boolean }) {
+   `wide` is for landscape films (16:9 unless `ratio` says otherwise), the default is 9:16. */
+export function LoopVideo({ name, label, wide = false, ratio }: { name: string; label: string; wide?: boolean; ratio?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const glow = useRef<HTMLCanvasElement>(null);
   const stopped = useRef(false); // paused by the visitor: do not start again on scroll
@@ -84,7 +84,7 @@ export function LoopVideo({ name, label, wide = false }: { name: string; label: 
   };
 
   return (
-    <div className={wide ? "steps-film film-wide" : "steps-film"}>
+    <div className={wide ? "steps-film film-wide" : "steps-film"} style={ratio ? ({ "--ratio": ratio } as CSSProperties) : undefined}>
       <canvas ref={glow} className="steps-film-glow" width={wide ? 64 : 36} height={wide ? 36 : 64} aria-hidden />
       <video
         ref={ref}
