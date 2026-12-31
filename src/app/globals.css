@@ -6255,3 +6255,220 @@ article.card[data-reserved]:hover .card-media img {
     display: none;
   }
 }
+
+/* ---------- phones and tablets: the public site is centred ----------
+   #obsah is the <main> of the public pages only, so the admin keeps its own layout.
+   Left on purpose: what people type into fields, the consent text, name/value rows
+   and the body of the legal pages. */
+
+@media (max-width: 1080px) {
+  /* phone, logo in the middle, menu */
+  .topbar-in {
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--s-4);
+  }
+  .topbar .phone {
+    order: -1;
+    justify-self: start;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px; /* the icon itself starts at the page edge */
+  }
+  .topbar .menu-btn {
+    justify-self: end;
+  }
+  .drawer {
+    align-items: center;
+    text-align: center;
+    overflow-y: auto;
+  }
+  .drawer a {
+    width: min(100%, 420px);
+    flex: none;
+  }
+  .drawer .phone {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 980px) {
+  #obsah,
+  .footer {
+    text-align: center;
+  }
+  #obsah :is(h1, h2, h3) {
+    text-wrap: balance;
+    margin-inline: auto;
+  }
+  #obsah :is(.lede, .prose, .prose p, .team-bio, .reviews-note) {
+    margin-inline: auto;
+  }
+  #obsah :is(p, blockquote) {
+    text-wrap: pretty;
+  }
+
+  /* heading rows: the link goes under the heading */
+  #obsah :is(.section-head, .steps-head) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+  }
+  #obsah .section-head .link-arrow {
+    margin-inline: auto;
+  }
+
+  /* rows of buttons, tags, icons and links */
+  #obsah :is(.actions, .cta-row, .tabs, .feature-tags, .media-jump, .loc-note, .office-links, .team-social, .review-score, .reviews footer, .leaders, .where, .card-meta, .legal-nav, .agent),
+  .footer :is(.social, .footer-legal, .footer-legal nav) {
+    justify-content: center;
+  }
+  .footer .footer-legal {
+    flex-direction: column;
+    align-items: center;
+  }
+  .footer .footer-legal nav {
+    gap: 8px var(--s-5);
+  }
+  .footer .footer-grid img {
+    margin-inline: auto;
+  }
+
+  /* blocks that stack their content */
+  #obsah :is(.team li, .leaders li, .office-info, .place-list, .price-eur) {
+    justify-items: center;
+  }
+  #obsah .place-list {
+    justify-content: center;
+  }
+  #obsah .split-tile .link-arrow {
+    align-self: center;
+  }
+  #obsah .form-card h3 + .agent {
+    margin-top: var(--s-4);
+  }
+  #obsah :is(.svc-body, .about-foot) {
+    align-items: center;
+  }
+  #obsah .about-foot {
+    flex-direction: column;
+  }
+  #obsah .svc-body .link-arrow {
+    justify-content: center;
+  }
+  /* the tick runs in the line, so it stays by the text also when that wraps */
+  #obsah .service-list li {
+    display: block;
+    text-wrap: balance;
+  }
+  #obsah .service-list li svg {
+    display: inline-block;
+    margin-right: 12px;
+    vertical-align: -2px;
+  }
+  #obsah .pay-eur {
+    justify-self: center;
+  }
+  /* centred text needs the same shade across the whole photo */
+  #obsah .page-hero::before {
+    background:
+      linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 45%),
+      rgba(0, 0, 0, 0.64);
+  }
+  #obsah .craft li {
+    flex-direction: column;
+    align-items: center;
+  }
+  #obsah .reviews li {
+    justify-items: center;
+  }
+
+  /* the offer: the counter and both switches under each other */
+  #obsah .result-bar {
+    flex-direction: column;
+    justify-content: center;
+  }
+  #obsah .avail {
+    order: 0;
+    width: auto;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  #obsah .sort {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* forms: labels centred, typed text and the consent from the left */
+  #obsah .buyer-set legend {
+    width: 100%;
+    text-align: center;
+  }
+  #obsah .consent,
+  #obsah .agent > div {
+    text-align: left;
+  }
+
+  /* legal pages: headings and links centred, the text itself stays readable */
+  #obsah .prose.legal {
+    text-align: left;
+    margin-inline: 0;
+    min-width: 0;
+  }
+  #obsah .prose.legal h2 {
+    text-align: center;
+  }
+}
+
+/* the narrowest phones: nothing may push the page wider than the screen */
+@media (max-width: 860px) {
+  #obsah :is(.two-col, .legal-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 380px) {
+  #obsah .avail a {
+    padding-inline: 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  #obsah .sort {
+    gap: 0;
+  }
+  #obsah .sort a {
+    padding-inline: 8px;
+  }
+  #obsah .two-col > .aside .btn {
+    padding-inline: 12px;
+  }
+  #obsah .prose.legal {
+    overflow-wrap: anywhere;
+  }
+  #obsah .prose.legal table {
+    display: block;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+}
+
+@media (max-width: 700px) {
+  #obsah .steps-film-bar {
+    right: 0;
+    left: 0;
+    justify-content: center;
+  }
+  #obsah .team {
+    justify-content: center;
+  }
+  /* the review in view stands in the middle, the next one shows its edge */
+  #obsah .reviews {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: calc(var(--gutter) + 10px);
+    scroll-padding-inline: calc(var(--gutter) + 10px);
+  }
+  #obsah .reviews li {
+    flex-basis: 100%;
+    scroll-snap-align: center;
+  }
+}
