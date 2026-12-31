@@ -45,6 +45,7 @@ export default function Gdpr() {
         Jméno a příjmení, telefon, e-mail, text zprávy a údaje o nemovitosti, kterou nabízíte nebo hledáte. Pokud s námi uzavřete smlouvu, také
         adresu, identifikační údaje, bankovní spojení, u podnikatelů IČO a DIČ a další údaje nutné pro obchod. Údaje máme od vás, případně
         z veřejných rejstříků, například z katastru nemovitostí. S formulářem se uloží i to, ze kterého webu nebo reklamy jste k nám přišli.
+        Kvůli ochraně před roboty si nejdéle na den necháme otisk vaší IP adresy, ne adresu samotnou.
       </p>
       <p>Údaje nám poskytnout nemusíte. Bez kontaktu vám ale nemůžeme odpovědět a bez údajů ze smlouvy ji nelze uzavřít.</p>
 

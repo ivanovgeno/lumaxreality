@@ -1,5 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
+import { promisify } from "node:util";
 import { db } from "./db";
 
 export type Role = "owner" | "broker";
@@ -49,17 +50,26 @@ const plain = <T,>(r: unknown) => (r ? ({ ...(r as object) } as T) : null);
 
 /* ---------- passwords (scrypt, per-user salt) ---------- */
 
-export function hashPassword(pw: string): string {
+// off the main thread, so a burst of sign-ins never holds up the website
+const scrypt = promisify(crypto.scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
+const DUMMY = `scrypt$${Buffer.alloc(16, 7).toString("base64")}$${Buffer.alloc(64, 7).toString("base64")}`;
+
+function firstPassword(pw: string): string {
   const salt = crypto.randomBytes(16);
-  const key = crypto.scryptSync(pw, salt, 64);
+  return `scrypt$${salt.toString("base64")}$${crypto.scryptSync(pw, salt, 64).toString("base64")}`;
+}
+
+async function hashPassword(pw: string): Promise<string> {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(pw, salt, 64);
   return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
 }
 
-function checkPassword(pw: string, stored: string): boolean {
+async function checkPassword(pw: string, stored: string): Promise<boolean> {
   const [alg, salt, key] = stored.split("$");
   if (alg !== "scrypt" || !salt || !key) return false;
   const want = Buffer.from(key, "base64");
-  const got = crypto.scryptSync(pw, Buffer.from(salt, "base64"), want.length);
+  const got = await scrypt(pw, Buffer.from(salt, "base64"), want.length);
   return crypto.timingSafeEqual(want, got);
 }
 
@@ -80,7 +90,7 @@ export function ensureOwner() {
       process.env.ADMIN_NAME ?? "Maxmilian Dlabola",
       process.env.ADMIN_PHONE ?? "+420 733 509 348",
       "jednatel a realitní makléř",
-      hashPassword(pw),
+      firstPassword(pw),
     );
   }
   const owner = d.prepare("SELECT id FROM users WHERE role = 'owner' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
@@ -116,26 +126,28 @@ export function publicBrokers(): User[] {
     .map((r) => ({ ...r })) as never;
 }
 
-export function authenticate(email: string, password: string): User | null {
+export async function authenticate(email: string, password: string): Promise<User | null> {
   ensureOwner();
-  const row = db().prepare("SELECT * FROM users WHERE email = ? AND active = 1").get(email.trim()) as
-    | (User & { password_hash: string })
+  const row = db().prepare("SELECT id, password_hash FROM users WHERE email = ? AND active = 1").get(email.trim()) as
+    | { id: number; password_hash: string }
     | undefined;
-  if (!row) {
-    checkPassword(password, hashPassword("timing-equaliser")); // same cost whether or not the e-mail exists
-    return null;
-  }
-  if (!checkPassword(password, row.password_hash)) return null;
-  const { password_hash: _drop, ...user } = row;
-  return { ...user } as User;
+  const ok = await checkPassword(password, row?.password_hash ?? DUMMY); // same cost whether or not the e-mail exists
+  return row && ok ? getUser(row.id) : null;
+}
+
+/** The account behind an e-mail, for the record of failed sign-ins. */
+export function userByEmail(email: string): User | null {
+  const r = db().prepare("SELECT id FROM users WHERE email = ?").get(email.trim()) as { id: number } | undefined;
+  return r ? getUser(r.id) : null;
 }
 
 export type UserInput = { name: string; email: string; phone: string; title: string; role: Role; photo_url: string | null; public: boolean; active: boolean; commission_share?: number; level_id?: number | null } & Partial<Record<ProfileField, string | null>>;
 
-export function createUser(u: UserInput, password: string): number {
+export async function createUser(u: UserInput, password: string): Promise<number> {
+  const hash = await hashPassword(password);
   const r = db()
     .prepare("INSERT INTO users (email, name, phone, role, title, photo_url, public, active, commission_share, level_id, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(u.email.trim(), u.name, u.phone, u.role, u.title, u.photo_url, u.public ? 1 : 0, u.active ? 1 : 0, u.commission_share ?? 50, u.level_id ?? null, hashPassword(password));
+    .run(u.email.trim(), u.name, u.phone, u.role, u.title, u.photo_url, u.public ? 1 : 0, u.active ? 1 : 0, u.commission_share ?? 50, u.level_id ?? null, hash);
   const id = Number(r.lastInsertRowid);
   const extra = Object.fromEntries([...PUBLIC_FIELDS, ...RECORD_FIELDS, ...OWNER_FIELDS].filter((k) => k in u).map((k) => [k, u[k] ?? null]));
   if (Object.keys(extra).length)
@@ -156,8 +168,9 @@ export function updateUser(id: number, u: Partial<UserInput>) {
   if (u.active === false) bumpEpoch(id);
 }
 
-export function setPassword(id: number, password: string) {
-  db().prepare("UPDATE users SET password_hash = ?, session_epoch = session_epoch + 1 WHERE id = ?").run(hashPassword(password), id);
+export async function setPassword(id: number, password: string) {
+  const hash = await hashPassword(password);
+  db().prepare("UPDATE users SET password_hash = ?, session_epoch = session_epoch + 1 WHERE id = ?").run(hash, id);
 }
 
 export function bumpEpoch(id: number) {

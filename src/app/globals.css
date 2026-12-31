@@ -6745,3 +6745,79 @@ article.card[data-reserved]:hover .card-media img {
     margin-top: var(--s-5);
   }
 }
+
+/* ---------- admin: two-step sign-in and the record of changes ---------- */
+
+.adm-qr {
+  width: 100%;
+  max-width: 232px;
+  border-radius: 8px;
+  display: block;
+}
+.adm-key {
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.adm-codes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 8px 16px;
+  font-size: 15px;
+  user-select: all;
+}
+.adm-log {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.adm-log li {
+  display: grid;
+  grid-template-columns: 148px 180px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.adm-log time,
+.adm-log small {
+  opacity: 0.7;
+}
+.adm-log strong {
+  font-weight: 600;
+}
+.adm-log small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.adm-log li[data-bad] strong {
+  color: #f0a99b;
+}
+.adm-log-pages {
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .adm-log li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .adm-log li > div {
+    grid-column: 1 / -1;
+  }
+}
+.adm-head select {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 8px;
+  background: #000;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}

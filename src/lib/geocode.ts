@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import type { Listing } from "./listings";
+import { openCoords } from "./spot";
 
 /* Map position of a listing. Coordinates the broker entered win; otherwise the place name is looked up
    once in OpenStreetMap Nominatim and cached (their policy: identify the app, at most one request a second, cache results).
@@ -79,7 +80,8 @@ export async function okresOf(city: string, region: string | null): Promise<stri
 export const addressSpot = (street: string, city: string) => lookup(`${street}, ${city}, Česko`);
 
 export async function mapSpot(l: Listing): Promise<MapSpot | null> {
-  if (l.lat && l.lng) return { lat: l.lat, lng: l.lng, exact: !l.hide_street };
+  const own = openCoords(l);
+  if (own) return { ...own, exact: !l.hide_street };
   const country = COUNTRY[l.country];
   const street = l.street && !l.hide_street ? l.street : null;
   if (street) {

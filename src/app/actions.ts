@@ -3,9 +3,10 @@
 import { after } from "next/server";
 import { addLead, type LeadKind } from "@/lib/leads";
 import { getListing } from "@/lib/listings";
-import { addWatchdog, cleanQuery, describeQuery } from "@/lib/watchdogs";
+import { addWatchdog, cleanQuery, confirmMail, describeQuery, getWatchdog } from "@/lib/watchdogs";
+import { take, visitorIp } from "@/lib/limits";
 import { memberByKey } from "@/lib/team";
-import { notifyLead, type LeadMail } from "@/lib/mail";
+import { mailConfigured, notifyLead, sendMail, type LeadMail } from "@/lib/mail";
 import { CATEGORIES } from "@/lib/codebook";
 import { capiLead } from "@/lib/meta-capi";
 import type { LeadEvent } from "@/lib/tracking";
@@ -19,7 +20,18 @@ const source = (fd: FormData) => {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; done?: string; event?: LeadEvent } | null;
+export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; done?: string; confirm?: boolean; event?: LeadEvent } | null;
+
+/** Slows down robots: a form sent faster than anyone can type, or too many from one address. Null when all is well. */
+async function robot(fd: FormData): Promise<string | null> {
+  const ms = Number(fd.get("t"));
+  const typed = fd.has("t") && Number.isFinite(ms); // set by the page itself; missing when the page's script did not run
+  if (typed && ms < 2000) return "Formulář se odeslal moc rychle. Zkuste to prosím ještě jednou.";
+  const ip = await visitorIp();
+  if ((!typed && !take("form-plain", ip, 2, 3600)) || !take("form", ip, 6, 600) || !take("form-day", ip, 30, 86_400))
+    return "Z vašeho připojení přišlo moc zpráv za sebou. Zkuste to prosím za chvíli, nebo nám zavolejte.";
+  return null;
+}
 
 const KINDS: LeadKind[] = ["sell", "contact", "enquiry", "estimate"];
 const HEADING = { sell: "Chce prodat", contact: "Zpráva z webu", enquiry: "Zájem o nemovitost", estimate: "Odhad ceny", buyer: "Hledá nemovitost" } as const;
@@ -58,6 +70,8 @@ export async function submitLead(_prev: FormState, fd: FormData): Promise<FormSt
   if (fields.email && !EMAIL.test(fields.email))
     return { error: "E-mail nevypadá správně. Zkontrolujte ho prosím.", fields };
   if (fd.get("consent") !== "on") return { error: "Pro odeslání potřebujeme souhlas se zpracováním údajů.", fields };
+  const stop = await robot(fd);
+  if (stop) return { error: stop, fields };
   const listing = getListing(Number(s("listing_id")) || 0);
   const listingId = listing?.id ?? null;
   const to = s("to") ? memberByKey(s("to")) : null;
@@ -81,6 +95,8 @@ export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormS
   if (!fields.name) return { error: "Vyplňte prosím jméno.", fields };
   if (!EMAIL.test(fields.email)) return { error: "Nabídky posíláme e-mailem. Zadejte prosím platnou adresu.", fields };
   if (fd.get("consent") !== "on") return { error: "Pro zasílání nabídek potřebujeme váš souhlas.", fields };
+  const stop = await robot(fd);
+  if (stop) return { error: stop, fields };
   const [c, name = ""] = s("place").split(":");
   const country = c === "EG" ? "EG" : "CZ";
   const place = country === "CZ" ? (isRegion(name) ? `CZ:${name}` : "CZ") : name ? `EG:${name}` : "EG";
@@ -91,9 +107,14 @@ export async function submitBuyer(_prev: FormState, fd: FormData): Promise<FormS
     place,
   });
   const want = describeQuery(query);
-  addWatchdog({ email: fields.email, name: fields.name, query, source: "search" });
+  const dog = getWatchdog(addWatchdog({ email: fields.email, name: fields.name, query, source: "search" }))!;
+  // at most three letters a day to one address, so nobody can flood a stranger's mailbox through us
+  if (!dog.confirmed_at && mailConfigured() && take("confirm", dog.email, 3, 86_400)) {
+    const m = confirmMail(dog);
+    after(() => sendMail(dog.email, m.subject, m.text).catch((e) => console.error("Žádost o potvrzení se nepodařilo poslat:", (e as Error).message)));
+  }
   const lead = { kind: "buyer" as const, listing_id: null, name: fields.name, phone: fields.phone || null, email: fields.email, message: null };
   addLead({ ...lead, payload: JSON.stringify({ want, ...(fields.detail ? { detail: fields.detail } : {}), ...source(fd) }) });
   notify({ ...lead, heading: HEADING.buyer, lines: [`Hledá: ${want}`, ...(fields.detail ? [`Místo: ${fields.detail}`] : [])] });
-  return { ok: true, done: want, event: await measured("buyer", lead) };
+  return { ok: true, done: want, confirm: mailConfigured(), event: await measured("buyer", lead) };
 }

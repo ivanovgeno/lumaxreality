@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { canEdit, isOwner, requireUser } from "@/lib/auth";
 import { getListing } from "@/lib/listings";
 import { getCost } from "@/lib/finance";
+import { audit } from "@/lib/audit";
 import { DOC_KINDS, getDoc, removeDoc, storeDoc, type DocKind } from "@/lib/documents";
 
 export type DocState = { ok?: string; error?: string; n?: number } | null;
@@ -24,6 +25,7 @@ export async function uploadDocsAction(_prev: DocState, fd: FormData): Promise<D
   }
   revalidatePath(`/admin/inzeraty/${listing.id}`);
   const saved = files.length - errors.length;
+  if (saved) audit(me, "Nahrán doklad", `${listing.number} ${listing.title}`, `${DOC_KINDS[kind as DocKind]}, souborů: ${saved}`);
   if (errors.length) return { error: `${saved ? `Uloženo ${saved}, ` : ""}${errors.join(" ")}`, n: saved ? Date.now() : undefined };
   return { ok: saved === 1 ? "Doklad uložen." : `Uloženo ${saved} dokladů.`, n: Date.now() };
 }
@@ -37,6 +39,7 @@ export async function deleteDocAction(fd: FormData) {
   const allowed = isOwner(me) || d.uploaded_by === me.id || (listing && canEdit(me, listing)) || cost?.broker_id === me.id;
   if (!allowed) return;
   removeDoc(d);
+  audit(me, "Smazán doklad", d.title, listing ? `${listing.number} ${listing.title}` : null);
   if (d.listing_id) revalidatePath(`/admin/inzeraty/${d.listing_id}`);
   revalidatePath("/admin/vykon");
 }

@@ -8,6 +8,7 @@ import { getUser, type User } from "@/lib/users";
 import { getListing, setListingStatus } from "@/lib/listings";
 import { db } from "@/lib/db";
 import { MAX_DOC, docMime, moveReceipts, removeFilesOf, storeDoc } from "@/lib/documents";
+import { audit, changes } from "@/lib/audit";
 import { syncListing } from "@/lib/portals";
 import { eurRate } from "@/lib/rates";
 import { creditCommission } from "@/lib/realise";
@@ -49,6 +50,8 @@ const money = (v: FormDataEntryValue | null) => {
 };
 const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const ownsRecord = (me: User, brokerId: number) => isOwner(me) || brokerId === me.id;
+
+const viewingName = (v: { listing_id: number; at: string }) => `${getListing(v.listing_id)?.number ?? ""} ${v.at.replace("T", " ")}`.trim();
 
 function refresh(listingId?: number | null) {
   revalidatePath("/admin/vykon");
@@ -152,6 +155,13 @@ export async function saveDealAction(_prev: FinState, fd: FormData): Promise<Fin
     note: str(fd.get("note")),
     auto: 0, // saved by hand: from now on nothing recalculates it
   });
+  audit(
+    me,
+    existing ? "Úprava obchodu" : "Nový obchod",
+    title,
+    changes(existing ?? {}, { status: DEAL_STATUSES[status], price: price || null, commission_seller: seller, commission_buyer: buyer, share_pct: share }, existing ? { price: "cena", commission_seller: "provize od prodávajícího", commission_buyer: "provize od kupujícího", share_pct: "podíl makléře" } : {}) +
+      (existing?.status === status ? "" : ` stav: ${DEAL_STATUSES[status]}`),
+  );
 
   // the listing follows the deal: reservation → Rezervováno, closing → Realizováno, cancelled reservation → back on offer
   if (listing) {
@@ -181,14 +191,16 @@ export async function creditCommissionAction(fd: FormData) {
   const l = getListing(Number(fd.get("id")));
   if (!l || l.status !== "sold" || !canEdit(me, l)) return;
   creditCommission(l.id, await eurRate(), me.id);
+  audit(me, "Provize připsána do výkonu", `${l.number} ${l.title}`);
   refresh(l.id);
 }
 
 export async function payoutAction(fd: FormData) {
-  await requireOwner();
+  const me = await requireOwner();
   const d = getDeal(Number(fd.get("id")));
   if (!d || d.status === "cancelled") return;
   db().prepare("UPDATE deals SET status = 'payout', payout_at = ?, paid_at = COALESCE(paid_at, ?) WHERE id = ?").run(today(), today(), d.id);
+  audit(me, "Provize vyplacena", d.title);
   refresh(d.listing_id);
 }
 
@@ -198,6 +210,7 @@ export async function deleteDealAction(fd: FormData) {
   if (!d || !ownsRecord(me, d.broker_id)) return;
   if (d.status === "payout" && !isOwner(me)) return;
   deleteDeal(d.id);
+  audit(me, "Smazán obchod", d.title);
   // a deleted reservation frees the listing again, unless another live deal still holds it
   if (d.listing_id) {
     const l = getListing(d.listing_id);
@@ -262,6 +275,7 @@ export async function addCostAction(_prev: FinState, fd: FormData): Promise<FinS
       batch,
     }),
   );
+  audit(me, "Zapsán náklad", l.listing ? `${l.listing.number} ${l.listing.title}` : "Režie", `${lines.reduce((a, x) => a + x.amount + x.vat, 0).toLocaleString("cs-CZ")} Kč`);
   const title = lines.length > 1 ? `Faktura ${spent_at} (${lines.length} položky)` : `${COST_CATEGORIES[lines[0].category].split(" (")[0]} ${spent_at}`;
   for (const f of receipts) await storeDoc(f, { listing_id: l.listing?.id ?? null, cost_id: ids[0], kind: "invoice", title, uploaded_by: me.id });
   refresh(l.listing?.id);
@@ -278,6 +292,7 @@ export async function deleteCostAction(fd: FormData) {
   if (mates.length) moveReceipts(c.id, mates[0]);
   else removeFilesOf({ cost_id: c.id });
   deleteCost(c.id);
+  audit(me, "Smazán náklad", `${COST_CATEGORIES[c.category] ?? c.category} ${c.spent_at}`, `${(c.amount + (c.vat ?? 0)).toLocaleString("cs-CZ")} Kč`);
   refresh(c.listing_id);
 }
 
@@ -303,6 +318,7 @@ export async function addViewingAction(_prev: FinState, fd: FormData): Promise<F
     outcome: null,
     note: str(fd.get("note")),
   });
+  audit(me, "Zapsána prohlídka", `${l.listing.number} ${l.listing.title}`, at.replace("T", " "));
   refresh(l.listing.id);
   return { ok: "Prohlídka zapsána.", n: Date.now() };
 }
@@ -314,6 +330,7 @@ export async function updateViewingAction(fd: FormData) {
   const status = (String(fd.get("status")) in VIEWING_STATUSES ? String(fd.get("status")) : v.status) as ViewingStatus;
   const o = String(fd.get("outcome") ?? "");
   updateViewing(v.id, { status, outcome: o in OUTCOMES ? (o as Outcome) : null, note: str(fd.get("note")) ?? v.note });
+  audit(me, "Úprava prohlídky", viewingName(v));
   refresh(v.listing_id);
 }
 
@@ -322,5 +339,6 @@ export async function deleteViewingAction(fd: FormData) {
   const v = getViewing(Number(fd.get("id")));
   if (!v || !ownsRecord(me, v.broker_id)) return;
   deleteViewing(v.id);
+  audit(me, "Smazána prohlídka", viewingName(v));
   refresh(v.listing_id);
 }

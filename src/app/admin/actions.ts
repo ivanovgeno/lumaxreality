@@ -7,13 +7,20 @@ import { createRequire } from "node:module";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { SESSION_COOKIE, sessionMaxAge, signSession } from "@/lib/session";
+import { SESSION_COOKIE, STEP_COOKIE, readStep, sessionMaxAge, signSession, signStep, stepMaxAge } from "@/lib/session";
+import { beginTwoFactor, checkCode, finishTwoFactor, recoveryLeft, spendRecovery, stopTwoFactor, twoFactorOn } from "@/lib/totp";
+import { forgive, take, visitorIp } from "@/lib/limits";
+import { audit, changes } from "@/lib/audit";
+import { qrPath } from "@/lib/qr";
 import { canEdit, isOwner, requireOwner, requireUser } from "@/lib/auth";
 import {
   authenticate,
+  bumpEpoch,
   countOwners,
   createUser,
   getUser,
+  userByEmail,
+  type User,
   MIN_PASSWORD,
   reassignListings,
   saveLevel,
@@ -37,25 +44,63 @@ import { CATEGORIES, FEATURES, PORTALS, STATUSES, type Feature, type PortalKey }
 
 /* ---------- login ---------- */
 
-export async function login(_prev: string | null, fd: FormData): Promise<string | null> {
-  if (!process.env.ADMIN_SECRET) return "Administrace není nastavená: chybí ADMIN_SECRET.";
-  const email = String(fd.get("email") ?? "").trim();
-  const password = String(fd.get("password") ?? "");
-  if (!email || !password) return "Vyplňte e-mail i heslo.";
-  const user = authenticate(email, password);
+export type LoginState = { error?: string; code?: boolean } | null;
+
+const cookieBase = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" } as const;
+const signIn = async (id: number, epoch: number) => (await cookies()).set(SESSION_COOKIE, await signSession(id, epoch), { ...cookieBase, maxAge: sessionMaxAge });
+const nextPage = (fd: FormData) => {
+  const next = String(fd.get("next") ?? "");
+  return /^\/admin(?:[/?]|$)/.test(next) ? next : "/admin";
+};
+const QUARTER = 15 * 60;
+const TOO_MANY = "Příliš mnoho pokusů. Zkuste to znovu za čtvrt hodiny.";
+
+export async function login(_prev: LoginState, fd: FormData): Promise<LoginState> {
+  if (!process.env.ADMIN_SECRET) return { error: "Administrace není nastavená: chybí ADMIN_SECRET." };
+  const email = String(fd.get("email") ?? "").trim().slice(0, 200);
+  const password = String(fd.get("password") ?? "").slice(0, 200);
+  if (!email || !password) return { error: "Vyplňte e-mail i heslo." };
+  // counted before the password is checked, so parallel guesses do not slip through.
+  // The cap per account is high on purpose: a stranger must not be able to lock the owner out easily.
+  const ip = await visitorIp();
+  if (!take("login-ip", ip, 20, QUARTER) || !take("login", `${ip} ${email}`, 6, QUARTER) || !take("login-mail", email, 100, 3600)) return { error: TOO_MANY };
+  const user = await authenticate(email, password);
   if (!user) {
+    const known = userByEmail(email);
+    if (known) audit(known, "Neúspěšné přihlášení", null, "Špatné heslo nebo vypnutý účet");
     await new Promise((r) => setTimeout(r, 600));
-    return "E-mail nebo heslo nesedí, případně je účet vypnutý.";
+    return { error: "E-mail nebo heslo nesedí, případně je účet vypnutý." };
   }
-  (await cookies()).set(SESSION_COOKIE, await signSession(user.id, user.session_epoch), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: sessionMaxAge,
-  });
-  const next = String(fd.get("next") ?? "/admin");
-  redirect(next.startsWith("/admin") ? next : "/admin");
+  forgive("login", `${ip} ${email}`);
+  // a lost phone and lost codes: whoever runs the server can let this one account in with the password alone
+  if (twoFactorOn(user.id) && process.env.ADMIN_2FA_SKIP?.trim().toLowerCase() !== user.email.toLowerCase()) {
+    (await cookies()).set(STEP_COOKIE, await signStep(user.id, user.session_epoch), { ...cookieBase, maxAge: stepMaxAge });
+    return { code: true };
+  }
+  await signIn(user.id, user.session_epoch);
+  audit(user, "Přihlášení");
+  redirect(nextPage(fd));
+}
+
+/** Second step: the code from the phone, or a recovery code. */
+export async function loginCode(_prev: LoginState, fd: FormData): Promise<LoginState> {
+  const jar = await cookies();
+  const claims = await readStep(jar.get(STEP_COOKIE)?.value);
+  const user = claims ? getUser(claims.userId) : null;
+  if (!claims || !user || !user.active || user.session_epoch !== claims.epoch) return { error: "Přihlášení trvalo moc dlouho. Začněte znovu heslem." };
+  if (!take("code", String(user.id), 6, QUARTER)) return { error: TOO_MANY, code: true };
+  const typed = String(fd.get("code") ?? "").trim().slice(0, 40);
+  const digits = typed.replace(/\s/g, "");
+  const app = checkCode(user.id, digits);
+  if (!app && !spendRecovery(user.id, typed)) {
+    audit(user, "Neúspěšné přihlášení", null, "Špatný ověřovací kód");
+    return { error: "Kód nesedí. Zkuste ten, který aplikace ukazuje právě teď.", code: true };
+  }
+  forgive("code", String(user.id));
+  jar.delete(STEP_COOKIE);
+  await signIn(user.id, user.session_epoch);
+  audit(user, "Přihlášení", null, app ? "S ověřovacím kódem" : `Záložním kódem, zbývá ${recoveryLeft(user.id)}`);
+  redirect(nextPage(fd));
 }
 
 export async function logout() {
@@ -63,9 +108,75 @@ export async function logout() {
   redirect("/admin/prihlaseni");
 }
 
+/* ---------- two-step sign-in, each person for their own account ---------- */
+
+export type TwoState = { error?: string; ok?: string; setup?: { secret: string; qr: { d: string; size: number } | null; uri: string }; codes?: string[] } | null;
+
+const ownPassword = async (me: User, fd: FormData) => {
+  if (!take("own-password", String(me.id), 10, QUARTER)) return TOO_MANY;
+  return (await authenticate(me.email, String(fd.get("current") ?? "").slice(0, 200))) ? null : "Heslo nesedí.";
+};
+
+export async function beginTwoFactorAction(_p: TwoState, fd: FormData): Promise<TwoState> {
+  const me = await requireUser();
+  if (twoFactorOn(me.id)) return { error: "Dvoufázové ověření už máte zapnuté. Obnovte stránku." };
+  const bad = await ownPassword(me, fd);
+  if (bad) return { error: bad };
+  const s = beginTwoFactor(me.id, me.email);
+  return { setup: { ...s, qr: qrPath(s.uri) } };
+}
+
+export async function finishTwoFactorAction(_p: TwoState, fd: FormData): Promise<TwoState> {
+  const me = await requireUser();
+  if (twoFactorOn(me.id)) return { error: "Dvoufázové ověření už máte zapnuté. Obnovte stránku." };
+  if (!take("code", String(me.id), 6, QUARTER)) return { error: TOO_MANY };
+  if (!checkCode(me.id, String(fd.get("code") ?? "").replace(/\s/g, ""))) return { error: "Kód nesedí. Zkuste ten, který aplikace ukazuje právě teď." };
+  const codes = finishTwoFactor(me.id);
+  forgive("code", String(me.id));
+  // devices signed in with the password alone have to pass the second step too
+  bumpEpoch(me.id);
+  await signIn(me.id, getUser(me.id)!.session_epoch);
+  audit(me, "Zapnuto dvoufázové ověření", me.name);
+  return { codes };
+}
+
+export async function stopTwoFactorAction(_p: TwoState, fd: FormData): Promise<TwoState> {
+  const me = await requireUser();
+  const bad = await ownPassword(me, fd);
+  if (bad) return { error: bad };
+  if (!take("code", String(me.id), 6, QUARTER)) return { error: TOO_MANY };
+  const typed = String(fd.get("code") ?? "").trim().slice(0, 40);
+  if (!checkCode(me.id, typed.replace(/\s/g, "")) && !spendRecovery(me.id, typed)) return { error: "Kód nesedí." };
+  stopTwoFactor(me.id);
+  forgive("code", String(me.id));
+  audit(me, "Vypnuto dvoufázové ověření", me.name);
+  revalidatePath("/admin/ucet");
+  return { ok: "Dvoufázové ověření je vypnuté." };
+}
+
+/** The owner helps a broker who lost the phone and the recovery codes. */
+export async function resetTwoFactorAction(fd: FormData) {
+  const me = await requireOwner();
+  const u = getUser(Number(fd.get("id")));
+  if (!u || u.id === me.id || !twoFactorOn(u.id)) return;
+  stopTwoFactor(u.id);
+  audit(me, "Vypnuto dvoufázové ověření", u.name);
+  revalidatePath(`/admin/makleri/${u.id}`);
+}
+
 /* ---------- listings ---------- */
 
 export type SaveState = { error?: string } | null;
+
+const listingName = (l: { number: string; title: string }) => `${l.number} ${l.title}`;
+const LISTING_LABELS: Record<string, string> = {
+  status: "stav", title: "název", price: "cena", currency: "měna", price_unit: "*cena za", price_hidden: "?skrytá cena", price_note: "poznámka k ceně",
+  description: "popis", offer: "*nabídka", category: "typ", country: "*země", region: "kraj", city: "obec", district: "část obce", street: "ulice",
+  hide_street: "?skrytá ulice", lat: "*poloha", lng: "*poloha", broker_id: "*makléř", disposition: "dispozice", area_usable: "užitná plocha",
+  area_plot: "pozemek", area_built: "zastavěná plocha", floor: "patro", floors_total: "počet pater", condition: "*stav nemovitosti",
+  construction: "*konstrukce", ownership: "*vlastnictví", energy_class: "energetická třída", furnished: "*vybavení", year_built: "rok výstavby",
+  features: "vlastnosti", portals: "portály", video_url: "video", video_file: "soubor videa", tour_url: "3D prohlídka", video_orientation: "*orientace videa",
+};
 
 const num = (v: FormDataEntryValue | null) => {
   const s = String(v ?? "").replace(/\s/g, "").replace(",", ".");
@@ -254,6 +365,13 @@ export async function saveListingAction(_prev: SaveState, fd: FormData): Promise
   setImages(saved.id, [...keptPlans, ...uploadedPlans.map((url) => ({ url, alt: `Půdorys – ${title}` }))], "plan");
   await syncListing(saved.id);
   revalidatePath("/", "layout");
+  const diff = existing ? changes(existing, input, LISTING_LABELS, { status: STATUSES, category: CATEGORIES }) : "";
+  const pics = [
+    uploaded.length ? `přidáno fotek: ${uploaded.length}` : "",
+    existing && kept.length < existing.images.length ? `odebráno fotek: ${existing.images.length - kept.length}` : "",
+    commissionChanged ? "očekávaná provize" : "",
+  ];
+  audit(me, existing ? "Úprava inzerátu" : "Nový inzerát", listingName(saved), [diff, ...pics].filter(Boolean).join(", "));
   redirect(`/admin/inzeraty/${saved.id}?ulozeno=1`);
 }
 
@@ -261,13 +379,17 @@ export async function syncListingAction(fd: FormData) {
   const me = await requireUser();
   const id = Number(fd.get("id"));
   const l = getListing(id);
-  if (l && canEdit(me, l)) await syncListing(id);
+  if (l && canEdit(me, l)) {
+    await syncListing(id);
+    audit(me, "Odesláno na portály", listingName(l));
+  }
   revalidatePath(`/admin/inzeraty/${id}`);
 }
 
 export async function syncAllAction() {
-  await requireOwner();
+  const me = await requireOwner();
   await syncAll();
+  audit(me, "Odesláno na portály", "Všechny inzeráty");
   revalidatePath("/admin");
 }
 
@@ -281,6 +403,7 @@ export async function deleteListingAction(fd: FormData) {
     await syncListing(l.id);
     removeFilesOf({ listing_id: l.id });
     deleteListing(l.id);
+    audit(me, "Smazán inzerát", listingName(l));
   }
   revalidatePath("/", "layout");
   redirect("/admin");
@@ -293,12 +416,22 @@ export async function leadHandledAction(fd: FormData) {
   const listing = lead.listing_id ? getListing(lead.listing_id) : null;
   if (!isOwner(me) && (lead.broker_id ?? listing?.broker_id) !== me.id) return;
   setLeadHandled(lead.id, fd.get("handled") === "1");
+  audit(me, fd.get("handled") === "1" ? "Poptávka vyřízena" : "Poptávka vrácena mezi nevyřízené", `č. ${lead.id}`);
   revalidatePath("/admin/poptavky");
 }
 
 /* ---------- brokers (owner) and own account ---------- */
 
 export type UserState = { error?: string; ok?: string; n?: number } | null;
+
+// for the record of changes, see changes() in lib/audit.ts
+const USER_LABELS: Record<string, string> = {
+  name: "jméno", email: "e-mail", phone: "telefon", title: "pozice", role: "*role", active: "?aktivní", public: "?na webu", photo_url: "*fotka",
+  commission_share: "podíl z provize", level_id: "*úroveň", bio: "medailonek", languages: "jazyky", region: "oblast", instagram: "Instagram",
+  facebook: "Facebook", linkedin: "LinkedIn", whatsapp: "WhatsApp", ico: "IČO", dic: "DIČ", address: "*adresa", bank_account: "*číslo účtu",
+  qualification_no: "osvědčení", qualification_until: "platnost osvědčení", insurance: "pojištění", insurance_until: "platnost pojištění",
+  started_at: "nástup", internal_note: "*poznámka",
+};
 
 function readProfile(fd: FormData) {
   return {
@@ -381,10 +514,12 @@ export async function saveUserAction(_prev: UserState, fd: FormData): Promise<Us
   try {
     if (existing) {
       updateUser(existing.id, data);
+      audit(me, "Úprava účtu", p.name, changes(existing, data, USER_LABELS));
     } else {
       const pw = String(fd.get("password") ?? "");
       if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
-      const newId = createUser(data, pw);
+      const newId = await createUser(data, pw);
+      audit(me, "Založen účet", p.name, role === "owner" ? "Majitel" : "Makléř");
       revalidatePath("/", "layout");
       redirect(`/admin/makleri/${newId}?ulozeno=1`);
     }
@@ -393,18 +528,23 @@ export async function saveUserAction(_prev: UserState, fd: FormData): Promise<Us
     throw e;
   }
   const moveTo = Number(fd.get("reassign_to"));
-  if (existing && !active && moveTo && moveTo !== existing.id) reassignListings(existing.id, moveTo);
+  if (existing && !active && moveTo && moveTo !== existing.id) {
+    reassignListings(existing.id, moveTo);
+    audit(me, "Převod inzerátů", `${existing.name} → ${getUser(moveTo)?.name ?? moveTo}`);
+  }
   revalidatePath("/", "layout");
   return { ok: "Uloženo." };
 }
 
 export async function resetPasswordAction(_prev: UserState, fd: FormData): Promise<UserState> {
-  await requireOwner();
+  const me = await requireOwner();
   const id = Number(fd.get("id"));
   const pw = String(fd.get("password") ?? "");
   if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
-  if (!getUser(id)) return { error: "Účet neexistuje." };
-  setPassword(id, pw);
+  const u = getUser(id);
+  if (!u) return { error: "Účet neexistuje." };
+  await setPassword(id, pw);
+  audit(me, "Nové heslo pro makléře", u.name);
   return { ok: "Heslo nastaveno. Makléř se musí přihlásit znovu." };
 }
 
@@ -422,7 +562,9 @@ export async function saveOwnProfileAction(_prev: UserState, fd: FormData): Prom
   const extras = readExtras(fd, [...PUBLIC_FIELDS, ...RECORD_FIELDS]); // owner-only fields never come from here
   if (extras.error) return { error: extras.error };
   try {
-    updateUser(me.id, { ...p, ...extras.data, photo_url: photo });
+    const data = { ...p, ...extras.data, photo_url: photo };
+    updateUser(me.id, data);
+    audit(me, "Úprava vlastního profilu", p.name, changes(me, data, USER_LABELS));
   } catch (e) {
     if (e instanceof Error && /UNIQUE/.test(e.message)) return { error: "Tenhle e-mail už má jiný účet." };
     throw e;
@@ -435,25 +577,21 @@ export async function changeOwnPasswordAction(_prev: UserState, fd: FormData): P
   const me = await requireUser();
   const current = String(fd.get("current") ?? "");
   const pw = String(fd.get("password") ?? "");
-  if (!authenticate(me.email, current)) return { error: "Současné heslo nesedí." };
+  if (!take("own-password", String(me.id), 10, QUARTER)) return { error: TOO_MANY };
+  if (!(await authenticate(me.email, current))) return { error: "Současné heslo nesedí." };
   if (pw.length < MIN_PASSWORD) return { error: `Nové heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
   if (pw !== String(fd.get("password2") ?? "")) return { error: "Nová hesla se neshodují." };
-  setPassword(me.id, pw);
+  await setPassword(me.id, pw);
   const fresh = getUser(me.id)!;
-  (await cookies()).set(SESSION_COOKIE, await signSession(fresh.id, fresh.session_epoch), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: sessionMaxAge,
-  });
+  await signIn(fresh.id, fresh.session_epoch);
+  audit(me, "Změna vlastního hesla", me.name);
   return { ok: "Heslo změněno. Ostatní přihlášená zařízení byla odhlášena." };
 }
 
 /* ---------- experience levels (owner) ---------- */
 
 export async function saveLevelAction(_prev: UserState, fd: FormData): Promise<UserState> {
-  await requireOwner();
+  const me = await requireOwner();
   const id = Number(fd.get("id")) || undefined;
   const name = String(fd.get("name") ?? "").trim();
   const share = Number(String(fd.get("share_pct") ?? "").replace(",", "."));
@@ -461,13 +599,17 @@ export async function saveLevelAction(_prev: UserState, fd: FormData): Promise<U
   if (!Number.isFinite(share) || share < 0 || share > 100) return { error: "Podíl musí být 0 až 100 %." };
   if (id && !getLevel(id)) return { error: "Úroveň už neexistuje." };
   saveLevel({ id, name, share_pct: share });
+  audit(me, id ? "Úprava úrovně" : "Nová úroveň", name, `Podíl ${share} %`);
   revalidatePath("/admin/makleri");
   return { ok: id ? "Uloženo. Makléřům na této úrovni se podíl změnil pro nové obchody." : "Úroveň přidána.", n: Date.now() };
 }
 
 export async function deleteLevelAction(fd: FormData) {
-  await requireOwner();
-  deleteLevel(Number(fd.get("id")));
+  const me = await requireOwner();
+  const lv = getLevel(Number(fd.get("id")));
+  if (!lv) return;
+  deleteLevel(lv.id);
+  audit(me, "Smazána úroveň", lv.name);
   revalidatePath("/admin/makleri");
 }
 
@@ -480,6 +622,7 @@ export async function setStatusAction(fd: FormData) {
   if (!l || !canEdit(me, l) || !["active", "reserved", "sold", "paused", "cancelled"].includes(status)) return;
   const rate = status === "sold" ? await eurRate() : null;
   setListingStatus(l.id, status as "active" | "reserved" | "sold" | "paused" | "cancelled");
+  audit(me, "Změna stavu inzerátu", listingName(l), changes(l, { status }, { status: "stav" }, { status: STATUSES }));
   followStatus(l.id, l.status, rate, me.id); // realised: the expected commission becomes a deal and shows in Výkon
   await syncListing(l.id); // reserved stays on the portals; realised, odloženo and storno are taken off
   revalidatePath("/", "layout");
@@ -490,10 +633,11 @@ export async function setStatusAction(fd: FormData) {
 
 /** Buttons on /admin/poski. A long job (the first import with all photos) goes on after the page returns. */
 export async function poskiJobAction(fd: FormData) {
-  await requireOwner();
+  const me = await requireOwner();
   const job = String(fd.get("job"));
   if (job !== "check" && job !== "import" && job !== "leads" && job !== "send") return;
   const { startPoski } = await import("@/lib/poski/jobs");
+  audit(me, "Poski REAL", { check: "Kontrola spojení", import: "Načtení inzerátů", leads: "Načtení poptávek", send: "Odeslání inzerátů" }[job]);
   await Promise.race([startPoski(job), new Promise((r) => setTimeout(r, 12_000))]);
   revalidatePath("/", "layout");
   redirect("/admin/poski");
@@ -501,12 +645,13 @@ export async function poskiJobAction(fd: FormData) {
 
 /** Take a Poski listing into this admin (the import stops overwriting it), or hand it back to Poski. */
 export async function poskiSourceAction(fd: FormData) {
-  await requireOwner();
+  const me = await requireOwner();
   const id = Number(fd.get("id"));
   const to = fd.get("to") === "poski" ? "poski" : "lumax";
   const l = getListing(id);
   if (l?.poski_id) {
     saveListing({ ...l, id: l.id, source: to });
+    audit(me, to === "poski" ? "Inzerát vrácen do Poski" : "Inzerát převzat z Poski", listingName(l));
     await syncListing(l.id);
   }
   revalidatePath(`/admin/inzeraty/${id}`);
@@ -526,13 +671,14 @@ const parseRows = <T,>(fd: FormData, key: string): T[] => {
 };
 const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 const httpUrl = (v: string) => (v && !/^https?:\/\//i.test(v) ? null : v);
-const webDone = (msg: string): WebState => {
+const webDone = (me: User, what: string, msg: string): WebState => {
+  audit(me, "Úprava webu", what);
   revalidatePath("/", "layout");
   return { ok: msg };
 };
 
 export async function saveReviewsAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const rating = num(fd.get("rating"));
   const count = num(fd.get("count"));
@@ -544,22 +690,22 @@ export async function saveReviewsAction(_p: WebState, fd: FormData): Promise<Web
     .filter((r) => r.author && r.text)
     .slice(0, 12);
   setContent("reviews", { rating, count: count !== null ? Math.round(count) : null, url, items });
-  return webDone("Recenze jsou uložené.");
+  return webDone(me, "Recenze", "Recenze jsou uložené.");
 }
 
 export async function saveStatsAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const rows = parseRows<Record<string, unknown>>(fd, "items")
     .map((r) => ({ value: cut(r.value, 24), label: cut(r.label, 70) }))
     .filter((r) => r.value && r.label);
   if (rows.length > 6) return { error: "Na web se vejdou nejvýš 4 až 6 čísel." };
   setContent("stats", rows);
-  return webDone("Čísla jsou uložená.");
+  return webDone(me, "Čísla", "Čísla jsou uložená.");
 }
 
 export async function saveReelsAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent, reelSource } = await import("@/lib/content");
   const rows = parseRows<Record<string, unknown>>(fd, "items")
     .map((r) => ({ url: cut(r.url, 500), title: cut(r.title, 80) }))
@@ -567,16 +713,16 @@ export async function saveReelsAction(_p: WebState, fd: FormData): Promise<WebSt
   const bad = rows.find((r) => !reelSource(r.url));
   if (bad) return { error: `Tento odkaz neumíme přehrát: ${bad.url}. Vložte odkaz na reel z Instagramu, video z TikToku nebo YouTube Shorts, nebo video nahrajte.` };
   setContent("reels", rows.slice(0, 8));
-  return webDone("Videa jsou uložená.");
+  return webDone(me, "Videa", "Videa jsou uložená.");
 }
 
 export async function saveTeamPhotoAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { getContent, setContent } = await import("@/lib/content");
   try {
     const url = await photoFrom(fd, getContent("team").url);
     setContent("team", { url });
-    return webDone(url ? "Fotka týmu je na webu." : "Uloženo. Bez nahrané fotky je na úvodní stránce společný obrázek týmu a v O nás zástupná fotka.");
+    return webDone(me, "Fotka týmu", url ? "Fotka týmu je na webu." : "Uloženo. Bez nahrané fotky je na úvodní stránce společný obrázek týmu a v O nás zástupná fotka.");
   } catch (e) {
     return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
   }
@@ -587,7 +733,7 @@ const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** People without an account and the order of the whole team. Rows of accounts only keep their place. */
 export async function savePeopleAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const { isAccountKey, teamRows } = await import("@/lib/team");
   type Row = import("@/lib/content").Person & { drop?: boolean };
@@ -626,11 +772,11 @@ export async function savePeopleAction(_p: WebState, fd: FormData): Promise<WebS
     return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
   }
   setContent("people", list);
-  return webDone("Uloženo. Tým na webu je aktuální.");
+  return webDone(me, "Tým", "Uloženo. Tým na webu je aktuální.");
 }
 
 export async function saveOfficeAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { getContent, setContent } = await import("@/lib/content");
   const { addressSpot } = await import("@/lib/geocode");
   const old = getContent("office");
@@ -662,11 +808,11 @@ export async function saveOfficeAction(_p: WebState, fd: FormData): Promise<WebS
     o.lng = hit.lng;
   }
   setContent("office", o);
-  return webDone("Uloženo. Kontakty jsou na celém webu aktuální.");
+  return webDone(me, "Kontakty", "Uloženo. Kontakty jsou na celém webu aktuální.");
 }
 
 export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const rate = num(fd.get("rate"));
   const ltv = num(fd.get("ltv")) ?? 80;
@@ -677,12 +823,12 @@ export async function saveMortgageAction(_p: WebState, fd: FormData): Promise<We
   if (![15, 20, 25, 30].includes(years)) return { error: "Doba splácení: 15, 20, 25 nebo 30 let." };
   if (httpUrl(url) === null) return { error: "Odkaz na poradce musí začínat https://." };
   setContent("mortgage", { rate, ltv, years, advisor: cut(fd.get("advisor"), 80), phone: cut(fd.get("phone"), 30), url });
-  return webDone(rate ? "Kalkulačka je uložená a zobrazuje se u českých nabídek na prodej." : "Uloženo. Bez sazby se kalkulačka na webu nezobrazí.");
+  return webDone(me, "Hypoteční kalkulačka", rate ? "Kalkulačka je uložená a zobrazuje se u českých nabídek na prodej." : "Uloženo. Bez sazby se kalkulačka na webu nezobrazí.");
 }
 
 /** IDs of the measuring and advertising services; every value must have its exact shape before it reaches a page. */
 export async function saveTrackingAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const { TRACKING_FIELDS, TRACKING_KEYS, measures } = await import("@/lib/tracking");
   const t = {} as import("@/lib/tracking").Tracking;
@@ -698,11 +844,11 @@ export async function saveTrackingAction(_p: WebState, fd: FormData): Promise<We
   }
   if ((t.gadsLead || t.gadsCall) && !t.gads) return { error: "Ke štítkům konverzí doplňte i ID Google Ads (AW-…)." };
   setContent("tracking", t);
-  return webDone(measures(t) ? "Uloženo. Web měří návštěvníky, kteří dají souhlas v cookie liště." : "Uloženo. Bez ID se nic neměří a cookie lišta se neukazuje.");
+  return webDone(me, "Měření a reklama", measures(t) ? "Uloženo. Web měří návštěvníky, kteří dají souhlas v cookie liště." : "Uloženo. Bez ID se nic neměří a cookie lišta se neukazuje.");
 }
 
 export async function saveCaseAction(_p: WebState, fd: FormData): Promise<WebState> {
-  await requireOwner();
+  const me = await requireOwner();
   const { setContent } = await import("@/lib/content");
   const listingId = num(fd.get("listing_id"));
   if (listingId && !getListing(listingId)) return { error: "Vybraná nemovitost neexistuje." };
@@ -721,13 +867,14 @@ export async function saveCaseAction(_p: WebState, fd: FormData): Promise<WebSta
     quote: cut(fd.get("quote"), 600),
     quote_author: cut(fd.get("quote_author"), 80),
   });
-  return { ...webDone("Příklad prodeje je uložený."), before: [...kept, ...added].slice(0, 6) };
+  return { ...webDone(me, "Příklad prodeje", "Příklad prodeje je uložený."), before: [...kept, ...added].slice(0, 6) };
 }
 
 export async function watchdogActiveAction(fd: FormData) {
-  await requireOwner();
+  const me = await requireOwner();
   const { setWatchdogActive } = await import("@/lib/watchdogs");
   setWatchdogActive(Number(fd.get("id")), fd.get("active") === "1");
+  audit(me, fd.get("active") === "1" ? "Zájemce zapnut" : "Zájemce vypnut", `č. ${Number(fd.get("id"))}`);
   revalidatePath("/admin/poptavky");
 }
 

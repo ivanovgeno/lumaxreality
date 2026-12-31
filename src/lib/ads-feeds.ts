@@ -3,6 +3,7 @@ import { siteUrl } from "./seo";
 import { findListings, type Listing } from "./listings";
 import { mainArea } from "./format";
 import { mapSpot } from "./geocode";
+import { openCoords } from "./spot";
 import { regionOf } from "./regions";
 import type { ListingInfo } from "./tracking";
 
@@ -41,7 +42,7 @@ export async function metaFeed(): Promise<string> {
   const items: string[] = [];
   const until = Date.now() + 25_000; // places not looked up yet take a second each; the rest comes with the next download
   for (const l of advertised()) {
-    const spot = l.lat && l.lng ? { lat: l.lat, lng: l.lng } : Date.now() < until ? await mapSpot(l) : null;
+    const spot = openCoords(l) ?? (Date.now() < until ? await mapSpot(l) : null);
     if (!spot) continue; // Meta requires a position
     const street = l.street && !l.hide_street ? l.street : l.district || l.city;
     items.push(`  <listing>
@@ -55,8 +56,8 @@ export async function metaFeed(): Promise<string> {
       <component name="region">${esc(region(l) || l.city)}</component>
       <component name="country">${l.country === "EG" ? "Egypt" : "Czech Republic"}</component>
     </address>
-    <latitude>${spot.lat.toFixed(l.hide_street ? 3 : 5)}</latitude>
-    <longitude>${spot.lng.toFixed(l.hide_street ? 3 : 5)}</longitude>
+    <latitude>${Number(spot.lat.toFixed(5))}</latitude>
+    <longitude>${Number(spot.lng.toFixed(5))}</longitude>
     <neighborhood>${esc(l.district || l.city)}</neighborhood>
 ${l.images
   .slice(0, 8)

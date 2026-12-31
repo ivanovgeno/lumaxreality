@@ -292,6 +292,29 @@ function migrate(db: DatabaseSync) {
     at         TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `);
+  db.exec(`
+  -- Attempts to sign in or send a form, counted per fingerprint of the address (src/lib/limits.ts)
+  CREATE TABLE IF NOT EXISTS attempts (k TEXT NOT NULL, at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS attempts_k ON attempts(k, at);
+  CREATE INDEX IF NOT EXISTS attempts_at ON attempts(at);
+  -- Who did what in the administration (src/lib/audit.ts)
+  CREATE TABLE IF NOT EXISTS audit (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    at        TEXT NOT NULL DEFAULT (datetime('now')),
+    user_id   INTEGER,                       -- no foreign key: the record outlives the account
+    user_name TEXT NOT NULL,
+    action    TEXT NOT NULL,
+    target    TEXT,
+    detail    TEXT
+  );
+  CREATE INDEX IF NOT EXISTS audit_user ON audit(user_id, id);
+  `);
+  // two-step sign-in (src/lib/totp.ts); never part of the columns read with a user
+  add("users", "totp_secret", "TEXT");
+  add("users", "totp_on", "INTEGER NOT NULL DEFAULT 0");
+  add("users", "totp_last", "INTEGER NOT NULL DEFAULT 0");
+  add("users", "totp_recovery", "TEXT");
+  add("watchdogs", "confirmed_at", "TEXT"); // the owner of the address pressed the button in our e-mail
   add("leads", "broker_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL"); // written to this person directly from the team list
   add("leads", "to_name", "TEXT"); // who the visitor wrote to, also when the person has no account
   add("geocode_cache", "county", "TEXT"); // the okres of a town, for Poski REAL

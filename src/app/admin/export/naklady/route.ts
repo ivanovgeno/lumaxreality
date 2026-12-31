@@ -4,6 +4,7 @@ import { currentUser, isOwner } from "@/lib/auth";
 import { COST_CATEGORIES, PERIODS, costsFor, periodRange, type Period } from "@/lib/finance";
 import { PRIVATE_DIR, receiptsByCost } from "@/lib/documents";
 import { getUser } from "@/lib/users";
+import { audit } from "@/lib/audit";
 import { zip } from "@/lib/zip";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,8 @@ export async function GET(req: Request) {
     if (!files.has(docId)) files.set(docId, `doklady/${c.spent_at}_${safe(c.invoice_no ?? "") || "bez-cisla"}_${safe(c.supplier ?? "") || "doklad"}_${docId}.${ext}`);
     return files.get(docId)!;
   };
+
+  audit(me, "Export nákladů", base, sp.get("format") === "zip" ? "ZIP s doklady" : "CSV");
 
   const header = ["Datum dokladu", "Číslo faktury", "Dodavatel", "Druh nákladu", "Poznámka", "Zakázka", "Makléř", "Základ Kč", "Sazba DPH %", "DPH Kč", "Celkem s DPH Kč", "Odečítá se z provize", "Doklad", "ID položky"];
   const rows = costs.map((c) => {

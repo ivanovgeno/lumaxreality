@@ -3,6 +3,7 @@ import { matterportId, matterportUrl, youtubeId } from "../media";
 import fs from "node:fs";
 import path from "node:path";
 import type { Listing } from "../listings";
+import { openCoords } from "../spot";
 import type { PortalAdapter, SyncResult } from "./types";
 import { Base64, Int, call, type RpcValue } from "./xmlrpc";
 
@@ -79,7 +80,8 @@ export function srealityAdvert(l: Listing): Record<string, RpcValue> {
     seller_rkid: "dlabola",
     extra_info_url: `${site}/nemovitost/${l.slug}`,
   };
-  if (l.lat && l.lng) Object.assign(a, { locality_latitude: l.lat, locality_longitude: l.lng });
+  const spot = openCoords(l);
+  if (spot) Object.assign(a, { locality_latitude: spot.lat, locality_longitude: spot.lng });
   if (l.area_usable) a.usable_area = new Int(Math.round(l.area_usable));
   if (l.area_plot) a.estate_area = new Int(Math.round(l.area_plot));
   if (l.area_built) a.building_area = new Int(Math.round(l.area_built));

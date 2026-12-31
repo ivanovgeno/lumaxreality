@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { allLevels, allUsers, paperWarnings } from "@/lib/users";
+import { twoFactorOn } from "@/lib/totp";
 import { LevelsEditor } from "./UserForms";
 import { AdminNav } from "../AdminNav";
 import { IconPlus } from "@/components/icons";
@@ -18,9 +19,14 @@ export default async function Makleri() {
       <main className="adm-wrap adm-main">
         <div className="adm-head">
           <h1>Makléři</h1>
-          <Link className="btn btn-gold" href="/admin/makleri/novy">
-            <IconPlus /> Přidat makléře
-          </Link>
+          <div className="adm-inline-row">
+            <Link className="btn btn-line" href="/admin/zaznam">
+              Záznam změn
+            </Link>
+            <Link className="btn btn-gold" href="/admin/makleri/novy">
+              <IconPlus /> Přidat makléře
+            </Link>
+          </div>
         </div>
         <div className="adm-table-wrap">
           <table className="adm-table tnum">
@@ -56,7 +62,11 @@ export default async function Makleri() {
                     <br />
                     <span className="adm-hint">{u.phone}</span>
                   </td>
-                  <td>{u.role === "owner" ? "Majitel" : "Makléř"}</td>
+                  <td>
+                    {u.role === "owner" ? "Majitel" : "Makléř"}
+                    <br />
+                    <span className="adm-hint">{twoFactorOn(u.id) ? "Dvoufázové ověření" : "Jen heslo"}</span>
+                  </td>
                   <td className="tnum">
                     {u.level_name ?? "Individuální"} · {u.commission_share} %
                   </td>

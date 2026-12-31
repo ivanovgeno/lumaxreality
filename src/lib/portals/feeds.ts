@@ -1,4 +1,5 @@
 import type { Listing } from "../listings";
+import { openCoords } from "../spot";
 import { CATEGORIES, CONDITIONS, FEATURES, OFFERS, OWNERSHIPS } from "../codebook";
 
 /* Pull feeds: portals that import by downloading an XML file fetch these URLs on their own schedule.
@@ -16,6 +17,11 @@ const x = (s: unknown) =>
 const site = () => process.env.PUBLIC_SITE_URL ?? "https://www.lumaxreality.cz";
 const abs = (u: string) => (u.startsWith("http") ? u : site() + u);
 
+const gps = (l: Listing) => {
+  const c = openCoords(l);
+  return c ? `<gps lat="${c.lat}" lng="${c.lng}"${l.hide_street ? ' priblizna="1"' : ""}/>` : "";
+};
+
 const tidy = (xml: string) => xml.replace(/\n\s*(?=\n)/g, "");
 
 export function universalFeed(listings: Listing[]): string {
@@ -27,13 +33,13 @@ export function universalFeed(listings: Listing[]): string {
     <kategorie>${x(CATEGORIES[l.category])}</kategorie>
     <nazev>${x(l.title)}</nazev>
     <popis>${x(l.description)}</popis>
-    <cena mena="${l.currency}" jednotka="${l.price_unit === "month" ? "mesic" : "celkem"}" skryta="${l.price_hidden ? 1 : 0}">${l.price ?? ""}</cena>
+    <cena mena="${l.currency}" jednotka="${l.price_unit === "month" ? "mesic" : "celkem"}" skryta="${l.price_hidden ? 1 : 0}">${l.price_hidden ? "" : (l.price ?? "")}</cena>
     ${l.price_note ? `<poznamka_k_cene>${x(l.price_note)}</poznamka_k_cene>` : ""}
     <lokalita stat="${l.country}">
       <obec>${x(l.city)}</obec>
       ${l.district ? `<cast_obce>${x(l.district)}</cast_obce>` : ""}
       ${l.street && !l.hide_street ? `<ulice>${x(l.street)}</ulice>` : ""}
-      ${l.lat && l.lng ? `<gps lat="${l.lat}" lng="${l.lng}"/>` : ""}
+      ${gps(l)}
     </lokalita>
     ${l.area_usable ? `<plocha_uzitna>${l.area_usable}</plocha_uzitna>` : ""}
     ${l.area_plot ? `<plocha_pozemku>${l.area_plot}</plocha_pozemku>` : ""}

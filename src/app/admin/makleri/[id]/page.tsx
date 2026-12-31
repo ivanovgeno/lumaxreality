@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { allLevels, allUsers, getUser } from "@/lib/users";
 import { AdminNav } from "../../AdminNav";
+import { twoFactorOn } from "@/lib/totp";
+import { resetTwoFactorAction } from "../../actions";
 import { ResetPasswordForm, UserForm } from "../UserForms";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +52,16 @@ export default async function Makler({
           {u ? (
             <aside className="adm-side">
               <ResetPasswordForm id={u.id} />
+              {u.id !== me.id && twoFactorOn(u.id) ? (
+                <form action={resetTwoFactorAction} className="adm-card form">
+                  <input type="hidden" name="id" value={u.id} />
+                  <h2>Dvoufázové ověření</h2>
+                  <p className="adm-hint">Vypněte ho, když makléř ztratil telefon i záložní kódy. Přihlásí se pak jen heslem a ověření si nastaví znovu.</p>
+                  <button className="btn btn-line" type="submit">
+                    Vypnout ověření
+                  </button>
+                </form>
+              ) : null}
             </aside>
           ) : null}
         </div>

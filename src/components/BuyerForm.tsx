@@ -21,7 +21,12 @@ export function BuyerForm({ defaults = {}, resorts }: { defaults?: BuyerDefaults
     return (
       <div className="form-card buyer-done" role="status">
         <h3>Máme to zapsané</h3>
-        <p>{state.done}. Jakmile taková nemovitost přibude do nabídky, pošleme vám ji e-mailem.</p>
+        <p>{state.done}.</p>
+        <p>
+          {state.confirm
+            ? "Ještě prosím otevřete svůj e-mail a potvrďte ho odkazem od nás. Potom vám začneme posílat nové nabídky."
+            : "Než vám začneme posílat nové nabídky, ozveme se vám e-mailem a požádáme o potvrzení adresy."}
+        </p>
       </div>
     );
 

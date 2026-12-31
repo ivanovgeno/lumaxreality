@@ -38,3 +38,19 @@ export async function readSession(token: string | undefined): Promise<SessionCla
 }
 
 export const sessionMaxAge = MAX_AGE_S;
+
+/* Between the password and the code from the phone. The signed text starts with "2fa.", so this token can never pass for a session. */
+export const STEP_COOKIE = "lumax_admin_2fa";
+export const stepMaxAge = 60 * 5;
+
+export async function signStep(userId: number, epoch: number): Promise<string> {
+  const body = `2fa.${userId}.${epoch}.${Math.floor(Date.now() / 1000) + stepMaxAge}`;
+  return `${body}.${b64(await crypto.subtle.sign("HMAC", await key(), enc.encode(body)))}`;
+}
+
+export async function readStep(token: string | undefined): Promise<SessionClaims | null> {
+  const m = token?.match(/^(2fa\.(\d+)\.(\d+)\.(\d+))\.([\w-]+)$/);
+  if (!m || Number(m[4]) < Date.now() / 1000) return null;
+  const ok = await crypto.subtle.verify("HMAC", await key(), Buffer.from(m[5], "base64url"), enc.encode(m[1]));
+  return ok ? { userId: Number(m[2]), epoch: Number(m[3]) } : null;
+}

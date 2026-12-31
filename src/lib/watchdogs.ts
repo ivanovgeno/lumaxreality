@@ -21,6 +21,8 @@ export type Watchdog = {
   listing_id: number | null;
   token: string;
   active: number;
+  /** the owner of the address pressed the button in our e-mail; nothing is sent before that */
+  confirmed_at: string | null;
   last_sent_at: string | null;
   created_at: string;
 };
@@ -68,6 +70,35 @@ export function unsubscribe(token: string): Watchdog | null {
   if (!w) return null;
   db().prepare("UPDATE watchdogs SET active = 0 WHERE id = ?").run(w.id);
   return { ...w };
+}
+
+/** True only when the address is confirmed by whoever reads its mail. */
+export function confirmWatchdog(token: string): boolean {
+  return db().prepare("UPDATE watchdogs SET confirmed_at = COALESCE(confirmed_at, datetime('now')) WHERE token = ? AND active = 1").run(token).changes > 0;
+}
+
+export function getWatchdog(id: number): Watchdog | null {
+  const w = db().prepare("SELECT * FROM watchdogs WHERE id = ?").get(id) as Watchdog | undefined;
+  return w ? { ...w } : null;
+}
+
+/** The letter that asks the owner of the address whether they really want our listings. */
+export function confirmMail(w: Watchdog) {
+  return {
+    subject: "Potvrďte, že chcete nové nabídky od LUMAX Reality",
+    text: [
+      "Dobrý den,",
+      "",
+      `na našem webu někdo s touto adresou požádal o nové nabídky podle hledání: ${w.label}.`,
+      "",
+      "Jste to vy? Potvrďte to prosím tady:",
+      `${siteUrl()}/hlidaci-pes/potvrdit?t=${w.token}`,
+      "",
+      "Pokud ne, nemusíte dělat nic. Bez potvrzení vám nabídky posílat nebudeme.",
+      "",
+      "LUMAX Reality",
+    ].join("\n"),
+  };
 }
 
 export function setWatchdogActive(id: number, active: boolean) {
@@ -125,7 +156,7 @@ export async function sendDigests(): Promise<{ sent: number; skipped: number; er
   let skipped = 0;
   const errors: string[] = [];
   const rate = await eurRate();
-  for (const w of allWatchdogs().filter((x) => x.active)) {
+  for (const w of allWatchdogs().filter((x) => x.active && x.confirmed_at)) {
     const items = newMatches(w, rate);
     if (!items.length) {
       skipped++;

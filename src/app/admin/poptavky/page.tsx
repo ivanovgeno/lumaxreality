@@ -3,7 +3,7 @@ import Link from "next/link";
 import { allLeads } from "@/lib/leads";
 import { AdminNav } from "../AdminNav";
 import { leadHandledAction, watchdogActiveAction, watchdogSentAction } from "../actions";
-import { allWatchdogs, digest, newMatches } from "@/lib/watchdogs";
+import { allWatchdogs, confirmMail, digest, newMatches } from "@/lib/watchdogs";
 import { mailConfigured } from "@/lib/mail";
 import { eurRate } from "@/lib/rates";
 import { isOwner, requireUser } from "@/lib/auth";
@@ -87,8 +87,8 @@ export default async function Poptavky() {
             <p className="adm-hint">
               Kupující, kteří chtějí dostávat nové nabídky podle svého hledání nebo podobné jako rezervovaná nemovitost.{" "}
               {mailConfigured()
-                ? "E-maily se posílají automaticky každý den."
-                : "Automatické e-maily zatím nejsou zapnuté, nabídky můžete poslat tlačítkem Napsat e-mail."}
+                ? "E-maily se posílají automaticky každý den, ale jen na adresy, které jejich majitel potvrdil."
+                : "Automatické e-maily zatím nejsou zapnuté. Nejdřív pošlete žádost o potvrzení adresy, potom nabídky tlačítkem Napsat e-mail."}
             </p>
             {demand.length ? (
               <ul className="adm-demand">
@@ -102,7 +102,9 @@ export default async function Poptavky() {
             {!dogs.length ? <p className="adm-empty">Zatím nikdo. Formulář „Buďte první“ je na úvodní stránce, v Nabídce a na stránkách Česká republika a Egypt.</p> : null}
             <ul className="adm-leads">
               {dogs.map(({ w, fresh }) => {
-                const mail = fresh.length ? digest(w, fresh) : null;
+                const waiting = !!w.active && !w.confirmed_at;
+                const mail = fresh.length && !waiting ? digest(w, fresh) : null;
+                const ask = waiting ? confirmMail(w) : null;
                 return (
                   <li key={w.id} data-handled={w.active ? "false" : "true"}>
                     <div className="adm-lead-head">
@@ -111,7 +113,8 @@ export default async function Poptavky() {
                       </span>
                       <strong>{w.email}</strong>
                       <time className="tnum">{w.created_at.slice(0, 16)}</time>
-                      {fresh.length ? <span className="adm-hint tnum">{fresh.length} nových nabídek k odeslání</span> : null}
+                      {waiting ? <span className="adm-hint">čeká na potvrzení e-mailu</span> : null}
+                      {fresh.length && !waiting ? <span className="adm-hint tnum">{fresh.length} nových nabídek k odeslání</span> : null}
                     </div>
                     <div className="adm-lead-body">
                       <Link href={`/nabidka?${w.query}`} target="_blank">
@@ -121,6 +124,11 @@ export default async function Poptavky() {
                       {w.last_sent_at ? <span className="tnum">Naposledy posláno {w.last_sent_at.slice(0, 16)}</span> : null}
                     </div>
                     <div className="adm-inline-row">
+                      {ask ? (
+                        <a className="btn btn-gold adm-sm" href={`mailto:${w.email}?subject=${encodeURIComponent(ask.subject)}&body=${encodeURIComponent(ask.text)}`}>
+                          Napsat žádost o potvrzení
+                        </a>
+                      ) : null}
                       {mail ? (
                         <>
                           <a className="btn btn-gold adm-sm" href={`mailto:${w.email}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text)}`}>

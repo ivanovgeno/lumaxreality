@@ -141,12 +141,20 @@ export function useLeadEvent(state: FormState) {
   }, [lead]);
 }
 
-/** Tells the office which website or ad brought the enquiry. */
+/** Tells the office which website or ad brought the enquiry, and the server how long the form took. */
 export function SourceField() {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.value = visitSource();
   });
+  // how long the form was open; robots send it at once (checked in app/actions.ts)
+  useEffect(() => {
+    const form = ref.current?.form;
+    const from = performance.now();
+    const add = (e: FormDataEvent) => e.formData.set("t", String(Math.round(performance.now() - from)));
+    form?.addEventListener("formdata", add);
+    return () => form?.removeEventListener("formdata", add);
+  }, []);
   return <input type="hidden" name="source" ref={ref} />;
 }
 
