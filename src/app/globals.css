@@ -3049,21 +3049,30 @@ p {
 .media-sec + .prose {
   margin-top: var(--s-8);
 }
+/* The film has no frame: its edges melt into a blurred photo of the property, and that into the black of the page.
+   The mask sits on the box around the player, so a film in full screen keeps its whole picture. */
 .media-frame {
+  --fade: 5%;
+  /* most of the change happens at the very edge, so the buttons of the player stay readable */
+  --sides: transparent, rgb(0 0 0 / 0.55) calc(var(--fade) * 0.35), #000 var(--fade), #000 calc(100% - var(--fade)),
+    rgb(0 0 0 / 0.55) calc(100% - var(--fade) * 0.35), transparent;
+  --ends: transparent, rgb(0 0 0 / 0.6) 3%, #000 9%, #000 95%, rgb(0 0 0 / 0.6) 98%, transparent;
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #000;
-  border: 1px solid var(--line-soft);
+  -webkit-mask-image: linear-gradient(to right, var(--sides)),
+    linear-gradient(to bottom, var(--ends));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, var(--sides)),
+    linear-gradient(to bottom, var(--ends));
+  mask-composite: intersect;
 }
-.media-frame iframe {
+.media-frame > :is(iframe, video) {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
-}
-video.media-frame {
-  display: block;
   object-fit: contain;
 }
 .tour {
@@ -3219,25 +3228,33 @@ video.media-frame {
   width: min(100%, 405px, 45vh); /* 45vh wide is 80vh tall */
   aspect-ratio: 9 / 16;
 }
-/* it stands in the middle of a panel as wide as the horizontal video and the texts around it */
+.media-frame[data-shape="portrait"] {
+  --fade: 13%;
+}
+.media-frame[data-shape="portrait"] > video {
+  object-fit: cover; /* the poster is usually a landscape photo: fill the phone frame instead of letterboxing it */
+}
 .media-stage {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   display: grid;
   justify-items: center;
 }
-.media-stage[data-shape="portrait"] {
-  padding: clamp(16px, 2.4vw, 32px);
-  border-radius: var(--radius-sm);
-  background: var(--ink-2);
-}
-@media (max-width: 520px) {
-  .media-stage[data-shape="portrait"] {
-    padding: 0;
-    background: none;
-  }
-}
-video.media-frame[data-shape="portrait"] {
-  object-fit: cover; /* the poster is usually a landscape photo: fill the phone frame instead of letterboxing it */
+.media-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(36px) brightness(0.8) saturate(0.85);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%, #000 62%, transparent),
+    linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 38%, #000 62%, transparent),
+    linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-composite: intersect;
 }
 
 /* ---------- reserved: unmistakable on cards, detail and filters ---------- */

@@ -240,10 +240,14 @@ export default async function Detail({ params }: Params) {
               <h2 id="video-h">Video</h2>
               {ownVideo ? (
                 <div className="media-stage" data-shape={x.video_orientation}>
-                  <video className="media-frame" data-shape={x.video_orientation} src={ownVideo} controls playsInline preload="metadata" poster={x.images[0]?.url} />
+                  {x.images[0] ? <img className="media-glow" src={x.images[0].url} alt="" aria-hidden="true" loading="lazy" /> : null}
+                  <div className="media-frame" data-shape={x.video_orientation}>
+                    <video src={ownVideo} controls playsInline preload="metadata" poster={x.images[0]?.url} />
+                  </div>
                 </div>
               ) : video && video.kind !== "link" && video.kind !== "file" ? (
                 <div className="media-stage" data-shape={x.video_orientation}>
+                  {x.images[0] ? <img className="media-glow" src={x.images[0].url} alt="" aria-hidden="true" loading="lazy" /> : null}
                   <div className="media-frame" data-shape={x.video_orientation}>
                     <iframe
                       src={video.embed}
