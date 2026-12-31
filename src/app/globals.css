@@ -6104,3 +6104,101 @@ article.card[data-reserved]:hover .card-media img {
 .adm-views dd {
   margin: 0;
 }
+
+/* ---------- Chci prodat: the film beside the six steps ---------- */
+
+.steps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: var(--s-6);
+}
+.steps-head .h2 {
+  margin-bottom: 0;
+}
+.steps-wide {
+  padding-bottom: 0;
+}
+.steps-duo {
+  display: grid;
+  gap: var(--s-6);
+}
+.steps-film {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  aspect-ratio: 9 / 16;
+}
+/* no frame: the picture melts into the page on all four sides */
+.steps-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.steps-film-bar {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  display: flex;
+  gap: 8px;
+}
+.steps-film-bar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.steps-film-bar button:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.steps-film-bar svg {
+  width: 20px;
+  height: 20px;
+}
+/* side by side: the film is exactly as tall as all six steps */
+@media (min-width: 1121px) {
+  .steps-duo {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    gap: clamp(24px, 3.4vw, 56px);
+  }
+  .steps-film {
+    max-width: none;
+    aspect-ratio: auto;
+  }
+}
+/* small laptops: lower drawings and tighter text, so the film keeps its 9:16 and no caption is cut */
+@media (min-width: 1121px) and (max-width: 1300px) {
+  .steps-duo {
+    gap: 32px;
+  }
+  .steps-duo .steps-col {
+    gap: 24px 20px;
+  }
+  .steps-duo .step-art {
+    aspect-ratio: 2 / 1;
+    margin-bottom: 12px;
+  }
+  .steps-duo .steps p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}

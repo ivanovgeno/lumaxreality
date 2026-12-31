@@ -6,6 +6,7 @@ import { office } from "@/lib/office";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 import { SELL_STEPS as STEPS } from "@/components/sell-steps";
 import { StepArt } from "@/components/StepArt";
+import { StepsVideo } from "@/components/StepsVideo";
 import { ReviewsSection, Stats } from "@/components/Proof";
 
 // reviews and figures come from the admin, so the page renders per request
@@ -33,12 +34,18 @@ export default function ChciProdat() {
         </div>
       </section>
 
-      <div className="wrap two-col section">
-        <section aria-labelledby="postup">
-          <Stats className="stats-top" />
+      <section className="wrap section steps-wide" aria-labelledby="postup">
+        <Stats className="stats-top" />
+        <div className="steps-head">
           <h2 id="postup" className="h2">
             Jak prodej probíhá
           </h2>
+          <a href="#odhad" className="link-arrow">
+            Odhad ceny zdarma <IconArrow />
+          </a>
+        </div>
+        <div className="steps-duo">
+          <StepsVideo />
           <ol className="steps steps-col steps-art">
             {STEPS.map(([h, p], i) => (
               <li key={h}>
@@ -48,7 +55,15 @@ export default function ChciProdat() {
               </li>
             ))}
           </ol>
-          <ul className="service-list" style={{ marginTop: "var(--s-7)" }}>
+        </div>
+      </section>
+
+      <div className="wrap two-col section">
+        <section aria-labelledby="co-dostanete">
+          <h2 id="co-dostanete" className="h2">
+            S čím můžete počítat
+          </h2>
+          <ul className="service-list">
             {["Odhad ceny zdarma a nezávazně", "Vlastní fotograf a kameraman", "Ověření advokáti a hypoteční poradci", "Jeden makléř od začátku do konce"].map(
               (s) => (
                 <li key={s}>

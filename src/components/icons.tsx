@@ -175,3 +175,18 @@ export const IconCube = (p: P) => (
     <path d="M4 7.5 12 12l8-4.5M12 12v9" />
   </svg>
 );
+export const IconPause = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 5.5v13M15 5.5v13" />
+  </svg>
+);
+export const IconSound = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6" />
+  </svg>
+);
+export const IconMuted = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM16 9.8l4.4 4.4M20.4 9.8 16 14.2" />
+  </svg>
+);
