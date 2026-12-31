@@ -3912,25 +3912,45 @@ video.media-frame[data-shape="portrait"] {
   color: var(--text-2);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
-/* the group picture has the black of the page, so it needs no frame; its outer portraits line up with the texts */
+/* the group picture has the black of the page and runs from edge to edge of the window, without a frame */
 .team-wall {
-  display: block;
-  margin: 0 -1.55% clamp(12px, 1.5vw, 24px);
+  margin-bottom: clamp(28px, 3vw, 48px);
 }
-.team-wall img {
+.team-pano {
   display: block;
   width: 100%;
+  max-width: 2510px;
   height: auto;
+  margin-inline: auto;
 }
-@media (max-width: 760px) {
-  .team-wall {
-    max-width: 520px;
-    margin: 0 auto var(--s-6);
+.team-strip {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .team-pano {
+    display: none;
   }
-}
-@media (max-width: 520px) {
-  .team-wall {
-    margin-inline: calc(-1 * var(--gutter));
+  .team-strip {
+    display: block;
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .team-strip > div {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .team-strip img {
+    display: block;
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: clamp(400px, 118vw, 520px);
+    aspect-ratio: 2510 / 968;
   }
 }
 .about-intro {

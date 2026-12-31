@@ -217,9 +217,8 @@ export default function Home() {
       <ReelsSection />
 
       <section className="section about-x" aria-labelledby="o-nas">
+        <TeamPhoto />
         <div className="wrap">
-          <TeamPhoto />
-
           <div className="about-intro">
             <div>
               <p className="eyebrow">O nás</p>
