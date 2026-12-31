@@ -44,6 +44,13 @@ export function videoSource(url: string | null | undefined): VideoSource | null 
   return { kind: "link", href: url };
 }
 
+/** The player set to start by itself, muted and in a loop. Google Drive ignores any such setting. */
+export function autoplayEmbed(v: VideoSource): string | undefined {
+  if (v.kind === "youtube") return `${v.embed}&autoplay=1&mute=1&playsinline=1&loop=1&playlist=${v.id}`;
+  if (v.kind === "vimeo") return `${v.embed}&autoplay=1&muted=1&playsinline=1&loop=1`;
+  return undefined;
+}
+
 /** Matterport model id from a share link, an embed link or the bare id (11 characters). */
 export function matterportId(input: string | null | undefined): string | null {
   if (!input) return null;

@@ -14,7 +14,8 @@ import {
   VISIBLE_STATUSES } from "@/lib/codebook";
 import { Gallery } from "@/components/Gallery";
 import { TourViewer } from "@/components/TourViewer";
-import { isPdf, matterportEmbed, matterportId, videoSource } from "@/lib/media";
+import { ListingVideo } from "@/components/ListingVideo";
+import { autoplayEmbed, isPdf, matterportEmbed, matterportId, videoSource } from "@/lib/media";
 import { getUser } from "@/lib/users";
 import { LeadForm } from "@/components/LeadForm";
 import { BuyerSection } from "@/components/BuyerSection";
@@ -239,25 +240,15 @@ export default async function Detail({ params }: Params) {
             <section id="video" className="media-sec" aria-labelledby="video-h">
               <h2 id="video-h">Video</h2>
               {ownVideo ? (
-                <div className="media-stage" data-shape={x.video_orientation}>
-                  {x.images[0] ? <img className="media-glow" src={x.images[0].url} alt="" aria-hidden="true" loading="lazy" /> : null}
-                  <div className="media-frame" data-shape={x.video_orientation}>
-                    <video src={ownVideo} controls playsInline preload="metadata" poster={x.images[0]?.url} />
-                  </div>
-                </div>
+                <ListingVideo file={ownVideo} shape={x.video_orientation} poster={x.images[0]?.url} title={x.title} />
               ) : video && video.kind !== "link" && video.kind !== "file" ? (
-                <div className="media-stage" data-shape={x.video_orientation}>
-                  {x.images[0] ? <img className="media-glow" src={x.images[0].url} alt="" aria-hidden="true" loading="lazy" /> : null}
-                  <div className="media-frame" data-shape={x.video_orientation}>
-                    <iframe
-                      src={video.embed}
-                      title={`Video: ${x.title}`}
-                      loading="lazy"
-                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                      allowFullScreen
-                    />
-                  </div>
-                </div>
+                <ListingVideo
+                  embed={video.embed}
+                  autoEmbed={autoplayEmbed(video)}
+                  shape={x.video_orientation}
+                  poster={x.images[0]?.url}
+                  title={x.title}
+                />
               ) : null}
               {ownVideo && video && video.kind !== "file" ? (
                 <a className="link-arrow" href={video.kind === "link" ? video.href : video.watch} rel="noopener" target="_blank">

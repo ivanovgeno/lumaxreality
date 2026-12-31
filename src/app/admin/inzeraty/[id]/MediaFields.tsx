@@ -215,7 +215,7 @@ export function VideoField({ url, file, orientation }: { url?: string | null; fi
                 : src.kind === "vimeo"
                   ? "Vimeo video poznáno, na webu se přehraje přímo na stránce."
                   : src.kind === "drive"
-                    ? "Video z Google Disku poznáno. Aby se návštěvníkům přehrálo, musí být sdílené pro každého, kdo má odkaz."
+                    ? "Video z Google Disku poznáno. Musí být sdílené pro každého, kdo má odkaz. Samo se nespustí, to Google Disk nedovolí: pro automatické spuštění nahrajte soubor nebo použijte YouTube."
                     : "Tenhle odkaz se na webu zobrazí jako tlačítko, přehrát na stránce ho nejde."}
             </small>
           ) : null}
