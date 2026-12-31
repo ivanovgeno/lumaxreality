@@ -42,9 +42,9 @@ export default async function Egypt({ searchParams }: { searchParams: Promise<Ra
           </a>
         </div>
       </section>
-      <section className="wrap film-section" aria-labelledby="prezentace">
-        <h2 id="prezentace" className="h2">
-          Jak vypadá naše prezentace
+      <section className="wrap film-section" aria-labelledby="film">
+        <h2 id="film" className="h2">
+          LUMAX v Egyptě
         </h2>
         <LoopVideo name="egypt-prezentace" label="Video: LUMAX Reality představuje bydlení u Rudého moře v Egyptě" wide ratio="1280 / 636" />
       </section>
