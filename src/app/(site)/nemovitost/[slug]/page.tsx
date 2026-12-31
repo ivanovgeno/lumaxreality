@@ -239,16 +239,20 @@ export default async function Detail({ params }: Params) {
             <section id="video" className="media-sec" aria-labelledby="video-h">
               <h2 id="video-h">Video</h2>
               {ownVideo ? (
-                <video className="media-frame" data-shape={x.video_orientation} src={ownVideo} controls playsInline preload="metadata" poster={x.images[0]?.url} />
+                <div className="media-stage" data-shape={x.video_orientation}>
+                  <video className="media-frame" data-shape={x.video_orientation} src={ownVideo} controls playsInline preload="metadata" poster={x.images[0]?.url} />
+                </div>
               ) : video && video.kind !== "link" && video.kind !== "file" ? (
-                <div className="media-frame" data-shape={x.video_orientation}>
-                  <iframe
-                    src={video.embed}
-                    title={`Video: ${x.title}`}
-                    loading="lazy"
-                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                    allowFullScreen
-                  />
+                <div className="media-stage" data-shape={x.video_orientation}>
+                  <div className="media-frame" data-shape={x.video_orientation}>
+                    <iframe
+                      src={video.embed}
+                      title={`Video: ${x.title}`}
+                      loading="lazy"
+                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                    />
+                  </div>
                 </div>
               ) : null}
               {ownVideo && video && video.kind !== "file" ? (
