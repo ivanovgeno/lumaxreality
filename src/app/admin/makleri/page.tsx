@@ -4,6 +4,9 @@ import { requireOwner } from "@/lib/auth";
 import { canManageUser, ROLES, type Role } from "@/lib/roles";
 import { allLevels, allUsers, paperWarnings } from "@/lib/users";
 import { twoFactorOn } from "@/lib/totp";
+import { getContent } from "@/lib/content";
+import { teamRows } from "@/lib/team";
+import { PeopleForm, TeamPhotoForm } from "../web/WebForms";
 import { LevelsEditor } from "./UserForms";
 import { AdminNav } from "../AdminNav";
 import { IconPlus } from "@/components/icons";
@@ -26,12 +29,23 @@ export default async function Makleri() {
         <div className="adm-head">
           <h1>Tým a účty</h1>
           <Link className="btn btn-gold" href="/admin/makleri/novy">
-            <IconPlus /> Přidat makléře
+            <IconPlus /> Přidat makléře s přihlášením
           </Link>
+        </div>
+        <nav className="adm-tabs adm-tabs-page" aria-label="Části stránky">
+          <a href="#lide">Náš tým na webu</a>
+          <a href="#tym">Společná fotka</a>
+          <a href="#hlavni-h">Přihlášení do administrace</a>
+          <a href="#urovne-h">Podíly z provize</a>
+        </nav>
+
+        <div className="adm-editor">
+          <PeopleForm initial={teamRows()} />
+          <TeamPhotoForm initial={getContent("team")} />
         </div>
 
         <section className="adm-sec" aria-labelledby="hlavni-h">
-          <h2 id="hlavni-h">Hlavní účty</h2>
+          <h2 id="hlavni-h">Přihlášení do administrace: hlavní účty</h2>
           <ul className="adm-main-accounts">
             {MAIN.map(({ role, text }) => {
               const who = users.filter((u) => u.role === role && u.active);
@@ -66,7 +80,8 @@ export default async function Makleri() {
         </section>
 
         <section className="adm-sec" aria-labelledby="vsichni-h">
-          <h2 id="vsichni-h">Všechny účty</h2>
+          <h2 id="vsichni-h">Všichni s přihlášením</h2>
+          <p className="adm-hint">Jen lidé, kteří se sem přihlašují. Celý tým, i bez přihlášení, je nahoře v části Náš tým na webu.</p>
           <div className="adm-table-wrap">
             <table className="adm-table adm-cards tnum">
               <thead>

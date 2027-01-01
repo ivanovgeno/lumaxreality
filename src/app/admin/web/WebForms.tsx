@@ -119,9 +119,9 @@ export function PeopleForm({ initial }: { initial: TeamRow[] }) {
         startTransition(() => action(fd));
       }}
     >
-      <h2>Náš tým</h2>
+      <h2>Náš tým na webu</h2>
       <p className="adm-hint">
-        Pořadí je stejné jako na stránce O nás. Kdo má ve funkci slovo „jednatel“, je i na úvodní stránce. Bez e-mailu se u člověka neukáže
+        Všichni, kdo jsou na webu, s přihlášením do administrace i bez něj.         Pořadí je stejné jako na stránce O nás. Kdo má ve funkci slovo „jednatel“, je i na úvodní stránce. Bez e-mailu se u člověka neukáže
         tlačítko „Napsat zprávu“.
       </p>
       <input type="hidden" name="items" value={JSON.stringify(rows.map((x) => ({ ...x, preview: undefined, photo_url: undefined })))} />
@@ -138,6 +138,7 @@ export function PeopleForm({ initial }: { initial: TeamRow[] }) {
                   <span>
                     {x.title}
                     {x.hidden ? " · skrytý na webu" : ""}
+                    {x.account ? " · má přihlášení" : ""}
                   </span>
                 </div>
                 <div className="adm-row-tools">
@@ -198,6 +199,11 @@ export function PeopleForm({ initial }: { initial: TeamRow[] }) {
                   <label className="adm-check">
                     <input type="checkbox" checked={x.hidden} onChange={(e) => set(x.key, { hidden: e.target.checked })} /> Skrýt na webu
                   </label>
+                  {initial.some((y) => y.key === x.key) ? (
+                    <Link className="link-arrow" href={`/admin/makleri/novy?osoba=${x.key}`}>
+                      Založit přihlášení do administrace
+                    </Link>
+                  ) : null}
                   <button type="button" className="btn btn-line adm-sm adm-person-remove" onClick={() => remove(x)}>
                     <IconTrash /> Odebrat z týmu
                   </button>
@@ -209,7 +215,7 @@ export function PeopleForm({ initial }: { initial: TeamRow[] }) {
       </ol>
       <div className="adm-form-end">
         <button type="button" className="btn btn-line adm-sm" onClick={add}>
-          <IconPlus /> Přidat člověka
+          <IconPlus /> Přidat člověka bez přihlášení
         </button>
         <Save pending={pending} />
       </div>
@@ -473,16 +479,25 @@ export function TeamPhotoForm({ initial }: { initial: TeamPhoto }) {
   const [state, action, pending] = useActionState<WebState, FormData>(saveTeamPhotoAction, null);
   return (
     <form action={action} className="adm-card" id="tym">
-      <h2>Fotka týmu</h2>
-      <p className="adm-hint">Jedna fotka pro úvodní stránku i začátek stránky O nás, změní se na obou najednou. Nejlépe hodně na šířku, lidé vpravo a vlevo klidné místo: v O nás je přes fotku text. Bez ní je na úvodní stránce společný obrázek týmu a v O nás zástupná fotka.</p>
-      {initial.url ? <img src={initial.url} alt="Současná fotka týmu" style={{ maxWidth: 420, width: "100%", borderRadius: "var(--radius-sm)" }} /> : null}
+      <h2>Společná fotka týmu</h2>
+      <p className="adm-hint">Jedna fotka pro úvodní stránku i začátek stránky O nás, změní se na obou najednou. Nejlépe hodně na šířku, lidé vpravo a vlevo klidné místo: v O nás je přes fotku text.</p>
+      <div className="adm-teamshots">
+        <figure>
+          <img src={initial.url ?? "/photos/tym-lumax-1400.webp"} alt="Současná fotka týmu na úvodní stránce" />
+          <figcaption>Teď na úvodní stránce</figcaption>
+        </figure>
+        <figure>
+          <img src={initial.url ?? "/photos/bazen-zapad.webp"} alt="Současná fotka na stránce O nás" />
+          <figcaption>{initial.url ? "Teď v O nás" : "Teď v O nás, jen zástupná fotka"}</figcaption>
+        </figure>
+      </div>
       <label className="field-l">
-        <span>{initial.url ? "Vyměnit fotku" : "Vybrat fotku"}</span>
+        <span>Vyměnit fotku</span>
         <input name="photo" type="file" accept="image/*" />
       </label>
       {initial.url ? (
         <label className="adm-check">
-          <input type="checkbox" name="remove_photo" /> Odebrat fotku
+          <input type="checkbox" name="remove_photo" /> Odebrat fotku a vrátit původní obrázky
         </label>
       ) : null}
       <div className="adm-form-end">

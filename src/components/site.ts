@@ -20,7 +20,7 @@ export const CONTACT = {
   blog: "https://www.black-reality.cz/",
 };
 
-/** The starting team, until it is saved in Administrace → Web → Náš tým: people who have no account in the administration. Once an account with the same name exists, it takes over. */
+/** The starting team, until it is saved in Administrace → Tým a účty: people who have no account in the administration. Once an account with the same name exists, it takes over. */
 export const PEOPLE: { key: string; name: string; title: string; phone?: string; email?: string; photo_url?: string }[] = [
   { key: "daniel-krc", name: "Daniel Krč", title: "jednatel a specialista na Egypt", phone: "+420 773 474 421", email: "krc@lumaxreality.cz", photo_url: "/photos/tym/daniel-krc.webp" },
   { key: "lucie-fapso", name: "Lucie Fapšo", title: "realitní makléřka", phone: "+420 601 010 603", email: "fapso@lumaxreality.cz", photo_url: "/photos/tym/lucie-fapso.webp" },

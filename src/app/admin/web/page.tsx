@@ -9,7 +9,7 @@ import { capiConfigured } from "@/lib/meta-capi";
 import { measures } from "@/lib/tracking";
 import { AdminNav } from "../AdminNav";
 import { WebTabs } from "./WebTabs";
-import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, OfficeForm, PeopleForm, TeamPhotoForm, TrackingForm } from "./WebForms";
+import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, OfficeForm, TrackingForm } from "./WebForms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Obsah webu · Administrace", robots: { index: false } };
@@ -28,17 +28,14 @@ export default async function WebContent() {
   const reels = getContent("reels");
   const mortgage = getContent("mortgage");
   const kase = getContent("case");
-  const team = getContent("team");
   const tracking = getContent("tracking");
   const services = [tracking.ga4, tracking.gads, tracking.meta, tracking.tiktok, tracking.sklikRtg || tracking.sklikConv, tracking.gtm].filter(Boolean).length;
   const site = siteUrl();
-  const people = teamRows();
-  const shown = people.filter((p) => !p.hidden).length;
+  const shown = teamRows().filter((p) => !p.hidden).length;
   const contacts = getContent("office");
   const status = [
     ["Kontakty", contacts.phone, "#kontakty"],
-    ["Náš tým", shown ? cz(shown, "člověk", "lidé", "lidí") : null, "#lide"],
-    ["Fotka týmu", team.url ? "nahraná" : null, "#tym"],
+    ["Náš tým", shown ? cz(shown, "člověk", "lidé", "lidí") : null, "/admin/makleri#lide"],
     ["Recenze", reviews.items.length || reviews.rating ? cz(reviews.items.length, "recenze", "recenze", "recenzí") : null, "#recenze"],
     ["Čísla", stats.length ? cz(stats.length, "číslo", "čísla", "čísel") : null, "#cisla"],
     ["Videa", reels.length ? cz(reels.length, "video", "videa", "videí") : null, "#videa"],
@@ -65,8 +62,6 @@ export default async function WebContent() {
         </nav>
         <div className="adm-editor">
           <OfficeForm initial={contacts} />
-          <PeopleForm initial={people} />
-          <TeamPhotoForm initial={team} />
           <ReviewsForm initial={reviews} />
           <StatsForm initial={stats} sold={sold.length} />
           <ReelsForm initial={reels} />

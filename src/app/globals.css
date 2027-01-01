@@ -7728,3 +7728,27 @@ article.card[data-reserved]:hover .card-media img {
     width: 100%;
   }
 }
+
+/* the two places of the team photo, as the web shows them now */
+.adm-teamshots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s-4);
+}
+.adm-teamshots figure {
+  margin: 0;
+}
+.adm-teamshots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.adm-teamshots figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.adm-editor + .adm-sec {
+  margin-top: var(--s-6);
+}

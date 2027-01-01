@@ -5,6 +5,7 @@ import { requireOwner } from "@/lib/auth";
 import { canManageUser, type Role } from "@/lib/roles";
 import { allLevels, allUsers, getUser } from "@/lib/users";
 import { AdminNav } from "../../AdminNav";
+import { teamRows } from "@/lib/team";
 import { twoFactorOn } from "@/lib/totp";
 import { resetTwoFactorAction } from "../../actions";
 import { ResetPasswordForm, UserForm } from "../UserForms";
@@ -17,14 +18,16 @@ export default async function Makler({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ulozeno?: string; role?: string }>;
+  searchParams: Promise<{ ulozeno?: string; role?: string; osoba?: string }>;
 }) {
   const me = await requireOwner();
   const { id } = await params;
-  const { ulozeno, role } = await searchParams;
+  const { ulozeno, role, osoba } = await searchParams;
   const wanted: Role = role === "admin" || (role === "owner" && me.role === "owner") ? role : "broker";
   const u = id === "novy" ? null : getUser(Number(id));
   if (id !== "novy" && !u) notFound();
+  // an account for someone already on the web: what the team list knows is filled in, the photo carries over by the name
+  const person = !u && osoba ? teamRows().find((p) => p.key === osoba && !p.account) : undefined;
   const others = allUsers()
     .filter((o) => o.active && o.id !== u?.id)
     .map((o) => ({ id: o.id, name: o.name }));
@@ -57,7 +60,7 @@ export default async function Makler({
             </div>
           ) : null}
           {!u || canManageUser(me, u) ? (
-          <UserForm u={u ?? { role: wanted, title: wanted === "admin" ? "administrátor" : undefined }} others={others} isSelf={u?.id === me.id} levels={allLevels()} myRole={me.role} />
+          <UserForm u={u ?? { role: wanted, name: person?.name, title: person?.title ?? (wanted === "admin" ? "administrátor" : undefined), phone: person?.phone, email: person?.email }} others={others} isSelf={u?.id === me.id} levels={allLevels()} myRole={me.role} />
           ) : null}
           {u && canManageUser(me, u) ? (
             <aside className="adm-side">

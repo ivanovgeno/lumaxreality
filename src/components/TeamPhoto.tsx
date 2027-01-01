@@ -5,7 +5,7 @@ const ALT =
   "Tým LUMAX Reality: František Divíšek, Kristýna Škodová, Vojtěch Krátký, Maxmilian Dlabola, Daniel Krč, Lucie Fapšo, Ludmila Krčová a Geno Ivanov";
 
 /** The team on the homepage, in one row from edge to edge of the window: a still panorama on computers,
-    a gliding row on phones and tablets. A photo uploaded in Administrace → Web takes its place; O nás shows only that uploaded one. */
+    a gliding row on phones and tablets. A photo uploaded in Administrace → Tým a účty takes its place; O nás shows only that uploaded one. */
 export function TeamPhoto() {
   const photo = getContent("team").url;
   if (!photo)

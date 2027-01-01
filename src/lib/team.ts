@@ -4,7 +4,7 @@ import { getContent, hasContent, type Person } from "./content";
 import { CONTACT, PEOPLE } from "@/components/site";
 
 /* Who the web shows as the team: public broker profiles from the administration plus people without an account.
-   Those people, and the order of everyone, are edited in Administrace → Web → Náš tým.
+   Those people, and the order of everyone, are edited in Administrace → Tým a účty.
    key is what an enquiry form carries; the recipient's address is always looked up here, never taken from the form. */
 
 export type Member = Pick<User, "name" | "title"> &
@@ -18,7 +18,7 @@ const OFFICE_KEY = "kancelar"; // stands for the owner until the first account e
 /** Rows that only hold the place of an account in the order. */
 export const isAccountKey = (key: string) => key === OFFICE_KEY || /^u-\d+$/.test(key);
 
-/** A row of the editor: account rows can only be moved here, their details are edited in Makléři. */
+/** A row of the editor: account rows can only be moved here, their details are edited in the account. */
 export type TeamRow = Person & { account: boolean };
 
 /** Everyone in the order of the web; an account takes the place of its row or of a person of the same name. */
