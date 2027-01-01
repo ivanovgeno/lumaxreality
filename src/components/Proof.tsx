@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { t } from "@/lib/texts";
 import { getContent, reelSource } from "@/lib/content";
 import { Reels, type ReelItem } from "./Reels";
 import { IconArrow, IconExternal, IconStar } from "./icons";
@@ -38,7 +39,7 @@ export function ReviewsSection({ id = "recenze" }: { id?: string }) {
     <section className="section-tight" aria-labelledby={id}>
       <div className="wrap">
         <div className="section-head">
-          <h2 id={id}>Co o nás říkají klienti</h2>
+          <h2 id={id}>{t("reviews.h")}</h2>
           <span className="rule" aria-hidden="true" />
           {r.url ? (
             <a href={r.url} className="link-arrow" target="_blank" rel="noopener">

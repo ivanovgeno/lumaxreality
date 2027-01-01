@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, readSession } from "./session";
 import { getUser, type User, OWNER_FIELDS } from "./users";
+import { isOwner } from "./roles";
 import type { Listing } from "./listings";
 
 /** The signed-in, still active user whose session has not been revoked; null otherwise. */
@@ -12,7 +13,7 @@ export async function currentUser(): Promise<User | null> {
   const u = getUser(claims.userId);
   if (!u || !u.active || u.session_epoch !== claims.epoch) return null;
   // the owner's private notes about a broker never travel to that broker's own pages
-  if (u.role !== "owner") for (const f of OWNER_FIELDS) delete u[f];
+  if (!isOwner(u)) for (const f of OWNER_FIELDS) delete u[f];
   return u;
 }
 
@@ -24,11 +25,11 @@ export async function requireUser(): Promise<User> {
 
 export async function requireOwner(): Promise<User> {
   const u = await requireUser();
-  if (u.role !== "owner") redirect("/admin?odepreno=1");
+  if (!isOwner(u)) redirect("/admin?odepreno=1");
   return u;
 }
 
-export const isOwner = (u: User) => u.role === "owner";
+export { isOwner };
 
-/** Brokers manage only their own listings; the owner manages all. */
+/** Brokers manage only their own listings; the owner and the admin manage all. */
 export const canEdit = (u: User, l: Pick<Listing, "broker_id">) => isOwner(u) || l.broker_id === u.id;

@@ -1,206 +1,187 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { allListings } from "@/lib/listings";
-import { allExports, portalStatus } from "@/lib/portals";
-import { formatPrice } from "@/lib/format";
-import { COUNTRIES, EXPORT_STATES, PORTALS, STATUSES, type PortalKey } from "@/lib/codebook";
-import { AdminNav } from "./AdminNav";
-import { syncAllAction } from "./actions";
-import { lastPoskiRuns, poskiFeedConfigured } from "@/lib/poski/import";
 import { isOwner, requireUser } from "@/lib/auth";
-import { allUsers } from "@/lib/users";
-import { IconPlus, IconSync } from "@/components/icons";
+import { STATUSES, type Status } from "@/lib/codebook";
+import { viewingsFor } from "@/lib/finance";
+import { pragueTime } from "@/lib/format";
+import { allLeads } from "@/lib/leads";
+import { allListings } from "@/lib/listings";
+import { allExports } from "@/lib/portals";
+import { PLATFORMS } from "@/lib/platforms";
+import { realisedWithoutDeal } from "@/lib/realise";
+import { lastTest, platformState } from "@/lib/settings";
+import { allUsers, paperWarnings } from "@/lib/users";
+import { AdminNav } from "./AdminNav";
+import { IconArrow, IconPlus } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Inzeráty · Administrace", robots: { index: false } };
+export const metadata: Metadata = { title: "Přehled · Administrace", robots: { index: false } };
 
-type Sp = Promise<{ stav?: string; zeme?: string; q?: string; makler?: string; odepreno?: string }>;
+const FEW_PHOTOS = 5;
+const cz = (n: number, one: string, few: string, many: string) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
-export default async function Admin({ searchParams }: { searchParams: Sp }) {
+type Todo = { what: string; note?: string; href: string; bad?: boolean };
+
+export default async function Prehled({ searchParams }: { searchParams: Promise<{ odepreno?: string }> }) {
   const me = await requireUser();
   const owner = isOwner(me);
-  const sp = await searchParams;
-  const brokers = owner ? allUsers() : [];
-  const exports = allExports();
-  const byListing = new Map<number, Map<PortalKey, (typeof exports)[number]>>();
-  for (const e of exports) {
-    if (!byListing.has(e.listing_id)) byListing.set(e.listing_id, new Map());
-    byListing.get(e.listing_id)!.set(e.portal, e);
-  }
-  const all = allListings(owner ? undefined : me.id);
-  const q = sp.q?.toLowerCase().trim();
-  const rows = all.filter(
-    (l) =>
-      (!sp.stav || l.status === sp.stav) &&
-      (!sp.zeme || l.country === sp.zeme) &&
-      (!owner || !sp.makler || String(l.broker_id) === sp.makler) &&
-      (!q || `${l.number} ${l.title} ${l.city} ${l.district ?? ""}`.toLowerCase().includes(q)),
-  );
-  const portals = portalStatus();
-  const poskiRun = owner ? lastPoskiRuns(1, "import")[0] : undefined;
-  const poskiCount = all.filter((l) => l.source === "poski").length;
-  const counts = Object.fromEntries(Object.keys(STATUSES).map((s) => [s, all.filter((l) => l.status === s).length]));
+  const mine = owner ? undefined : me.id;
+  const { odepreno } = await searchParams;
+  const listings = allListings(mine);
+  const offered = listings.filter((l) => l.status === "active" || l.status === "reserved");
+  const leads = allLeads(mine).filter((l) => !l.handled);
+  const viewings = viewingsFor({ brokerId: mine, upcoming: true }).slice(0, 6);
+  const ids = new Set(listings.map((l) => l.id));
+  const broken = new Set(allExports().filter((e) => e.state === "error" && ids.has(e.listing_id)).map((e) => e.listing_id));
+  const bare = offered.filter((l) => l.images.length < FEW_PHOTOS);
+  const short = offered.filter((l) => l.description.trim().length < 200);
+  const unpaid = realisedWithoutDeal(mine);
+  const recent = [...listings].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 6);
 
+  const names = (list: { number: string }[]) => list.slice(0, 6).map((l) => l.number).join(", ") + (list.length > 6 ? " a další" : "");
+  const one = (list: { id: number }[], many: string) => (list.length === 1 ? `/admin/inzeraty/${list[0].id}` : many);
+  const todo: Todo[] = [];
+  if (broken.size) {
+    const list = listings.filter((l) => broken.has(l.id));
+    todo.push({ what: `${cz(list.length, "inzerát", "inzeráty", "inzerátů")} s chybou na portálu`, note: names(list), href: one(list, owner ? "/admin/propojeni" : "/admin/inzeraty"), bad: true });
+  }
+  if (owner)
+    for (const k of ["sreality", "idnes", "poski", "mail", "meta"] as const) {
+      const test = lastTest(k);
+      if (platformState(k) === "on" && test && !test.ok) todo.push({ what: `Nefunguje propojení: ${PLATFORMS[k].name}`, note: test.message, href: `/admin/propojeni?otevrit=${k}#${k}`, bad: true });
+    }
+  for (const u of owner ? allUsers().filter((x) => x.active) : [me])
+    for (const w of paperWarnings(u)) todo.push({ what: owner ? `${u.name}: ${w}` : w, href: owner ? `/admin/makleri/${u.id}` : "/admin/ucet", bad: true });
+  if (unpaid.length) todo.push({ what: `${cz(unpaid.length, "realizovaná zakázka", "realizované zakázky", "realizovaných zakázek")} bez provize`, note: names(unpaid), href: `${one(unpaid, "/admin/vykon")}${unpaid.length === 1 ? "#obchod" : ""}` });
+  if (bare.length) todo.push({ what: `${cz(bare.length, "nabídka má", "nabídky mají", "nabídek má")} méně než ${FEW_PHOTOS} fotek`, note: names(bare), href: one(bare, "/admin/inzeraty?stav=active") });
+  if (short.length) todo.push({ what: `${cz(short.length, "nabídka má", "nabídky mají", "nabídek má")} krátký popis`, note: names(short), href: one(short, "/admin/inzeraty?stav=active") });
+
+  const counts = (Object.keys(STATUSES) as Status[]).map((s) => [s, listings.filter((l) => l.status === s).length] as const).filter(([, n]) => n);
   return (
     <>
-      <AdminNav active="inzeraty" user={me} />
+      <AdminNav active="prehled" user={me} />
       <main className="adm-wrap adm-main">
         <div className="adm-head">
-          <h1>{owner ? "Inzeráty" : "Moje inzeráty"}</h1>
+          <h1>Přehled</h1>
           <div className="adm-actions">
-            {owner ? (
-              <form action={syncAllAction}>
-                <button className="btn btn-line" type="submit">
-                  <IconSync /> Synchronizovat vše
-                </button>
-              </form>
-            ) : null}
+            <Link className="btn btn-line" href="/admin/obchody/novy">
+              Zapsat obchod
+            </Link>
             <Link className="btn btn-gold" href="/admin/inzeraty/novy">
               <IconPlus /> Nový inzerát
             </Link>
           </div>
         </div>
-
-        {sp.odepreno ? (
-          <p className="form-msg" data-kind="error" role="alert" style={{ marginBottom: 16 }}>
-            Tahle část administrace je jen pro majitele kanceláře.
+        {odepreno ? (
+          <p className="form-msg adm-gap" data-kind="error" role="alert">
+            Tahle část administrace je jen pro majitele a admina.
           </p>
         ) : null}
-        <section className="adm-portals" aria-label="Stav napojení portálů">
-          {portals.map((p) => (
-            <div key={p.key} className="adm-portal">
-              <span className="adm-dot" data-state={p.configured ? (p.kind === "feed" ? "in_feed" : "live") : "dry_run"} />
-              <div>
-                <strong>{p.label}</strong>
-                <span>
-                  {p.kind === "feed"
-                    ? `Feed ${p.key === "propertyfinder" ? "/feeds/propertyfinder.xml" : "/feeds/lumax.xml"}`
-                    : p.configured
-                      ? "Napojeno, odesílá se automaticky"
-                      : "Zkušební režim: chybí přístupové údaje"}
-                </span>
-              </div>
-            </div>
-          ))}
-        </section>
 
-        {owner ? (
-          <section className="adm-poski" aria-label="Poski REAL">
-            <div>
-              <strong>Poski REAL</strong>
-              <span>
-                {poskiFeedConfigured()
-                  ? `Z Poski na web: ${poskiCount} ${poskiCount === 1 ? "nabídka" : poskiCount >= 2 && poskiCount <= 4 ? "nabídky" : "nabídek"} se spravuje v Poski.`
-                  : "Z Poski na web: čeká na přístup od Poski."}
-                {poskiRun
-                  ? ` Poslední načtení ${poskiRun.at.slice(0, 16)}: nové ${poskiRun.created}, změněné ${poskiRun.updated}, stažené ${poskiRun.archived}.`
-                  : ""}
-              </span>
-              {poskiRun?.message ? <small>{poskiRun.message}</small> : null}
-            </div>
-            <Link className="btn btn-line" href="/admin/poski">
-              Propojení s Poski REAL
+        <nav className="adm-counts" aria-label="Inzeráty podle stavu">
+          {counts.map(([s, n]) => (
+            <Link key={s} href={`/admin/inzeraty?stav=${s}`}>
+              <strong className="tnum">{n}</strong> {STATUSES[s]}
             </Link>
-          </section>
-        ) : null}
+          ))}
+        </nav>
 
-        <form className="adm-filter" method="get">
-          <input className="input" name="q" placeholder="Hledat číslo, název, obec…" defaultValue={sp.q} aria-label="Hledat" />
-          <select className="input" name="stav" defaultValue={sp.stav ?? ""} aria-label="Stav">
-            <option value="">Všechny stavy ({all.length})</option>
-            {Object.entries(STATUSES).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v} ({counts[k]})
-              </option>
-            ))}
-          </select>
-          <select className="input" name="zeme" defaultValue={sp.zeme ?? ""} aria-label="Země">
-            <option value="">Všechny země</option>
-            <option value="CZ">Česká republika</option>
-            <option value="EG">Egypt</option>
-          </select>
-          {owner ? (
-            <select className="input" name="makler" defaultValue={sp.makler ?? ""} aria-label="Makléř">
-              <option value="">Všichni makléři</option>
-              {brokers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                  {b.active ? "" : " (vypnutý)"}
-                </option>
-              ))}
-            </select>
-          ) : null}
-          <button className="btn btn-line" type="submit">
-            Filtrovat
-          </button>
-        </form>
-
-        <div className="adm-table-wrap">
-          <table className="adm-table tnum">
-            <thead>
-              <tr>
-                <th scope="col">Č.</th>
-                <th scope="col">Inzerát</th>
-                {owner ? <th scope="col">Makléř</th> : null}
-                <th scope="col">Země</th>
-                <th scope="col">Cena</th>
-                <th scope="col">Stav</th>
-                {(Object.keys(PORTALS) as PortalKey[]).map((k) => (
-                  <th key={k} scope="col" className="c" title={PORTALS[k].label}>
-                    {k === "sreality" ? "Sreality" : k === "idnes" ? "iDNES" : k === "feed" ? "Feed" : k === "poski" ? "Poski" : "PF"}
-                  </th>
+        <div className="adm-dash">
+          <div>
+          <section className="adm-panel" aria-labelledby="nove-h">
+            <header>
+              <h2 id="nove-h">Nevyřízené poptávky</h2>
+              <Link href="/admin/poptavky">
+                Všechny <IconArrow />
+              </Link>
+            </header>
+            {leads.length ? (
+              <ul className="adm-lines-list">
+                {leads.slice(0, 6).map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/admin/poptavky#p-${l.id}`}>
+                      <strong>{l.name}</strong>
+                      <span>{l.listing_title ? `${l.listing_number} ${l.listing_title}` : (l.message ?? l.phone ?? l.email)}</span>
+                      <time className="tnum">{pragueTime(l.created_at)}</time>
+                    </Link>
+                  </li>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((l) => {
-                const ex = byListing.get(l.id);
-                return (
-                  <tr key={l.id}>
-                    <td>{l.number}</td>
-                    <td>
-                      <Link href={`/admin/inzeraty/${l.id}`} className="adm-title">
-                        {l.images[0] ? <img src={l.images[0].url} alt="" loading="lazy" /> : <span className="adm-noimg" />}
-                        <span>
-                          {l.title}
-                          <small>
-                            {l.district ? `${l.city} – ${l.district}` : l.city}
-                            {l.source === "poski" ? " · spravuje se v Poski REAL" : ""}
-                          </small>
-                        </span>
-                      </Link>
-                    </td>
-                    {owner ? <td>{l.broker_name}</td> : null}
-                    <td>{COUNTRIES[l.country]}</td>
-                    <td>{formatPrice(l)}</td>
-                    <td>
-                      <span className="adm-status" data-status={l.status}>
-                        {STATUSES[l.status]}
+              </ul>
+            ) : (
+              <p className="adm-none">Všechno je vyřízené.</p>
+            )}
+          </section>
+
+          <section className="adm-panel" aria-labelledby="posl-h">
+            <header>
+              <h2 id="posl-h">Naposledy upravené inzeráty</h2>
+              <Link href="/admin/inzeraty?razeni=upravene">
+                Všechny <IconArrow />
+              </Link>
+            </header>
+            <ul className="adm-lines-list adm-lines-photo">
+              {recent.map((l) => (
+                <li key={l.id}>
+                  <Link href={`/admin/inzeraty/${l.id}`}>
+                    {l.images[0] ? <img src={l.images[0].url} alt="" loading="lazy" /> : <span className="adm-noimg" />}
+                    <strong>{l.title}</strong>
+                    <span>
+                      {l.number} · {STATUSES[l.status]}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {!recent.length ? <p className="adm-none">Zatím žádný inzerát.</p> : null}
+          </section>
+          </div>
+          <div>
+          <section className="adm-panel" aria-labelledby="todo-h">
+            <header>
+              <h2 id="todo-h">Co doplnit nebo opravit</h2>
+            </header>
+            {todo.length ? (
+              <ul className="adm-lines-list">
+                {todo.slice(0, 8).map((x) => (
+                  <li key={x.what} data-bad={x.bad ? "true" : undefined}>
+                    <Link href={x.href}>
+                      <strong>{x.what}</strong>
+                      {x.note ? <span>{x.note}</span> : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="adm-none">Nic nechybí.</p>
+            )}
+          </section>
+
+          <section className="adm-panel" aria-labelledby="proh-h">
+            <header>
+              <h2 id="proh-h">Nejbližší prohlídky</h2>
+            </header>
+            {viewings.length ? (
+              <ul className="adm-lines-list">
+                {viewings.map((v) => (
+                  <li key={v.id}>
+                    <Link href={`/admin/prohlidky/${v.id}`}>
+                      <strong>{v.client_name}</strong>
+                      <span>
+                        {v.listing_number} {v.listing_title}
                       </span>
-                    </td>
-                    {(Object.keys(PORTALS) as PortalKey[]).map((k) => {
-                      const e = ex?.get(k);
-                      return (
-                        <td key={k} className="c">
-                          <span
-                            className="adm-dot"
-                            data-state={e?.state ?? "none"}
-                            title={e ? `${EXPORT_STATES[e.state]}${e.message ? `: ${e.message}` : ""}` : "Zatím nesynchronizováno"}
-                          />
-                          <span className="sr-only">{e ? EXPORT_STATES[e.state] : "Nesynchronizováno"}</span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {!rows.length ? (
-            <p className="adm-empty">
-              {all.length ? "Žádný inzerát neodpovídá filtru." : "Zatím tu nemáte žádný inzerát. Začněte tlačítkem Nový inzerát."}
-            </p>
-          ) : null}
+                      {/* typed in local time, so it is shown as it stands */}
+                      <time className="tnum">
+                        {v.at.slice(0, 10).split("-").reverse().map(Number).join(". ")} {v.at.slice(11, 16)}
+                      </time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="adm-none">Nic naplánovaného. Prohlídku zapíšete u inzerátu.</p>
+            )}
+          </section>
+          </div>
         </div>
       </main>
     </>

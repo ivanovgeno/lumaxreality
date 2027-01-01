@@ -177,3 +177,6 @@ export async function sendDigests(): Promise<{ sent: number; skipped: number; er
   }
   return { sent, skipped, errors, dryRun };
 }
+
+/** For good, when a person asks to be erased. */
+export const deleteWatchdog = (id: number) => db().prepare("DELETE FROM watchdogs WHERE id = ?").run(id);

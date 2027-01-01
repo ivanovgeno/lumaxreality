@@ -2,7 +2,7 @@
 
 import { COST_CATEGORIES, VAT_LABEL, VAT_RATES, splitVat, type VatRate } from "@/lib/cost-categories";
 import { useActionState, useState } from "react";
-import { addCostAction, addViewingAction, saveDealAction, type FinState } from "./finance-actions";
+import { addCostAction, addViewingAction, editViewingAction, saveDealAction, updateCostAction, type FinState } from "./finance-actions";
 import { commissionCzk, MODES, needsRate, type CommissionMode, type PriceCurrency } from "@/lib/commission";
 
 const COSTS = COST_CATEGORIES;
@@ -411,7 +411,7 @@ export function DealForm({
     <form action={action} className="adm-card form">
       {d.id ? <input type="hidden" name="id" value={d.id} /> : null}
       <h2>{d.id ? "Obchod" : "Nový obchod"}</h2>
-      {locked ? <p className="adm-hint">Obchod je vyplacený. Upravit ho může jen majitel kanceláře.</p> : null}
+      {locked ? <p className="adm-hint">Obchod je vyplacený. Upravit ho může jen majitel nebo admin.</p> : null}
       <fieldset disabled={locked} className="adm-fs">
         <label className="field-l">
           <span>Zakázka z nabídky</span>
@@ -586,6 +586,153 @@ export function DealForm({
           {pending ? "Ukládám…" : d.id ? "Uložit obchod" : "Zapsat obchod"}
         </button>
       ) : null}
+    </form>
+  );
+}
+
+/* ---------- editing a saved cost or viewing ---------- */
+
+export type CostDraft = {
+  id: number;
+  listing_id: number | null;
+  spent_at: string;
+  category: string;
+  amount: number;
+  vat_rate?: number | null;
+  supplier?: string | null;
+  invoice_no?: string | null;
+  deductible: number;
+  note: string | null;
+};
+
+export function CostEditForm({ c, listings }: { c: CostDraft; listings: Opt[] }) {
+  const [state, action, pending] = useActionState<FinState, FormData>(updateCostAction, null);
+  const [onListing, setOnListing] = useState(!!c.listing_id);
+  const [amount, setAmount] = useState(String(c.amount));
+  const [rate, setRate] = useState((c.vat_rate ?? 0) as VatRate);
+  const { base, vat } = splitVat(parse(amount), rate, false);
+  return (
+    <form action={action} className="adm-card form">
+      <input type="hidden" name="id" value={c.id} />
+      <label className="field-l">
+        <span>Zakázka</span>
+        <select name="listing_id" defaultValue={c.listing_id ?? ""} onChange={(e) => setOnListing(!!e.target.value)}>
+          <option value="">Režie, bez zakázky</option>
+          {listings.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="adm-grid3">
+        <label className="field-l">
+          <span>Druh</span>
+          <select name="category" defaultValue={c.category}>
+            {Object.entries(COSTS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field-l">
+          <span>Základ bez DPH v Kč</span>
+          <input name="amount" inputMode="decimal" required className="tnum" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <label className="field-l">
+          <span>Sazba DPH</span>
+          <select name="vat_rate" value={rate} onChange={(e) => setRate(Number(e.target.value) as VatRate)}>
+            {VAT_RATES.map((r) => (
+              <option key={r} value={r}>
+                {VAT_LABEL[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field-l">
+          <span>Datum na dokladu</span>
+          <input name="spent_at" type="date" defaultValue={c.spent_at} required />
+        </label>
+        <label className="field-l">
+          <span>Dodavatel</span>
+          <input name="supplier" defaultValue={c.supplier ?? ""} autoComplete="off" />
+        </label>
+        <label className="field-l">
+          <span>Číslo faktury</span>
+          <input name="invoice_no" defaultValue={c.invoice_no ?? ""} autoComplete="off" className="tnum" />
+        </label>
+      </div>
+      <p className="adm-hint tnum" aria-live="polite">
+        Celkem s DPH {kc(base + vat)}
+      </p>
+      <label className="field-l">
+        <span>Poznámka</span>
+        <input name="note" defaultValue={c.note ?? ""} autoComplete="off" />
+      </label>
+      {onListing ? (
+        <label className="adm-check">
+          <input type="checkbox" name="deductible" defaultChecked={!!c.deductible || !c.listing_id} /> Odečíst z provize před rozdělením
+        </label>
+      ) : null}
+      <Msg s={state} />
+      <button className="btn btn-gold adm-self-start" type="submit" disabled={pending}>
+        {pending ? "Ukládám…" : "Uložit náklad"}
+      </button>
+    </form>
+  );
+}
+
+export type ViewingDraft = { id: number; at: string; client_name: string; client_phone: string | null; status: string; outcome: string | null; note: string | null };
+
+export function ViewingEditForm({ v, statuses, outcomes }: { v: ViewingDraft; statuses: Record<string, string>; outcomes: Record<string, string> }) {
+  const [state, action, pending] = useActionState<FinState, FormData>(editViewingAction, null);
+  return (
+    <form action={action} className="adm-card form">
+      <input type="hidden" name="id" value={v.id} />
+      <div className="adm-grid2">
+        <label className="field-l">
+          <span>Kdy</span>
+          <input type="datetime-local" name="at" defaultValue={v.at.replace(" ", "T").slice(0, 16)} required />
+        </label>
+        <label className="field-l">
+          <span>Klient</span>
+          <input name="client_name" defaultValue={v.client_name} required autoComplete="off" />
+        </label>
+        <label className="field-l">
+          <span>Telefon</span>
+          <input name="client_phone" type="tel" defaultValue={v.client_phone ?? ""} autoComplete="off" />
+        </label>
+        <label className="field-l">
+          <span>Stav</span>
+          <select name="status" defaultValue={v.status}>
+            {Object.entries(statuses).map(([k, t]) => (
+              <option key={k} value={k}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field-l">
+          <span>Výsledek</span>
+          <select name="outcome" defaultValue={v.outcome ?? ""}>
+            <option value="">Zatím nevíme</option>
+            {Object.entries(outcomes).map(([k, t]) => (
+              <option key={k} value={k}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="field-l">
+        <span>Poznámka</span>
+        <textarea name="note" rows={4} defaultValue={v.note ?? ""} />
+      </label>
+      <Msg s={state} />
+      <button className="btn btn-gold adm-self-start" type="submit" disabled={pending}>
+        {pending ? "Ukládám…" : "Uložit prohlídku"}
+      </button>
     </form>
   );
 }

@@ -13,6 +13,7 @@ import { forgive, take, visitorIp } from "@/lib/limits";
 import { audit, changes } from "@/lib/audit";
 import { qrPath } from "@/lib/qr";
 import { canEdit, isOwner, requireOwner, requireUser } from "@/lib/auth";
+import { canManageUser, ROLES } from "@/lib/roles";
 import {
   authenticate,
   bumpEpoch,
@@ -36,7 +37,7 @@ import { eurRate } from "@/lib/rates";
 import { isMode, type CommissionMode } from "@/lib/commission";
 import { deleteListing, getListing, saveListing, setImages, setListingStatus, type ListingInput } from "@/lib/listings";
 import { syncAll, syncListing } from "@/lib/portals";
-import { getLead, setLeadHandled } from "@/lib/leads";
+import { assignLead, deleteLead, getLead, setLeadHandled, setLeadNote } from "@/lib/leads";
 import { isRegion } from "@/lib/regions";
 import { matterportId, matterportUrl } from "@/lib/media";
 import { removeFilesOf } from "@/lib/documents";
@@ -158,7 +159,7 @@ export async function stopTwoFactorAction(_p: TwoState, fd: FormData): Promise<T
 export async function resetTwoFactorAction(fd: FormData) {
   const me = await requireOwner();
   const u = getUser(Number(fd.get("id")));
-  if (!u || u.id === me.id || !twoFactorOn(u.id)) return;
+  if (!u || u.id === me.id || !canManageUser(me, u) || !twoFactorOn(u.id)) return;
   stopTwoFactor(u.id);
   audit(me, "Vypnuto dvoufázové ověření", u.name);
   revalidatePath(`/admin/makleri/${u.id}`);
@@ -390,7 +391,7 @@ export async function syncAllAction() {
   const me = await requireOwner();
   await syncAll();
   audit(me, "Odesláno na portály", "Všechny inzeráty");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function deleteListingAction(fd: FormData) {
@@ -406,7 +407,7 @@ export async function deleteListingAction(fd: FormData) {
     audit(me, "Smazán inzerát", listingName(l));
   }
   revalidatePath("/", "layout");
-  redirect("/admin");
+  redirect("/admin/inzeraty");
 }
 
 export async function leadHandledAction(fd: FormData) {
@@ -417,7 +418,39 @@ export async function leadHandledAction(fd: FormData) {
   if (!isOwner(me) && (lead.broker_id ?? listing?.broker_id) !== me.id) return;
   setLeadHandled(lead.id, fd.get("handled") === "1");
   audit(me, fd.get("handled") === "1" ? "Poptávka vyřízena" : "Poptávka vrácena mezi nevyřízené", `č. ${lead.id}`);
-  revalidatePath("/admin/poptavky");
+  revalidatePath("/admin", "layout");
+}
+
+/** The note, and for the owner and admin also who takes care of the enquiry. */
+export async function saveLeadAction(fd: FormData) {
+  const me = await requireUser();
+  const lead = getLead(Number(fd.get("id")));
+  if (!lead) return;
+  const listing = lead.listing_id ? getListing(lead.listing_id) : null;
+  if (!isOwner(me) && (lead.broker_id ?? listing?.broker_id) !== me.id) return;
+  const note = String(fd.get("note") ?? "").trim().slice(0, 2000) || null;
+  if (note !== lead.note) {
+    setLeadNote(lead.id, note);
+    audit(me, "Poznámka k poptávce", `č. ${lead.id}`);
+  }
+  if (isOwner(me) && fd.has("broker_id")) {
+    const to = Number(fd.get("broker_id")) || null;
+    const who = to ? getUser(to) : null;
+    if (to !== lead.broker_id && (!to || who?.active)) {
+      assignLead(lead.id, to);
+      audit(me, "Poptávka přidělena", `č. ${lead.id}`, who ? who.name : "podle inzerátu");
+    }
+  }
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteLeadAction(fd: FormData) {
+  const me = await requireOwner();
+  const lead = getLead(Number(fd.get("id")));
+  if (!lead) return;
+  deleteLead(lead.id);
+  audit(me, "Smazána poptávka", `č. ${lead.id}`);
+  revalidatePath("/admin", "layout");
 }
 
 /* ---------- brokers (owner) and own account ---------- */
@@ -470,10 +503,10 @@ function readExtras(fd: FormData, fields: readonly ProfileField[]): { data: Part
   return { data };
 }
 
-function profileError(p: ReturnType<typeof readProfile>) {
+function profileError(p: ReturnType<typeof readProfile>, phoneNeeded = true) {
   if (!p.name) return "Vyplňte jméno.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return "E-mail nevypadá správně.";
-  if (!p.phone) return "Vyplňte telefon, zobrazuje se u inzerátů a posílá se na portály.";
+  if (!p.phone && phoneNeeded) return "Vyplňte telefon, zobrazuje se u inzerátů a posílá se na portály.";
   return null;
 }
 
@@ -487,12 +520,15 @@ export async function saveUserAction(_prev: UserState, fd: FormData): Promise<Us
   const me = await requireOwner();
   const id = Number(fd.get("id")) || undefined;
   const p = readProfile(fd);
-  const err = profileError(p);
+  const asked = String(fd.get("role"));
+  const role: Role = asked === "owner" || asked === "admin" ? asked : "broker";
+  const err = profileError(p, role !== "admin" || fd.get("public") === "on");
   if (err) return { error: err };
-  const role: Role = fd.get("role") === "owner" ? "owner" : "broker";
   const active = fd.get("active") === "on";
   const existing = id ? getUser(id) : null;
   if (id && !existing) return { error: "Účet už neexistuje." };
+  if (existing && !canManageUser(me, existing)) return { error: "Účet majitele může měnit jen majitel." };
+  if (role === "owner" && !canManageUser(me, { role })) return { error: "Roli majitele může přidělit jen majitel." };
   if (existing && existing.role === "owner" && (role !== "owner" || !active) && countOwners() <= 1)
     return { error: "Kancelář musí mít aspoň jednoho aktivního majitele." };
   if (existing?.id === me.id && !active) return { error: "Vlastní účet si vypnout nemůžete." };
@@ -519,7 +555,7 @@ export async function saveUserAction(_prev: UserState, fd: FormData): Promise<Us
       const pw = String(fd.get("password") ?? "");
       if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
       const newId = await createUser(data, pw);
-      audit(me, "Založen účet", p.name, role === "owner" ? "Majitel" : "Makléř");
+      audit(me, "Založen účet", p.name, ROLES[role]);
       revalidatePath("/", "layout");
       redirect(`/admin/makleri/${newId}?ulozeno=1`);
     }
@@ -543,15 +579,16 @@ export async function resetPasswordAction(_prev: UserState, fd: FormData): Promi
   if (pw.length < MIN_PASSWORD) return { error: `Heslo musí mít aspoň ${MIN_PASSWORD} znaků.` };
   const u = getUser(id);
   if (!u) return { error: "Účet neexistuje." };
+  if (!canManageUser(me, u)) return { error: "Heslo majitele může změnit jen majitel." };
   await setPassword(id, pw);
-  audit(me, "Nové heslo pro makléře", u.name);
-  return { ok: "Heslo nastaveno. Makléř se musí přihlásit znovu." };
+  audit(me, "Nové heslo pro účet", u.name);
+  return { ok: "Heslo nastaveno. Na všech zařízeních se teď musí přihlásit znovu." };
 }
 
 export async function saveOwnProfileAction(_prev: UserState, fd: FormData): Promise<UserState> {
   const me = await requireUser();
   const p = readProfile(fd);
-  const err = profileError(p);
+  const err = profileError(p, me.role !== "admin" || !!me.public);
   if (err) return { error: err };
   let photo: string | null;
   try {
@@ -878,9 +915,65 @@ export async function watchdogActiveAction(fd: FormData) {
   revalidatePath("/admin/poptavky");
 }
 
+export async function deleteWatchdogAction(fd: FormData) {
+  const me = await requireOwner();
+  const { deleteWatchdog } = await import("@/lib/watchdogs");
+  const id = Number(fd.get("id"));
+  deleteWatchdog(id);
+  audit(me, "Zájemce smazán", `č. ${id}`);
+  revalidatePath("/admin/poptavky");
+}
+
 export async function watchdogSentAction(fd: FormData) {
   await requireOwner();
   const { markSent } = await import("@/lib/watchdogs");
   markSent(Number(fd.get("id")));
   revalidatePath("/admin/poptavky");
+}
+
+/* ---------- texts and photos of the public pages ---------- */
+
+/** One page at a time. A field equal to the original is not stored, so a later change of the original still reaches the web. */
+export async function saveTextsAction(_p: WebState, fd: FormData): Promise<WebState> {
+  const me = await requireOwner();
+  const { overrides, saveOverrides, textPage } = await import("@/lib/texts");
+  const page = textPage(String(fd.get("page")));
+  if (!page) return { error: "Stránka neexistuje." };
+  const all = { ...overrides() };
+  const changed: string[] = [];
+  const put = (key: string, label: string, v: string | null) => {
+    if ((all[key] ?? null) === v) return;
+    if (v === null) delete all[key];
+    else all[key] = v;
+    changed.push(label);
+  };
+  const photos: { key: string; label: string; file: File }[] = [];
+  for (const f of page.fields) {
+    if (f.kind === "photo") {
+      const file = fd.get(`photo:${f.key}`);
+      if (file instanceof File && file.size > 0) {
+        if (!file.type.startsWith("image/")) return { error: `${f.label}: nahrajte obrázek (JPG, PNG nebo WebP).` };
+        photos.push({ key: f.key, label: f.label, file });
+      } else if (fd.get(`reset:${f.key}`) === "on") put(f.key, f.label, null);
+      continue;
+    }
+    if (!fd.has(f.key)) continue;
+    const v = String(fd.get(f.key)).replace(/\r\n/g, "\n").trim();
+    if (v.length > f.max) return { error: `${f.label}: text je moc dlouhý, vejde se ${f.max} znaků.` };
+    put(f.key, f.label, !v || v === f.text ? null : v);
+  }
+  try {
+    for (const p of photos) {
+      const url = (await storeUploads([p.file]))[0];
+      if (!url) return { error: `${p.label}: soubor se nepodařilo přečíst.` };
+      put(p.key, p.label, url);
+    }
+  } catch (e) {
+    return { error: `Fotku se nepodařilo uložit: ${e instanceof Error ? e.message : e}` };
+  }
+  if (!changed.length) return { ok: "Nic se nezměnilo." };
+  saveOverrides(all);
+  audit(me, "Úprava textů webu", page.name, changed.join(", "));
+  revalidatePath("/", "layout");
+  return { ok: "Uloženo. Na webu je to hned." };
 }

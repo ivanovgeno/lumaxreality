@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { getListing } from "@/lib/listings";
 import { exportsOf } from "@/lib/portals";
 import { viewsOf } from "@/lib/poski/import";
+import { pragueTime } from "@/lib/format";
 import { EXPORT_STATES, PORTALS, type PortalKey } from "@/lib/codebook";
 import { AdminNav } from "../../AdminNav";
+import { ConfirmButton } from "../../ui";
 import { deleteListingAction, poskiSourceAction, setStatusAction, syncListingAction } from "../../actions";
 import { canEdit, isOwner, requireUser } from "@/lib/auth";
 import { allUsers } from "@/lib/users";
@@ -23,6 +25,22 @@ import { COST_CATEGORIES, DEAL_STATUSES, OUTCOMES, VIEWING_STATUSES, costsFor, d
 import { IconExternal, IconSync } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
+
+const FORM_PARTS = [
+  ["cast-zaklad", "Základ"],
+  ["cast-cena", "Cena"],
+  ["cast-lokalita", "Lokalita"],
+  ["cast-parametry", "Parametry"],
+  ["cast-fotografie", "Fotografie"],
+  ["cast-portaly", "Portály"],
+  ["cast-makler", "Makléř"],
+] as const;
+const DEAL_PARTS = [
+  ["obchod", "Obchod a provize"],
+  ["prohlidky", "Prohlídky"],
+  ["naklady", "Náklady"],
+  ["doklady", "Doklady"],
+] as const;
 export const metadata: Metadata = { title: "Inzerát · Administrace", robots: { index: false } };
 
 export default async function EditListing({
@@ -65,7 +83,7 @@ export default async function EditListing({
       <AdminNav active="inzeraty" user={me} />
       <main className="adm-wrap adm-main">
         <p className="crumbs">
-          <Link href="/admin">← Všechny inzeráty</Link>
+          <Link href="/admin/inzeraty">← Všechny inzeráty</Link>
         </p>
         {stav ? (
           <p className="form-msg" data-kind="ok" role="status" style={{ marginBottom: 16 }}>
@@ -90,7 +108,7 @@ export default async function EditListing({
           </p>
         ) : null}
         {l?.poski_id ? (
-          <div className="adm-poski" role="note">
+          <div className="adm-note" role="note">
             <div>
               <strong>{l.source === "poski" ? "Spravuje se v Poski REAL" : "Převzato z Poski REAL do správy na webu"}</strong>
               <span>
@@ -110,6 +128,13 @@ export default async function EditListing({
             ) : null}
           </div>
         ) : null}
+        <nav className="adm-jump" aria-label="Části inzerátu">
+          {[...FORM_PARTS, ...(l ? DEAL_PARTS : [])].map(([id, t]) => (
+            <a key={id} href={`#${id}`}>
+              {t}
+            </a>
+          ))}
+        </nav>
         <div className="adm-edit">
           <ListingEditor key={l?.updated_at ?? "novy"} l={l ?? {}} isOwner={owner} me={meOpt} brokers={brokers} forecast={forecast} eurRate={rate} sharePct={sharePct} />
           {l ? (
@@ -155,8 +180,9 @@ export default async function EditListing({
                         <div>
                           <strong>{PORTALS[k].label}</strong>
                           <span>{e ? EXPORT_STATES[e.state] : "Zatím nesynchronizováno"}</span>
-                          {e?.message ? <small>{e.message}</small> : null}
-                          {e?.synced_at ? <small className="tnum">{e.synced_at.replace("T", " ").slice(0, 16)}</small> : null}
+                          {/* older records named the settings of the server here */}
+                          {e?.message ? <small>{e.message.replace(/\s*\([A-Z_/ ]+\)/g, "")}</small> : null}
+                          {e?.synced_at ? <small className="tnum">{pragueTime(e.synced_at)}</small> : null}
                           {e?.payload ? (
                             <details>
                               <summary>Odeslaná data</summary>
@@ -272,9 +298,12 @@ export default async function EditListing({
                         </form>
                         <form action={deleteViewingAction}>
                           <input type="hidden" name="id" value={v.id} />
-                          <button className="adm-x" type="submit" aria-label={`Smazat prohlídku ${v.client_name}`}>
+                          <Link className="adm-x" href={`/admin/prohlidky/${v.id}`} aria-label={`Upravit prohlídku ${v.client_name}`}>
+                            Upravit
+                          </Link>
+                          <ConfirmButton className="adm-x" label={`Smazat prohlídku ${v.client_name}`} ask={`Smazat prohlídku: ${v.client_name}?`}>
                             Smazat
-                          </button>
+                          </ConfirmButton>
                         </form>
                       </li>
                     ))}
@@ -315,9 +344,12 @@ export default async function EditListing({
                         </div>
                         <form action={deleteCostAction}>
                           <input type="hidden" name="id" value={c.id} />
-                          <button className="adm-x" type="submit" aria-label={`Smazat náklad ${COST_CATEGORIES[c.category]}`}>
+                          <Link className="adm-x" href={`/admin/naklady/${c.id}`} aria-label={`Upravit náklad ${COST_CATEGORIES[c.category]}`}>
+                            Upravit
+                          </Link>
+                          <ConfirmButton className="adm-x" label={`Smazat náklad ${COST_CATEGORIES[c.category]}`} ask="Smazat náklad i s jeho dokladem?">
                             Smazat
-                          </button>
+                          </ConfirmButton>
                         </form>
                       </li>
                     ))}
@@ -332,7 +364,7 @@ export default async function EditListing({
                 <h2>
                   Doklady a smlouvy <span className="adm-count tnum">{docs.length || ""}</span>
                 </h2>
-                <p className="adm-hint">Neveřejné. Vidí je jen majitel kanceláře a makléř zakázky.</p>
+                <p className="adm-hint">Neveřejné. Vidí je jen majitel, admin a makléř zakázky.</p>
                 {docs.length ? (
                   <ul className="adm-rows adm-docs">
                     {docs.map((d) => (
@@ -366,9 +398,9 @@ export default async function EditListing({
                 <p className="adm-hint">Inzerát se stáhne ze všech portálů a smaže. Pokud jen skončil, přepněte ho raději na Prodáno.</p>
                 <form action={deleteListingAction}>
                   <input type="hidden" name="id" value={l.id} />
-                  <button className="btn btn-line adm-danger" type="submit">
+                  <ConfirmButton className="btn btn-line adm-danger" ask={`Opravdu smazat inzerát ${l.number} ${l.title}? Smažou se i jeho doklady. Vrátit to nejde.`}>
                     Smazat inzerát
-                  </button>
+                  </ConfirmButton>
                 </form>
               </div>
             </aside>
@@ -398,9 +430,9 @@ function DocRow({ d }: { d: Doc }) {
       </div>
       <form action={deleteDocAction}>
         <input type="hidden" name="id" value={d.id} />
-        <button className="adm-x" type="submit" aria-label={`Smazat ${d.title}`}>
+        <ConfirmButton className="adm-x" label={`Smazat ${d.title}`} ask={`Smazat doklad ${d.title}?`}>
           Smazat
-        </button>
+        </ConfirmButton>
       </form>
     </li>
   );

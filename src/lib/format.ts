@@ -78,3 +78,10 @@ export function kindLabel(l: Listing): string {
 }
 
 export const pluralOffers = (n: number) => (n === 1 ? "nabídka" : n >= 2 && n <= 4 ? "nabídky" : "nabídek");
+
+const prague = new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+/** A time kept by the database (UTC) as people in the office read it. */
+export const pragueTime = (at: string) => {
+  const t = new Date(at.replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(at) ? "" : "Z"));
+  return Number.isNaN(t.getTime()) ? at : prague.format(t);
+};

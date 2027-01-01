@@ -1,3 +1,5 @@
+import { t } from "@/lib/texts";
+import { Rich } from "./Rich";
 import { places } from "@/lib/listings";
 import { BuyerForm, type BuyerDefaults } from "./BuyerForm";
 
@@ -8,10 +10,12 @@ export function BuyerSection({ place, offer, category }: BuyerDefaults) {
       <div className="wrap buyer">
         <div className="buyer-text">
           <h2 id="hledam-h">
-            Buďte první. <em>Řekněte nám, co hledáte.</em>
+            <Rich k="buyer.h" />
           </h2>
-          <p className="lede">Napište co a kde. Jakmile taková nemovitost přibude do nabídky, dáme vám vědět e-mailem.</p>
-          <p className="buyer-note">Je to zdarma a k ničemu vás to nezavazuje.</p>
+          <p className="lede">
+            <Rich k="buyer.p" />
+          </p>
+          <p className="buyer-note">{t("buyer.note")}</p>
         </div>
         <BuyerForm key={`${place}${offer}${category}`} defaults={{ place, offer, category }} resorts={places("EG").map((p) => p.name)} />
       </div>

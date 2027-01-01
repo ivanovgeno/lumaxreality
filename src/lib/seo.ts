@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoOf } from "./texts";
 
 /* Titles, descriptions and share previews in one place. Next merges metadata shallowly, so a page that sets openGraph
    has to set all of it; pageMeta does that. */
@@ -34,7 +35,11 @@ type Page = {
   index?: boolean;
 };
 
-export function pageMeta({ path, title, description, preview = "web", version, alt, absolute, index = true }: Page): Metadata {
+export function pageMeta({ path, preview = "web", alt, absolute, index = true, ...p }: Page): Metadata {
+  const own = seoOf(path); // what the office has changed in Administrace → Web
+  const title = own.title ?? p.title;
+  const description = own.description ?? p.description;
+  const version = [p.version, own.mark].filter(Boolean).join("-");
   const image = { url: `/nahled/${preview}?v=${DESIGN}${version ? `-${version}` : ""}`, width: 1200, height: 630, type: "image/jpeg", alt: alt ?? title };
   return {
     title: absolute ? { absolute: title } : title,

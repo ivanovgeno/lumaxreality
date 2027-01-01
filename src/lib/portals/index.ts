@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "../db";
+import { conf, paused } from "../settings";
 import { getListing, type Listing } from "../listings";
 import { POSKI_HANDLED, PORTALS, type ExportState, type PortalKey } from "../codebook";
 import { sreality, srealityAdvert } from "./sreality";
@@ -12,15 +13,15 @@ import { poski } from "./poski";
 const idnes: PortalAdapter = {
   key: "idnes",
   kind: "push",
-  configured: () => Boolean(process.env.IDNES_IMPORT_URL && process.env.IDNES_LOGIN && process.env.IDNES_PASSWORD),
+  configured: () => Boolean(conf("IDNES_IMPORT_URL") && conf("IDNES_LOGIN") && conf("IDNES_PASSWORD")),
   async upsert(l) {
     const payload = { xml: universalFeed([l]), fields: srealityAdvertPreview(l) };
-    if (!this.configured()) return { state: "dry_run", payload, message: "Čeká na importní účet Reality.iDNES.cz (IDNES_IMPORT_URL / LOGIN / PASSWORD)." };
-    const res = await fetch(process.env.IDNES_IMPORT_URL!, {
+    if (!this.configured()) return { state: "dry_run", payload, message: "Čeká na přístup k importu Reality.iDNES.cz. Zadává se v části Propojení." };
+    const res = await fetch(conf("IDNES_IMPORT_URL")!, {
       method: "POST",
       headers: {
         "content-type": "application/xml; charset=utf-8",
-        authorization: "Basic " + Buffer.from(`${process.env.IDNES_LOGIN}:${process.env.IDNES_PASSWORD}`).toString("base64"),
+        authorization: "Basic " + Buffer.from(`${conf("IDNES_LOGIN")}:${conf("IDNES_PASSWORD")}`).toString("base64"),
       },
       body: payload.xml,
     });
@@ -29,9 +30,9 @@ const idnes: PortalAdapter = {
   },
   async remove(l) {
     if (!this.configured()) return { state: "dry_run", message: "Zkušební režim: inzerát by byl stažen z iDNES." };
-    const res = await fetch(`${process.env.IDNES_IMPORT_URL}?delete=${encodeURIComponent(l.number)}`, {
+    const res = await fetch(`${conf("IDNES_IMPORT_URL")}?delete=${encodeURIComponent(l.number)}`, {
       method: "DELETE",
-      headers: { authorization: "Basic " + Buffer.from(`${process.env.IDNES_LOGIN}:${process.env.IDNES_PASSWORD}`).toString("base64") },
+      headers: { authorization: "Basic " + Buffer.from(`${conf("IDNES_LOGIN")}:${conf("IDNES_PASSWORD")}`).toString("base64") },
     });
     if (!res.ok) throw new Error(`iDNES delete: HTTP ${res.status}`);
     return { state: "removed" };
@@ -115,6 +116,7 @@ export async function syncListing(listingId: number, only?: PortalKey[]): Promis
   const publicNow = l.status === "active" || l.status === "reserved";
   const current = new Map(exportsOf(l.id).map((e) => [e.portal, e]));
   for (const key of only ?? (Object.keys(PORTALS) as PortalKey[])) {
+    if ((key === "sreality" || key === "idnes" || key === "poski") && paused(key)) continue; // what is on the portal stays as it is
     const adapter = ADAPTERS[key];
     const meta = PORTALS[key];
     const wanted = publicNow && l.portals.includes(key) && (meta.countries as readonly string[]).includes(l.country);

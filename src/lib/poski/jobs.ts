@@ -170,9 +170,10 @@ export const poskiEvery = () => {
 
 const timer = globalThis as unknown as { __poskiTimer?: NodeJS.Timeout };
 export function schedulePoski() {
-  if (timer.__poskiTimer || !poskiEvery() || !(poskiFeedConfigured() || poskiImportConfigured())) return;
+  if (timer.__poskiTimer || !poskiEvery()) return;
   // the first run waits: before the office pairs the listings for the first time, it should press the button itself
   timer.__poskiTimer = setInterval(() => {
+    if (!poskiFeedConfigured() && !poskiImportConfigured()) return; // the access may come, or be paused, at any time in Propojení
     if (poskiFeedConfigured() && !lastPoskiRuns(1, "import").length) return;
     void startPoski("all");
   }, poskiEvery() * 60_000);

@@ -21,11 +21,8 @@ export default async function Zaznam({ searchParams }: { searchParams: Promise<{
   const to = (p: number) => `/admin/zaznam?${new URLSearchParams({ ...(userId ? { makler: String(userId) } : {}), strana: String(p) })}`;
   return (
     <>
-      <AdminNav active="makleri" user={me} />
+      <AdminNav active="zaznam" user={me} />
       <main className="adm-wrap adm-main">
-        <p className="crumbs">
-          <Link href="/admin/makleri">← Makléři</Link>
-        </p>
         <div className="adm-head">
           <h1>Záznam změn</h1>
           <form className="adm-inline-row" action="/admin/zaznam">
@@ -42,7 +39,7 @@ export default async function Zaznam({ searchParams }: { searchParams: Promise<{
             </button>
           </form>
         </div>
-        <p className="adm-hint">Kdo se přihlásil a co v administraci změnil. Vidí to jen majitel a záznamy se po dvou letech mažou.</p>
+        <p className="adm-hint">Kdo se přihlásil a co v administraci změnil. Vidí to jen majitel a admin, záznamy se po dvou letech mažou.</p>
         {rows.length ? (
           <ul className="adm-log">
             {rows.map((r) => (

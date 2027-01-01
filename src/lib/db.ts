@@ -126,7 +126,7 @@ function migrate(db: DatabaseSync) {
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
-  -- Brokers and the office owner. role: owner (sees and manages everything) | broker (own listings only)
+  -- Brokers and the office owner. role: owner and admin (see and manage everything; the owner's account is changed only by an owner) | broker (own listings only)
   CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -308,6 +308,25 @@ function migrate(db: DatabaseSync) {
     detail    TEXT
   );
   CREATE INDEX IF NOT EXISTS audit_user ON audit(user_id, id);
+  -- Access to outside services and their state (src/lib/settings.ts); conf:* values are encrypted
+  CREATE TABLE IF NOT EXISTS settings (
+    key        TEXT PRIMARY KEY,
+    value      TEXT NOT NULL,
+    user_name  TEXT,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  -- XML feeds for further portals, each with an address of its own (src/lib/partner-feeds.ts)
+  CREATE TABLE IF NOT EXISTS partner_feeds (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL,
+    format     TEXT NOT NULL DEFAULT 'lumax',
+    country    TEXT NOT NULL DEFAULT '',     -- '' = both markets
+    token      TEXT NOT NULL UNIQUE,
+    active     INTEGER NOT NULL DEFAULT 1,
+    hits       INTEGER NOT NULL DEFAULT 0,
+    last_at    TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
   `);
   // two-step sign-in (src/lib/totp.ts); never part of the columns read with a user
   add("users", "totp_secret", "TEXT");
@@ -315,6 +334,7 @@ function migrate(db: DatabaseSync) {
   add("users", "totp_last", "INTEGER NOT NULL DEFAULT 0");
   add("users", "totp_recovery", "TEXT");
   add("watchdogs", "confirmed_at", "TEXT"); // the owner of the address pressed the button in our e-mail
+  add("leads", "note", "TEXT"); // the office's own note, never leaves the administration
   add("leads", "broker_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL"); // written to this person directly from the team list
   add("leads", "to_name", "TEXT"); // who the visitor wrote to, also when the person has no account
   add("geocode_cache", "county", "TEXT"); // the okres of a town, for Poski REAL

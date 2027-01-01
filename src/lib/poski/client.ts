@@ -1,20 +1,21 @@
 import "server-only";
+import { conf } from "../settings";
 import { RpcError, Session } from "../portals/sreality";
 
 /* Access to the Poski REAL import interface v1 (https://export-test.poskireal.cz/import/v1/).
    Poski allows one login per client at a time (status 486), so every use waits for the one before it. */
 
 export const poskiImportConfigured = () =>
-  Boolean(process.env.POSKI_IMPORT_URL && process.env.POSKI_CLIENT_ID && process.env.POSKI_PASSWORD && process.env.POSKI_SOFTWARE_KEY);
+  Boolean(conf("POSKI_IMPORT_URL") && conf("POSKI_CLIENT_ID") && conf("POSKI_PASSWORD") && conf("POSKI_SOFTWARE_KEY"));
 
 export type PoskiSeller = { seller_id: number; seller_rkid?: string; client_name?: string; client_login?: string };
 export type PoskiAdvertRow = { advert_id: number; advert_rkid?: string };
 
 /** What the office can do about the return codes of the interface. */
 const HELP: Record<number, string> = {
-  402: "Poski nezná ID klienta (POSKI_CLIENT_ID).",
+  402: "Poski nezná ID klienta.",
   404: "Nabídka v Poski není, nejspíš ji tam někdo smazal.",
-  405: "Importní klíč není aktivní (POSKI_SOFTWARE_KEY), napište podpoře Poski.",
+  405: "Importní klíč není aktivní, napište podpoře Poski.",
   407: "Přihlášení do Poski se nezdařilo, zkontrolujte heslo a importní klíč.",
   415: "Účet kanceláře v Poski není aktivní.",
   452: "Poski chybí povinný údaj nebo má špatný tvar.",
@@ -37,7 +38,7 @@ const g = globalThis as unknown as { __poskiQueue?: Promise<unknown> };
 
 export function withPoski<T>(work: (s: Session) => Promise<T>): Promise<T> {
   const run = async () => {
-    const s = new Session(Number(process.env.POSKI_CLIENT_ID), process.env.POSKI_PASSWORD!, process.env.POSKI_SOFTWARE_KEY!, process.env.POSKI_IMPORT_URL!, true);
+    const s = new Session(Number(conf("POSKI_CLIENT_ID")), conf("POSKI_PASSWORD")!, conf("POSKI_SOFTWARE_KEY")!, conf("POSKI_IMPORT_URL")!, true);
     try {
       await s.open();
       return await work(s);

@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
+import { Rich, rich } from "@/components/Rich";
+import { t, tPairs, tPhoto } from "@/lib/texts";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { getListing } from "@/lib/listings";
 import { VISIBLE_STATUSES } from "@/lib/codebook";
 import { place } from "@/lib/format";
-import { SELL_STEPS } from "@/components/sell-steps";
 import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
 import { office } from "@/lib/office";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = pageMeta({
+export const generateMetadata = (): Metadata => pageMeta({
   path: "/jak-prodavame",
   preview: "jak-prodavame",
   title: "Jak prodáváme nemovitosti",
   description: "Jak LUMAX Reality připravuje, natáčí a prodává nemovitosti: postup krok za krokem, vlastní fotky, video i záběry z dronu a ukázky hotových prezentací.",
 });
-
-const CRAFT = [
-  ["Fotografie", "Upravené fotky v denním světle, interiér i okolí."],
-  ["Video a reels", "Prohlídka na videu a krátká videa pro Instagram, Facebook a TikTok."],
-  ["Dron", "Letecké záběry domu, pozemku a okolí."],
-  ["Home staging", "Úpravy interiéru, aby nemovitost zaujala na fotkách i naživo."],
-  ["Půdorysy a 3D prohlídka", "Zájemce ví, co ho čeká, ještě než přijede."],
-  ["Portály a kampaně", "Sreality, iDNES Reality a další portály plus placená reklama na sociálních sítích."],
-];
 
 export default function JakProdavame() {
   const contact = office();
@@ -38,12 +30,11 @@ export default function JakProdavame() {
   return (
     <>
       <section className="page-hero page-hero-short">
-        <img src="/photos/jak-prodavame.webp" alt="" />
+        <img {...tPhoto("how.photo")} />
         <div className="wrap">
-          <h1>Jak prodáváme nemovitosti</h1>
+          <h1>{t("how.h")}</h1>
           <p className="lede">
-            Prodej nestojí na inzerátu, ale na přípravě. Nemovitost připravíme, nafotíme a natočíme vlastním týmem a ukážeme ji
-            lidem, kteří ji opravdu hledají.
+            <Rich k="how.p" />
           </p>
         </div>
       </section>
@@ -130,10 +121,10 @@ export default function JakProdavame() {
             <span className="rule" aria-hidden="true" />
           </div>
           <ol className="steps">
-            {SELL_STEPS.map(([h, p]) => (
+            {tPairs("sell.step").map(([h, p]) => (
               <li key={h}>
                 <h3>{h}</h3>
-                <p>{p}</p>
+                <p>{rich(p)}</p>
               </li>
             ))}
           </ol>
@@ -143,16 +134,16 @@ export default function JakProdavame() {
       <section className="section-tight" aria-labelledby="prezentace">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="prezentace">Co dostane každá nemovitost</h2>
+            <h2 id="prezentace">{t("how.get")}</h2>
             <span className="rule" aria-hidden="true" />
           </div>
           <ul className="craft">
-            {CRAFT.map(([h, p]) => (
+            {tPairs("how.craft").map(([h, p]) => (
               <li key={h}>
                 <IconCheck />
                 <div>
                   <h3>{h}</h3>
-                  <p>{p}</p>
+                  <p>{rich(p)}</p>
                 </div>
               </li>
             ))}
@@ -167,9 +158,11 @@ export default function JakProdavame() {
         <div className="wrap sell">
           <div>
             <h2 id="zacit">
-              Prodáváte? <em>Začněme odhadem ceny.</em>
+              <Rich k="how.end.h" />
             </h2>
-            <p className="lede">Přijedeme, nemovitost projdeme a navrhneme cenu i postup prodeje. Zdarma a nezávazně.</p>
+            <p className="lede">
+              <Rich k="how.end.p" />
+            </p>
             <div className="actions">
               <Link href="/chci-prodat#odhad" className="btn btn-gold">
                 Odhad ceny zdarma

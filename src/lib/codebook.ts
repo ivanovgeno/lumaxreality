@@ -90,7 +90,7 @@ export const EXPORT_STATES = {
   live: "Zveřejněno",
   in_feed: "Ve feedu",
   removed: "Staženo",
-  dry_run: "Zkušební režim",
+  dry_run: "Čeká na přístup",
   error: "Chyba",
   skipped: "Nevztahuje se",
 } as const;

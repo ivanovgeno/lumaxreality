@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Listing } from "../listings";
 import { openCoords } from "../spot";
+import { conf } from "../settings";
 import type { PortalAdapter, SyncResult } from "./types";
 import { Base64, Int, call, type RpcValue } from "./xmlrpc";
 
@@ -161,13 +162,13 @@ export class Session {
 export const sreality: PortalAdapter = {
   key: "sreality",
   kind: "push",
-  configured: () => Boolean(process.env.SREALITY_CLIENT_ID && process.env.SREALITY_PASSWORD && process.env.SREALITY_SOFTWARE_KEY),
+  configured: () => Boolean(conf("SREALITY_CLIENT_ID") && conf("SREALITY_PASSWORD") && conf("SREALITY_SOFTWARE_KEY")),
 
   async upsert(l): Promise<SyncResult> {
     const advert = srealityAdvert(l);
     const preview = { advert: JSON.parse(JSON.stringify(advert, (_k, v) => (v instanceof Int ? v.value : v))), photos: l.images.map((i) => i.url) };
-    if (!this.configured()) return { state: "dry_run", payload: preview, message: "Chybí přístup k importu Sreality (SREALITY_CLIENT_ID / PASSWORD / SOFTWARE_KEY)." };
-    const s = new Session(Number(process.env.SREALITY_CLIENT_ID), process.env.SREALITY_PASSWORD!, process.env.SREALITY_SOFTWARE_KEY!);
+    if (!this.configured()) return { state: "dry_run", payload: preview, message: "Čeká na přístup k importu Sreality. Zadává se v části Propojení." };
+    const s = new Session(Number(conf("SREALITY_CLIENT_ID")), conf("SREALITY_PASSWORD")!, conf("SREALITY_SOFTWARE_KEY")!);
     await s.open();
     try {
       const r = await s.rpc("addAdvert", advert);
@@ -191,7 +192,7 @@ export const sreality: PortalAdapter = {
 
   async remove(l, remoteId): Promise<SyncResult> {
     if (!this.configured()) return { state: "dry_run", message: "Zkušební režim: inzerát by byl stažen ze Sreality." };
-    const s = new Session(Number(process.env.SREALITY_CLIENT_ID), process.env.SREALITY_PASSWORD!, process.env.SREALITY_SOFTWARE_KEY!);
+    const s = new Session(Number(conf("SREALITY_CLIENT_ID")), conf("SREALITY_PASSWORD")!, conf("SREALITY_SOFTWARE_KEY")!);
     await s.open();
     try {
       await s.rpc("delAdvert", new Int(Number(remoteId ?? 0)), l.number);

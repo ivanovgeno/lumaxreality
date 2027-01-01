@@ -9,6 +9,7 @@ import { eurRate } from "@/lib/rates";
 import { describeCommission } from "@/lib/commission";
 import { getForecast } from "@/lib/forecast";
 import { AdminNav } from "../../AdminNav";
+import { ConfirmButton } from "../../ui";
 import { DealForm } from "../../FinanceForms";
 import { deleteDealAction } from "../../finance-actions";
 
@@ -125,9 +126,9 @@ export default async function Obchod({
                   <p className="adm-hint">Pokud obchod jen padl, přepněte ho raději na Zrušeno, ať zůstane v evidenci.</p>
                   <form action={deleteDealAction}>
                     <input type="hidden" name="id" value={d.id} />
-                    <button className="btn btn-line adm-danger" type="submit">
+                    <ConfirmButton className="btn btn-line adm-danger" ask="Opravdu smazat obchod? Zmizí i z výkonu a vrátit to nejde.">
                       Smazat obchod
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               ) : null}

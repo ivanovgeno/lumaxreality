@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CLAIM } from "./site";
+import { Rich } from "./Rich";
 import { office } from "@/lib/office";
 import { CookieSettings } from "./Measure";
 import { IconFacebook, IconInstagram, IconTiktok } from "./icons";
@@ -17,7 +17,9 @@ export function Footer({ cookies = false }: { cookies?: boolean }) {
         <div className="footer-grid">
           <div>
             <img src="/brand/logo-lumax.png" alt="LUMAX Reality" width={1200} height={401} />
-            <p>{CLAIM}. Prodej a pronájem nemovitostí ve Východních Čechách a v Egyptě.</p>
+            <p>
+              <Rich k="footer.p" />
+            </p>
             {social.length ? (
               <ul className="social" aria-label="Sociální sítě">
                 {social.map(({ href, label, Icon }) => (

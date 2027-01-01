@@ -20,6 +20,7 @@ import {
   type Scorecard,
 } from "@/lib/finance";
 import { AdminNav } from "../AdminNav";
+import { ConfirmButton } from "../ui";
 import { batchSizes, receiptsByCost } from "@/lib/documents";
 import { BrokerBars, CostBars, MonthlyChart } from "../Charts";
 import { CostAddForm } from "../FinanceForms";
@@ -115,7 +116,7 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
         </p>
 
         {missing.length ? (
-          <div className="adm-poski" role="note" style={{ marginTop: 0 }}>
+          <div className="adm-note" role="note">
             <div>
               <strong>Realizované zakázky, jejichž provize tu chybí</strong>
               {missing.map((l) => (
@@ -466,9 +467,12 @@ export default async function Vykon({ searchParams }: { searchParams: Promise<{ 
                         <td>
                           <form action={deleteCostAction}>
                             <input type="hidden" name="id" value={c.id} />
-                            <button className="adm-x" type="submit" aria-label={`Smazat náklad ${COST_CATEGORIES[c.category]}`}>
+                            <Link className="adm-x" href={`/admin/naklady/${c.id}`} aria-label={`Upravit náklad ${COST_CATEGORIES[c.category]}`}>
+                              Upravit
+                            </Link>
+                            <ConfirmButton className="adm-x" label={`Smazat náklad ${COST_CATEGORIES[c.category]}`} ask="Smazat náklad i s jeho dokladem?">
                               Smazat
-                            </button>
+                            </ConfirmButton>
                           </form>
                         </td>
                       </tr>

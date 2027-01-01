@@ -1,4 +1,5 @@
 import "server-only";
+import { conf } from "./settings";
 import { siteUrl } from "./seo";
 import { office } from "./office";
 import { getListing } from "./listings";
@@ -7,13 +8,13 @@ import type { Member } from "./team";
 /* Outgoing e-mail through Resend (https://resend.com). Without RESEND_API_KEY and MAIL_FROM nothing is sent
    and everything stays readable in Administrace → Poptávky. */
 
-export const mailConfigured = () => !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
+export const mailConfigured = () => !!(conf("RESEND_API_KEY") && conf("MAIL_FROM"));
 
 export async function sendMail(to: string, subject: string, text: string, replyTo?: string | null) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text, reply_to: replyTo || process.env.MAIL_REPLY_TO || undefined }),
+    headers: { Authorization: `Bearer ${conf("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: conf("MAIL_FROM"), to: [to], subject, text, reply_to: replyTo || conf("MAIL_REPLY_TO") || undefined }),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);

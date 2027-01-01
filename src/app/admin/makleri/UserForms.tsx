@@ -1,5 +1,7 @@
 "use client";
 
+import { ROLES, type Role } from "@/lib/roles";
+
 import { useActionState, useState } from "react";
 import {
   changeOwnPasswordAction,
@@ -17,7 +19,7 @@ export type UserDraft = {
   email?: string;
   phone?: string;
   title?: string;
-  role?: "owner" | "broker";
+  role?: Role;
   photo_url?: string | null;
   active?: number;
   public?: number;
@@ -59,7 +61,7 @@ function Msg({ s }: { s: UserState }) {
   );
 }
 
-function ProfileFields({ u }: { u: UserDraft }) {
+function ProfileFields({ u, phoneNeeded = true }: { u: UserDraft; phoneNeeded?: boolean }) {
   return (
     <>
       <div className="adm-grid2">
@@ -81,9 +83,9 @@ function ProfileFields({ u }: { u: UserDraft }) {
         </label>
         <label className="field-l">
           <span>
-            Telefon <em>*</em>
+            Telefon {phoneNeeded ? <em>*</em> : "(nepovinný)"}
           </span>
-          <input name="phone" type="tel" defaultValue={u.phone} required />
+          <input name="phone" type="tel" defaultValue={u.phone} required={phoneNeeded} />
         </label>
       </div>
       <div className="adm-photo-field">
@@ -196,28 +198,61 @@ function RecordFields({ u }: { u: UserDraft }) {
   );
 }
 
-/** Owner: create or edit any account. */
+const ROLE_TEXT: Record<Role, string> = {
+  broker: "Vidí a spravuje jen své inzeráty, poptávky k nim a svůj výkon.",
+  admin: "Spravuje celou administraci: inzeráty, tým, obsah webu i propojení. Účet majitele měnit nemůže.",
+  owner: "Spravuje všechno včetně účtů všech ostatních.",
+};
+
+/** Owner and admin: create or edit an account. */
 export function UserForm({
   u,
   others,
   isSelf,
+  myRole,
   levels,
 }: {
   u: UserDraft;
   others: { id: number; name: string }[];
   isSelf: boolean;
+  myRole: Role;
   levels: LevelOpt[];
 }) {
   const [state, action, pending] = useActionState<UserState, FormData>(saveUserAction, null);
   const isNew = !u.id;
   const [level, setLevel] = useState(String(u.level_id ?? (isNew ? levels[0]?.id ?? "" : "")));
   const chosen = levels.find((l) => String(l.id) === level);
+  const [role, setRole] = useState<Role>(u.role ?? "broker");
+  const [shown, setShown] = useState(u.public === undefined ? role === "broker" : !!u.public);
   return (
     <form action={action} className="adm-card form">
       {u.id ? <input type="hidden" name="id" value={u.id} /> : null}
-      <h2>{isNew ? "Nový makléř" : "Úprava makléře"}</h2>
+      <Section title="Role v administraci">
+        <div className="adm-roles" role="radiogroup" aria-label="Role">
+          {(["owner", "admin", "broker"] as const)
+            .filter((r) => r !== "owner" || myRole === "owner")
+            .map((r) => (
+              <label key={r}>
+                <input
+                  type="radio"
+                  name="role"
+                  value={r}
+                  checked={role === r}
+                  onChange={() => {
+                    setRole(r);
+                    if (isNew) setShown(r === "broker");
+                  }}
+                />
+                <span>
+                  <strong>{ROLES[r]}</strong>
+                  <small>{ROLE_TEXT[r]}</small>
+                </span>
+              </label>
+            ))}
+        </div>
+      </Section>
       <Section title="Kontakt a fotka">
-        <ProfileFields u={u} />
+        <ProfileFields u={u} phoneNeeded={role !== "admin" || shown} />
       </Section>
       {isNew ? (
         <label className="field-l">
@@ -225,10 +260,10 @@ export function UserForm({
             Úvodní heslo (aspoň 10 znaků) <em>*</em>
           </span>
           <input name="password" type="text" required minLength={10} autoComplete="new-password" />
-          <small className="adm-hint">Předejte ho makléři osobně. Po přihlášení si ho změní v Můj účet.</small>
+          <small className="adm-hint">Předejte ho osobně. Po přihlášení si ho každý změní v části Můj účet.</small>
         </label>
       ) : null}
-      <Section title="Provize a přístup">
+      <Section title="Přístup a provize">
       <div className="adm-grid2">
         <label className="field-l">
           <span>Úroveň podle zkušeností</span>
@@ -254,24 +289,15 @@ export function UserForm({
         Čistá provize = provize od prodávajícího i kupujícího minus náklady zakázky. Makléř dostane svůj podíl, zbytek kanceláři. Změna
         podílu platí pro nové obchody; zapsané obchody si nechávají podíl z doby, kdy vznikly.
       </small>
-      <div className="adm-grid2">
-        <label className="field-l">
-          <span>Role</span>
-          <select name="role" defaultValue={u.role ?? "broker"}>
-            <option value="broker">Makléř: vidí a spravuje jen své inzeráty</option>
-            <option value="owner">Majitel: vidí vše, spravuje makléře</option>
-          </select>
-        </label>
-        <div className="adm-checks" style={{ alignSelf: "end" }}>
+        <div className="adm-checks">
           <label className="adm-check">
             <input type="checkbox" name="active" defaultChecked={u.active === undefined ? true : !!u.active} disabled={isSelf} /> Účet aktivní
           </label>
           {isSelf ? <input type="hidden" name="active" value="on" /> : null}
           <label className="adm-check">
-            <input type="checkbox" name="public" defaultChecked={u.public === undefined ? true : !!u.public} /> Zobrazit na webu v kontaktech
+            <input type="checkbox" name="public" checked={shown} onChange={(e) => setShown(e.target.checked)} /> Zobrazit na webu v týmu
           </label>
         </div>
-      </div>
       {!isNew && !isSelf ? (
         <label className="field-l">
           <span>Při vypnutí účtu převést jeho inzeráty na</span>
@@ -288,7 +314,7 @@ export function UserForm({
       </Section>
       <WebFields u={u} />
       <RecordFields u={u} />
-      <Section title="Interní" hint="Vidí jen majitel kanceláře.">
+      <Section title="Interní" hint="Vidí jen majitel a admin.">
         <label className="field-l">
           <span>Spolupráce od</span>
           <input name="started_at" type="date" defaultValue={u.started_at ?? ""} />
@@ -315,7 +341,7 @@ export function ResetPasswordForm({ id }: { id: number }) {
     <form action={action} className="adm-card form">
       <input type="hidden" name="id" value={id} />
       <h2>Nové heslo</h2>
-      <p className="adm-hint">Makléř bude odhlášen ze všech zařízení a přihlásí se novým heslem.</p>
+      <p className="adm-hint">Účet se odhlásí na všech zařízeních a přihlásí se novým heslem.</p>
       <label className="field-l">
         <span>Nové heslo (aspoň 10 znaků)</span>
         <input name="password" type="text" minLength={10} required autoComplete="new-password" />
@@ -335,7 +361,7 @@ export function OwnProfileForm({ u }: { u: UserDraft }) {
     <form action={action} className="adm-card form">
       <h2>Můj profil</h2>
       <Section title="Kontakt a fotka">
-        <ProfileFields u={u} />
+        <ProfileFields u={u} phoneNeeded={u.role !== "admin" || !!u.public} />
       </Section>
       <WebFields u={u} />
       <RecordFields u={u} />

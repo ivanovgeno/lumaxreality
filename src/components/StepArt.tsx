@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/* Line drawings for the six selling steps, in the order of SELL_STEPS. Gold lines carry the subject,
+/* Line drawings for the six selling steps, in the order of sell.step in lib/texts.ts. Gold lines carry the subject,
    the lighter class "s" its surroundings, class "f" is a solid gold accent. */
 const ART: ReactNode[] = [
   // visit and estimate: a house with a price tag

@@ -6,6 +6,7 @@ import { poskiImportConfigured } from "@/lib/poski/client";
 import { lastPoskiRuns, poskiFeedConfigured } from "@/lib/poski/import";
 import { poskiEvery, runningJob } from "@/lib/poski/jobs";
 import { IconSync } from "@/components/icons";
+import { paused } from "@/lib/settings";
 import { AdminNav } from "../AdminNav";
 import { poskiJobAction } from "../actions";
 import { Refresh } from "./Refresh";
@@ -41,14 +42,20 @@ export default async function Poski() {
     .prepare("SELECT l.id, l.number, l.title, e.message FROM portal_exports e JOIN listings l ON l.id = e.listing_id WHERE e.portal = 'poski' AND e.state = 'error' ORDER BY e.synced_at DESC LIMIT 20")
     .all() as { id: number; number: string; title: string; message: string | null }[];
   const every = poskiEvery();
-  const missing = ["POSKI_IMPORT_URL", "POSKI_CLIENT_ID", "POSKI_PASSWORD", "POSKI_SOFTWARE_KEY"].filter((k) => !process.env[k]);
+  const off = paused("poski");
   return (
     <>
-      <AdminNav active="inzeraty" user={me} />
+      <AdminNav active="propojeni" user={me} />
       <main className="adm-wrap adm-main">
+        <p className="crumbs">
+          <Link href="/admin/propojeni">← Propojení</Link>
+        </p>
         <div className="adm-head">
           <h1>Poski REAL</h1>
           <div className="adm-actions">
+            <Link className="btn btn-line adm-sm" href="/admin/propojeni?otevrit=poski#poski">
+              Přístup k Poski
+            </Link>
             <Job job="check" label="Vyzkoušet spojení" off={!!running || !(feed || push)} />
           </div>
         </div>
@@ -66,7 +73,7 @@ export default async function Poski() {
             </p>
             <p className="adm-poski-state">
               <span className="adm-dot" data-state={feed ? "live" : "dry_run"} />
-              {feed ? `Připojeno. V nabídce je ${inPoski} nemovitostí vedených v Poski.` : "Čeká na odkaz na XML export. Pošle ho podpora Poski, na server patří jako POSKI_FEED_URL."}
+              {feed ? `Připojeno. V nabídce je ${inPoski} nemovitostí vedených v Poski.` : off ? "Propojení je pozastavené." : "Čeká na odkaz na XML export od podpory Poski. Vložte ho v části Propojení."}
             </p>
             <div className="adm-actions">
               <Job job="import" label="Načíst nabídky" off={!!running || !feed} gold />
@@ -80,7 +87,7 @@ export default async function Poski() {
             </p>
             <p className="adm-poski-state">
               <span className="adm-dot" data-state={push ? "live" : "dry_run"} />
-              {push ? `Připojeno. Web má v Poski ${sent} nabídek.` : `Čeká na přístup k importu od podpory Poski. Na serveru chybí: ${missing.join(", ")}.`}
+              {push ? `Připojeno. Web má v Poski ${sent} nabídek.` : off ? "Propojení je pozastavené." : "Čeká na přístup k importu od podpory Poski. Vložte ho v části Propojení."}
             </p>
             <div className="adm-actions">
               <Job job="send" label="Odeslat čekající" off={!!running || !push} gold />
@@ -106,7 +113,7 @@ export default async function Poski() {
             <h2 id="historie">Historie</h2>
             <p className="adm-hint">
               {!feed && !push
-                ? "Jakmile budou přístupy na serveru, poběží výměna sama."
+                ? "Jakmile vložíte přístup v části Propojení, poběží výměna sama."
                 : !every
                   ? "Automatický běh je vypnutý."
                   : feed && !lastPoskiRuns(1, "import").length

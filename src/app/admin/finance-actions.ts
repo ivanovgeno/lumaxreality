@@ -30,6 +30,8 @@ import {
   OUTCOMES,
   saveDeal,
   today,
+  editViewing,
+  updateCost,
   updateViewing,
   VIEWING_STATUSES,
   type CostCategory,
@@ -77,7 +79,7 @@ export async function saveDealAction(_prev: FinState, fd: FormData): Promise<Fin
   const existing = id ? getDeal(id) : null;
   if (id && !existing) return { error: "Obchod už neexistuje." };
   if (existing && !ownsRecord(me, existing.broker_id)) return { error: "Tento obchod patří jinému makléři." };
-  if (existing?.status === "payout" && !owner) return { error: "Vyplacený obchod už může měnit jen majitel kanceláře." };
+  if (existing?.status === "payout" && !owner) return { error: "Vyplacený obchod už může měnit jen majitel nebo admin." };
 
   const l = listingFor(me, fd.get("listing_id"));
   if (l.error) return { error: l.error };
@@ -90,7 +92,7 @@ export async function saveDealAction(_prev: FinState, fd: FormData): Promise<Fin
 
   const status = String(fd.get("status")) as DealStatus;
   if (!(status in DEAL_STATUSES)) return { error: "Vyberte stav obchodu." };
-  if (status === "payout" && !owner) return { error: "Vyplacení potvrzuje majitel kanceláře." };
+  if (status === "payout" && !owner) return { error: "Vyplacení potvrzuje majitel nebo admin." };
   const kind = (String(fd.get("kind")) in DEAL_KINDS ? String(fd.get("kind")) : "sale") as DealKind;
 
   const title = str(fd.get("title")) ?? listing?.title ?? null;
@@ -281,6 +283,64 @@ export async function addCostAction(_prev: FinState, fd: FormData): Promise<FinS
   refresh(l.listing?.id);
   const what = lines.length > 1 ? `Zapsány ${lines.length} položky` : "Náklad zapsán";
   return { ok: receipts.length ? `${what}${lines.length > 1 ? " s jedním dokladem" : " i s dokladem"}.` : `${what}.`, n: Date.now() };
+}
+
+export async function updateCostAction(_prev: FinState, fd: FormData): Promise<FinState> {
+  const me = await requireUser();
+  const c = getCost(Number(fd.get("id")));
+  if (!c || !ownsRecord(me, c.broker_id)) return { error: "Náklad už neexistuje." };
+  const l = listingFor(me, fd.get("listing_id"));
+  if (l.error) return { error: l.error };
+  const category = String(fd.get("category"));
+  if (!(category in COST_CATEGORIES)) return { error: "Vyberte druh nákladu." };
+  const base = money(fd.get("amount"));
+  const rate = Number(fd.get("vat_rate"));
+  if (!base || Number.isNaN(base) || base < 0) return { error: "Zadejte částku v Kč." };
+  if (!isVatRate(rate)) return { error: "Vyberte sazbu DPH." };
+  const spent_at = str(fd.get("spent_at"));
+  if (!isDate(spent_at)) return { error: "Datum nesedí." };
+  // an untouched amount keeps its VAT to the crown, a new one is counted from the base
+  const vat = base === c.amount && rate === (c.vat_rate ?? 0) ? (c.vat ?? 0) : splitVat(base, rate, false).vat;
+  updateCost(c.id, {
+    broker_id: l.listing && l.listing.id !== c.listing_id ? (l.listing.broker_id ?? c.broker_id) : c.broker_id,
+    listing_id: l.listing?.id ?? null,
+    spent_at,
+    category: category as CostCategory,
+    amount: base,
+    vat,
+    vat_rate: rate,
+    supplier: str(fd.get("supplier")),
+    invoice_no: str(fd.get("invoice_no")),
+    deductible: l.listing && fd.get("deductible") === "on" ? 1 : 0,
+    note: str(fd.get("note")),
+  });
+  audit(me, "Úprava nákladu", `${COST_CATEGORIES[category as CostCategory]} ${spent_at}`, `${(base + vat).toLocaleString("cs-CZ")} Kč`);
+  refresh(c.listing_id);
+  refresh(l.listing?.id);
+  redirect(l.listing ? `/admin/inzeraty/${l.listing.id}#naklady` : "/admin/vykon#naklady-h");
+}
+
+export async function editViewingAction(_prev: FinState, fd: FormData): Promise<FinState> {
+  const me = await requireUser();
+  const v = getViewing(Number(fd.get("id")));
+  if (!v || !ownsRecord(me, v.broker_id)) return { error: "Prohlídka už neexistuje." };
+  const at = str(fd.get("at"));
+  if (!at || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return { error: "Vyplňte datum a čas prohlídky." };
+  const client_name = str(fd.get("client_name"));
+  if (!client_name) return { error: "Vyplňte jméno klienta." };
+  const status = String(fd.get("status"));
+  const outcome = String(fd.get("outcome") ?? "");
+  editViewing(v.id, {
+    at,
+    client_name,
+    client_phone: str(fd.get("client_phone")),
+    status: status in VIEWING_STATUSES ? (status as ViewingStatus) : v.status,
+    outcome: outcome in OUTCOMES ? (outcome as Outcome) : null,
+    note: str(fd.get("note")),
+  });
+  audit(me, "Úprava prohlídky", viewingName({ listing_id: v.listing_id, at }));
+  refresh(v.listing_id);
+  redirect(`/admin/inzeraty/${v.listing_id}#prohlidky`);
 }
 
 export async function deleteCostAction(fd: FormData) {

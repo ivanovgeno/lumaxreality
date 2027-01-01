@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Rich, rich } from "@/components/Rich";
+import { plainText, t, tList, tPairs, tPhoto } from "@/lib/texts";
 import Link from "next/link";
 import { DEFAULT_TITLE, jsonLdHtml, pageMeta, siteUrl } from "@/lib/seo";
 import { CLAIM } from "@/components/site";
@@ -15,7 +17,7 @@ import { ReelsSection, ReviewsSection, Stats } from "@/components/Proof";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMeta({
+export const generateMetadata = (): Metadata => pageMeta({
   path: "/",
   title: DEFAULT_TITLE,
   absolute: true,
@@ -38,7 +40,7 @@ const officeData = () => {
         "@id": `${site}/#kancelar`,
         name: "LUMAX Reality",
         legalName: contact.company,
-        slogan: CLAIM,
+        slogan: plainText(t("home.title")),
         url: `${site}/`,
         logo: `${site}/brand/icon-512.png`,
         image: `${site}/nahled/web`,
@@ -53,17 +55,6 @@ const officeData = () => {
     ],
   };
 };
-
-const SERVICES = [
-  "Profesionální fotografie a video",
-  "Letecké záběry dronem",
-  "Home staging",
-  "Půdorysy a virtuální prohlídka",
-  "Kampaň na sociálních sítích",
-  "Inzerce na všech hlavních portálech",
-  "Právní servis ověřených advokátů",
-  "Financování s hypotečními poradci",
-];
 
 function Places({ path, id, country, items }: { path: string; id: string; country: "CZ" | "EG"; items: PlaceCount[] }) {
   return (
@@ -96,7 +87,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(officeData())} />
       <section className="hero" aria-label="Dva trhy, jedna kancelář">
         <Link href="/cesko" className="market market-cz">
-          <img src="/photos/hero-cz.webp" alt="Rodinný dům v Turnově při západu slunce" fetchPriority="high" />
+          <img {...tPhoto("home.photo.cz", "Rodinný dům v Turnově při západu slunce")} fetchPriority="high" />
           <span className="market-label">
             <span className="market-name">
               <IconPin />
@@ -106,7 +97,7 @@ export default function Home() {
           </span>
         </Link>
         <Link href="/egypt" className="market market-eg">
-          <img src="/photos/hero-eg.webp" alt="Vila s osvětleným bazénem v Sahl Hasheesh večer" fetchPriority="high" />
+          <img {...tPhoto("home.photo.eg", "Vila s osvětleným bazénem v Sahl Hasheesh večer")} fetchPriority="high" />
           <span className="market-label">
             <span className="market-name">
               <IconPin />
@@ -117,7 +108,7 @@ export default function Home() {
         </Link>
         <div className="hero-center">
           <h1>
-            Maximum <em>pro váš domov</em>
+            <Rich k="home.title" />
           </h1>
           <SearchBar czPlaces={czPlaces} egPlaces={egPlaces} id="hero" />
         </div>
@@ -126,7 +117,7 @@ export default function Home() {
       <section className="section-tight" aria-labelledby="nejnovejsi">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="nejnovejsi">Nejnovější nabídky</h2>
+            <h2 id="nejnovejsi">{t("home.new")}</h2>
             <span className="rule" aria-hidden="true" />
             <Link href="/nabidka" className="link-arrow">
               Zobrazit všechny nabídky <IconArrow />
@@ -145,12 +136,12 @@ export default function Home() {
       <section className="section-tight" aria-labelledby="trhy">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="trhy">Kde prodáváme</h2>
+            <h2 id="trhy">{t("home.markets")}</h2>
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="split">
             <div className="split-tile">
-              <img src="/photos/cesko-obec.webp" alt="" loading="lazy" />
+              <img {...tPhoto("home.tile.cz")} loading="lazy" />
               <h3>
                 <Link href="/cesko">Česká republika</Link>
               </h3>
@@ -160,7 +151,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="split-tile">
-              <img src="/photos/egypt.webp" alt="" loading="lazy" />
+              <img {...tPhoto("home.tile.eg")} loading="lazy" />
               <h3>
                 <Link href="/egypt">Egypt</Link>
               </h3>
@@ -177,19 +168,10 @@ export default function Home() {
         <div className="wrap sell">
           <div>
             <h2 id="prodat">
-              Prodáváte? <em>Postaráme se o všechno.</em>
+              <Rich k="home.sell.h" />
             </h2>
             <p className="lede">
-              Od prvního setkání po předání klíčů. Nemovitost připravíme, nafotíme a natočíme vlastním týmem, naceníme ji
-              podle skutečného trhu a vedeme celý obchod až k podpisu. Spolupracujeme s{" "}
-              <a href="https://www.ppsadvokati.cz/tym/frantisek-divisek" target="_blank" rel="noopener">
-                PPS advokáti Hradec Králové
-              </a>{" "}
-              a{" "}
-              <a href="https://www.ivproduction.cz/" target="_blank" rel="noopener">
-                Iv Production
-              </a>
-              .
+              <Rich k="home.sell.p" />
             </p>
             <div className="actions">
               <Link href="/chci-prodat" className="btn btn-gold">
@@ -204,7 +186,7 @@ export default function Home() {
             </Link>
           </div>
           <ul className="service-list">
-            {SERVICES.map((s) => (
+            {tList("home.sell.list").map((s) => (
               <li key={s}>
                 <IconCheck />
                 {s}
@@ -222,17 +204,14 @@ export default function Home() {
           <div className="about-intro">
             <div>
               <p className="eyebrow">O nás</p>
-              <h2 id="o-nas">Vaše nemovitost v profesionálních rukou</h2>
+              <h2 id="o-nas">{t("home.about.h")}</h2>
             </div>
             <div className="prose">
               <p className="lead">
-                Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji. Náš tým tvoří
-                makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému klientovi.
+                <Rich k="home.about.lead" />
               </p>
               <p>
-                Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
-                ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první
-                schůzky a stanovení ceny přes podpis smluv až po předání nemovitosti.
+                <Rich k="home.about.p" />
               </p>
             </div>
           </div>
@@ -240,36 +219,13 @@ export default function Home() {
           <Stats className="stats-band" />
 
           <ul className="pillars">
-            <li>
-              <span className="pillar-n tnum">01</span>
-              <h3>Znalost regionu</h3>
-              <p>
-                Trh dobře známe hlavně v okolí Jaroměře, Dvora Králové nad Labem, Hradce Králové, Náchoda a Trutnova. Umíme proto
-                odhadnout potenciál nemovitosti a zvolit správnou prodejní strategii.
-              </p>
-            </li>
-            <li>
-              <span className="pillar-n tnum">02</span>
-              <h3>Vlastní marketingový tým</h3>
-              <p>
-                Profesionální fotografie, videoprohlídky, záběry z dronu, home staging, půdorysy, cílená reklama na sociálních sítích
-                a prezentace na hlavních realitních portálech.
-              </p>
-            </li>
-            <li>
-              <span className="pillar-n tnum">03</span>
-              <h3>Prověření partneři</h3>
-              <p>
-                Spolupracujeme s prověřenými advokáty, finančními poradci a dalšími odborníky, aby byl obchod bezpečný a hladký.
-              </p>
-            </li>
-            <li>
-              <span className="pillar-n tnum">04</span>
-              <h3>Egypt</h3>
-              <p>
-                Apartmány a vily u Rudého moře ukážeme osobně i na videu, vysvětlíme celý postup koupě a zajistíme právní kontrolu.
-              </p>
-            </li>
+            {tPairs("home.pillar").map(([h, p], i) => (
+              <li key={i}>
+                <span className="pillar-n tnum">{`0${i + 1}`}</span>
+                <h3>{h}</h3>
+                <p>{rich(p)}</p>
+              </li>
+            ))}
           </ul>
 
           <div className="about-foot">

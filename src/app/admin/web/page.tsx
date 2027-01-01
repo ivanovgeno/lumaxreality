@@ -8,6 +8,7 @@ import { teamRows } from "@/lib/team";
 import { capiConfigured } from "@/lib/meta-capi";
 import { measures } from "@/lib/tracking";
 import { AdminNav } from "../AdminNav";
+import { WebTabs } from "./WebTabs";
 import { CaseForm, MortgageForm, ReelsForm, ReviewsForm, StatsForm, OfficeForm, PeopleForm, TeamPhotoForm, TrackingForm } from "./WebForms";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,7 @@ export default async function WebContent() {
           <h1>Obsah webu</h1>
           <span>Každá část se na webu ukáže, až ji vyplníte. Prázdné části web skryje.</span>
         </div>
+        <WebTabs active="obsah" />
         <nav className="adm-web-status" aria-label="Stav částí">
           {status.map(([name, state, href]) => (
             <a key={name} href={href} data-on={state ? "true" : "false"}>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Rich } from "@/components/Rich";
+import { t } from "@/lib/texts";
 import { photoMark, previewOf } from "@/lib/preview";
 import { pageMeta } from "@/lib/seo";
 import { MapFrame } from "@/components/LocationMap";
@@ -58,11 +60,9 @@ export default function ONas() {
         {/* the team photo from Administrace → Web takes over once it is uploaded */}
         <img src={photo ?? "/photos/bazen-zapad.webp"} alt={photo ? "Tým LUMAX Reality" : "Střešní terasa s bazénem v Egyptě při západu slunce"} className={photo ? undefined : "hero-right"} fetchPriority="high" />
         <div className="wrap">
-          <h1>O nás</h1>
+          <h1>{t("about.h")}</h1>
           <p className="lede">
-            Jsme LUMAX Reality, realitní kancelář z Jaroměře, která působí především v Královéhradeckém kraji a v Egyptě u Rudého
-            moře. Náš tým tvoří makléři, kteří spojují znalost místního prostředí, zkušenosti z trhu a osobní přístup ke každému
-            klientovi.
+            <Rich k="about.p" />
           </p>
         </div>
       </section>
@@ -70,9 +70,7 @@ export default function ONas() {
       <div className="wrap about-more">
         <div className="prose">
           <p>
-            Dáváme přednost kvalitě před kvantitou. Každé nemovitosti věnujeme maximální péči a individuální prezentaci, aby mezi
-            ostatními nabídkami vynikla. Klient u nás dostane <strong>kompletní realitní servis od A do Z</strong>, od první schůzky a
-            stanovení ceny přes podpis smluv až po předání nemovitosti.
+            <Rich k="about.more" />
           </p>
         </div>
         <Stats className="stats-band" />
@@ -81,7 +79,7 @@ export default function ONas() {
       <section className="section-tight" aria-labelledby="tym">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="tym">Náš tým</h2>
+            <h2 id="tym">{t("about.team")}</h2>
             <span className="rule" aria-hidden="true" />
           </div>
           <ul className="team">
@@ -120,7 +118,7 @@ export default function ONas() {
       <section className="section-tight" id="kontakt" aria-labelledby="kde">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="kde">Kde nás najdete</h2>
+            <h2 id="kde">{t("about.map")}</h2>
             <span className="rule" aria-hidden="true" />
           </div>
           <div className="office">
@@ -144,7 +142,7 @@ export default function ONas() {
             <div className="office-map">
               <MapFrame close spot={contact.spot} place={contact.address} />
               <div className="loc-note">
-                <span>Po domluvě přijedeme i k vám.</span>
+                <span>{t("about.map.note")}</span>
                 <span className="office-links">
                   <a href={mapy} target="_blank" rel="noopener">
                     Otevřít na Mapy.cz <IconExternal />

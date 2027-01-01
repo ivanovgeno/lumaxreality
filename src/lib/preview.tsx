@@ -6,6 +6,7 @@ import { ImageResponse } from "next/og";
 import { findListings, type Listing } from "./listings";
 import { formatPrice, mainArea, place } from "./format";
 import { imageBytes } from "./portals/sreality";
+import { plainText, t } from "./texts";
 import { team } from "./team";
 import { OFFERS } from "./codebook";
 
@@ -30,14 +31,14 @@ function offerPhotos(n: number): string[] {
 export const donePhotos = () => [...new Set(findListings({ statuses: ["sold"] }).flatMap((l) => (l.images[0] ? [l.images[0].url] : [])))].slice(0, 4);
 
 const PAGES: Record<string, () => Preview> = {
-  web: () => ({ title: "Maximum pro váš domov", note: "Nemovitosti v Česku a v Egyptě", photos: ["/photos/hero-cz.webp", "/photos/hero-eg.webp"] }),
+  web: () => ({ title: plainText(t("home.title")), note: "Nemovitosti v Česku a v Egyptě", photos: [t("home.photo.cz"), t("home.photo.eg")] }),
   nabidka: () => ({ title: "Nabídka nemovitostí", note: "Česko a Egypt, prodej a pronájem", photos: offerPhotos(4) }),
-  cesko: () => ({ title: "Bydlení v České republice", note: "Domy, byty a pozemky", photos: ["/photos/cesko.webp"] }),
-  egypt: () => ({ title: "Bydlení u Rudého moře", note: "Apartmány a vily v Egyptě", photos: ["/photos/egypt-promenada.webp"] }),
-  "chci-prodat": () => ({ title: "Prodejte s klidem. Zbytek je na nás.", note: "Odhad ceny zdarma", photos: ["/photos/chci-prodat.webp"] }),
-  "jak-prodavame": () => ({ title: "Jak prodáváme nemovitosti", note: "Vlastní foto, video a dron", photos: ["/photos/jak-prodavame.webp"] }),
-  sluzby: () => ({ title: "Naše služby", note: "Od odhadu ceny po předání klíčů", photos: ["prodej", "priprava", "inzerce", "pronajem"].map((s) => `/photos/sluzby/${s}.webp`) }),
-  realizovano: () => ({ title: "Realizované obchody", note: "Prodané a pronajaté nemovitosti", photos: donePhotos() }),
+  cesko: () => ({ title: plainText(t("cesko.h")), note: "Domy, byty a pozemky", photos: [t("cesko.photo")] }),
+  egypt: () => ({ title: plainText(t("egypt.h")), note: "Apartmány a vily v Egyptě", photos: [t("egypt.photo")] }),
+  "chci-prodat": () => ({ title: plainText(t("sell.h")), note: "Odhad ceny zdarma", photos: [t("sell.photo")] }),
+  "jak-prodavame": () => ({ title: plainText(t("how.h")), note: "Vlastní foto, video a dron", photos: [t("how.photo")] }),
+  sluzby: () => ({ title: "Naše služby", note: "Od odhadu ceny po předání klíčů", photos: ["prodej", "priprava", "inzerce", "pronajem"].map((s) => t(`svc.${s}.photo`)) }),
+  realizovano: () => ({ title: plainText(t("done.h")), note: "Prodané a pronajaté nemovitosti", photos: donePhotos() }),
   "o-nas": () => ({ title: "Lidé z LUMAX Reality", note: "Realitní kancelář z Jaroměře", photos: team().flatMap((m) => (m.photo_url ? [m.photo_url] : [])).slice(0, 4) }),
   "obchodni-podminky": () => ({ title: "Obchodní podmínky", photos: [] }),
   "ochrana-osobnich-udaju": () => ({ title: "Ochrana osobních údajů", photos: [] }),

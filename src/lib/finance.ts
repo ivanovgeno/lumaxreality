@@ -205,6 +205,13 @@ export function batchMates(c: Pick<Cost, "id" | "batch">): number[] {
   return (db().prepare("SELECT id FROM costs WHERE batch = ? AND id <> ? ORDER BY id").all(c.batch, c.id) as { id: number }[]).map((r) => r.id);
 }
 
+export function updateCost(id: number, c: Pick<Cost, "broker_id" | "listing_id" | "spent_at" | "category" | "amount" | "vat" | "vat_rate" | "supplier" | "invoice_no" | "deductible" | "note">) {
+  db()
+    .prepare("UPDATE costs SET broker_id = ?, listing_id = ?, spent_at = ?, category = ?, amount = ?, vat = ?, vat_rate = ?, supplier = ?, invoice_no = ?, deductible = ?, note = ? WHERE id = ?")
+    .run(c.broker_id, c.listing_id, c.spent_at, c.category, c.amount, c.vat ?? 0, c.vat_rate ?? 0, c.supplier ?? null, c.invoice_no ?? null, c.deductible, c.note, id);
+  db().prepare("UPDATE documents SET listing_id = ? WHERE cost_id = ?").run(c.listing_id, id); // the receipt goes with it
+}
+
 export const deleteCost = (id: number) => db().prepare("DELETE FROM costs WHERE id = ?").run(id);
 
 /* ---------- viewings ---------- */
@@ -236,6 +243,12 @@ export function addViewing(v: Omit<Viewing, "id">) {
 
 export function updateViewing(id: number, v: Pick<Viewing, "status" | "outcome" | "note">) {
   db().prepare("UPDATE viewings SET status = ?, outcome = ?, note = ? WHERE id = ?").run(v.status, v.outcome, v.note, id);
+}
+
+export function editViewing(id: number, v: Pick<Viewing, "at" | "client_name" | "client_phone" | "status" | "outcome" | "note">) {
+  db()
+    .prepare("UPDATE viewings SET at = ?, client_name = ?, client_phone = ?, status = ?, outcome = ?, note = ? WHERE id = ?")
+    .run(v.at, v.client_name, v.client_phone, v.status, v.outcome, v.note, id);
 }
 
 export const deleteViewing = (id: number) => db().prepare("DELETE FROM viewings WHERE id = ?").run(id);

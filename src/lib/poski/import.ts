@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "../db";
+import { conf } from "../settings";
 import { DISPOSITIONS, ENERGY, type Category, type Country, type Feature, type Offer, type Status } from "../codebook";
 import { getListing, saveListing, setImages, imagesOf, type Listing, type ListingInput } from "../listings";
 import { syncListing } from "../portals";
@@ -17,7 +18,7 @@ import { child, children, key, num, parseXml, text, type XNode } from "./xml";
   only in this admin stays: deals, commission, costs, documents, labels, featured, chosen portals, uploaded video and plans.
 */
 
-export const poskiFeedConfigured = () => Boolean(process.env.POSKI_FEED_URL);
+export const poskiFeedConfigured = () => Boolean(conf("POSKI_FEED_URL"));
 
 const OFFER: Record<number, Offer> = { 1: "sale", 3: "rent" };
 const CATEGORY: Record<number, Category> = {
@@ -206,10 +207,11 @@ function sentFromHere(poskiId: string, code: string | null, title: string): stri
 const KEEP_WHEN_EMPTY = ["video_url", "tour_url", "title_en", "description_en", "region"] as const;
 
 async function download(): Promise<string> {
-  if (!process.env.POSKI_FEED_URL) throw new Error("Chybí odkaz na export z Poski REAL (POSKI_FEED_URL).");
+  const url = conf("POSKI_FEED_URL");
+  if (!url) throw new Error("Chybí odkaz na export z Poski REAL. Zadává se v části Propojení.");
   let res: Response;
   try {
-    res = await fetch(process.env.POSKI_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
+    res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
   } catch (e) {
     throw new Error(e instanceof Error && e.name === "TimeoutError" ? "Export Poski REAL neodpověděl včas." : "K exportu Poski REAL se nepodařilo připojit.");
   }

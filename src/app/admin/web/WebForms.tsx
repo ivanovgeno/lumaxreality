@@ -596,7 +596,7 @@ export function TrackingForm({ initial, capi, feeds }: { initial: Tracking; capi
       </div>
       <p className="adm-hint">
         Hlášení poptávek do Mety přímo ze serveru (Conversions API):{" "}
-        {capi ? "přístupový token je nastavený, běží po vyplnění ID pixelu." : "vypnuté, chybí token META_CAPI_TOKEN v nastavení serveru."}
+        {capi ? "přístupový token je nastavený, běží po vyplnění ID pixelu." : "vypnuté. Token vložíte v části Propojení."}
       </p>
       <div className="adm-form-end">
         <Save pending={pending} />

@@ -1,4 +1,5 @@
 import "server-only";
+import { conf } from "./settings";
 import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { getContent } from "./content";
@@ -10,7 +11,7 @@ import { CONSENT_COOKIE, readConsent, type LeadEvent } from "./tracking";
 
 const API = "https://graph.facebook.com/v26.0";
 
-export const capiConfigured = () => !!process.env.META_CAPI_TOKEN;
+export const capiConfigured = () => !!conf("META_CAPI_TOKEN");
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -22,7 +23,7 @@ export function phoneDigits(phone: string): string {
 
 /** Reads the request now and returns the job to run after the answer; null when nothing may be sent. */
 export async function capiLead(lead: LeadEvent, who: { email: string | null; phone: string | null }): Promise<(() => Promise<void>) | null> {
-  const token = process.env.META_CAPI_TOKEN;
+  const token = conf("META_CAPI_TOKEN");
   const pixel = getContent("tracking").meta;
   if (!token || !pixel) return null;
   const jar = await cookies();
@@ -48,7 +49,7 @@ export async function capiLead(lead: LeadEvent, who: { email: string | null; pho
     const res = await fetch(`${API}/${pixel}/events`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ data: [event], test_event_code: process.env.META_TEST_EVENT_CODE || undefined }),
+      body: JSON.stringify({ data: [event], test_event_code: conf("META_TEST_EVENT_CODE") || undefined }),
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) throw new Error(`Meta ${res.status}: ${(await res.text()).slice(0, 200)}`);

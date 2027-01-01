@@ -190,3 +190,37 @@ export const IconMuted = (p: P) => (
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM16 9.8l4.4 4.4M20.4 9.8 16 14.2" />
   </svg>
 );
+export const IconOverview = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z" />
+  </svg>
+);
+export const IconUsers = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6" />
+    <path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2.2.7 3.5 2.8 3.5 5.6" />
+  </svg>
+);
+export const IconGlobe = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
+  </svg>
+);
+export const IconPlug = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4" />
+  </svg>
+);
+export const IconClock = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7v5l3.5 2" />
+  </svg>
+);
+export const IconLogout = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 4H5v16h9M10 12h10M17 9l3 3-3 3" />
+  </svg>
+);

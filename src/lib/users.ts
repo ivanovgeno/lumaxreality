@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "./db";
 
-export type Role = "owner" | "broker";
+import type { Role } from "./roles";
+export type { Role };
 export type User = {
   id: number;
   email: string;
@@ -112,7 +113,7 @@ export function allUsers(): (User & { listings: number; level_name: string | nul
       `SELECT ${COLS.split(", ").map((c) => "u." + c).join(", ")},
         (SELECT COUNT(*) FROM listings l WHERE l.broker_id = u.id AND l.status IN ('active','reserved')) AS listings,
         (SELECT name FROM levels lv WHERE lv.id = u.level_id) AS level_name
-       FROM users u ORDER BY u.role = 'owner' DESC, u.active DESC, u.name`,
+       FROM users u ORDER BY u.role = 'owner' DESC, u.role = 'admin' DESC, u.active DESC, u.name`,
     )
     .all()
     .map((r) => ({ ...r })) as never;

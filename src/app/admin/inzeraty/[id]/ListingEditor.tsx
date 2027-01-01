@@ -123,7 +123,7 @@ export function ListingEditor({
         </p>
       ) : null}
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-zaklad">
         <legend>Základ</legend>
         <Input name="title" label="Název inzerátu" value={l.title} required hint="Jak se zobrazí na webu i na portálech, např. „Prodej rodinného domu 5+1, Jaroměř“." />
         <div className="adm-grid4">
@@ -165,7 +165,7 @@ export function ListingEditor({
         ) : null}
       </fieldset>
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-cena">
         <legend>Cena</legend>
         <div className="adm-grid4">
           <Input name="price" label="Cena" value={l.price} inputMode="numeric" />
@@ -186,7 +186,7 @@ export function ListingEditor({
 
       <ExpectedCommission initial={forecast} price={l.price ?? null} currency={l.currency === "EUR" ? "EUR" : "CZK"} eurRate={eurRate} sharePct={sharePct} />
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-lokalita">
         <legend>Lokalita</legend>
         <div className="adm-grid4">
           <Input name="city" label={country === "EG" ? "Město (např. Hurghada)" : "Obec"} value={l.city} required />
@@ -217,7 +217,7 @@ export function ListingEditor({
         </label>
       </fieldset>
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-parametry">
         <legend>Parametry</legend>
         <div className="adm-grid4">
           <Input name="area_usable" label="Užitná plocha (m²)" value={l.area_usable} inputMode="decimal" />
@@ -241,7 +241,7 @@ export function ListingEditor({
         </div>
       </fieldset>
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-fotografie">
         <legend>Fotografie</legend>
         <p className="adm-hint">První fotografie je hlavní. Pořadí se přenese i na portály.</p>
         <ul className="adm-photos">
@@ -291,7 +291,7 @@ export function ListingEditor({
         </fieldset>
       ) : null}
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-portaly">
         <legend>Kam inzerát posílat</legend>
         <div className="adm-checks">
           {Object.entries(PORTALS).map(([k, p]) =>
@@ -319,7 +319,7 @@ export function ListingEditor({
         ) : null}
       </fieldset>
 
-      <fieldset className="adm-card">
+      <fieldset className="adm-card" id="cast-makler">
         <legend>Makléř</legend>
         {isOwner ? (
           <label className="field-l">

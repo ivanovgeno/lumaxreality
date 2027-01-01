@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
+import { canManageUser, ROLES, type Role } from "@/lib/roles";
 import { allLevels, allUsers, paperWarnings } from "@/lib/users";
 import { twoFactorOn } from "@/lib/totp";
 import { LevelsEditor } from "./UserForms";
@@ -8,7 +9,12 @@ import { AdminNav } from "../AdminNav";
 import { IconPlus } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Makléři · Administrace", robots: { index: false } };
+export const metadata: Metadata = { title: "Tým a účty · Administrace", robots: { index: false } };
+
+const MAIN: { role: Role; text: string }[] = [
+  { role: "owner", text: "Rozhoduje o všem, i o účtu admina." },
+  { role: "admin", text: "Spravuje stejné části jako majitel. Účet majitele měnit nemůže." },
+];
 
 export default async function Makleri() {
   const me = await requireOwner();
@@ -18,96 +24,122 @@ export default async function Makleri() {
       <AdminNav active="makleri" user={me} />
       <main className="adm-wrap adm-main">
         <div className="adm-head">
-          <h1>Makléři</h1>
-          <div className="adm-inline-row">
-            <Link className="btn btn-line" href="/admin/zaznam">
-              Záznam změn
-            </Link>
-            <Link className="btn btn-gold" href="/admin/makleri/novy">
-              <IconPlus /> Přidat makléře
-            </Link>
-          </div>
+          <h1>Tým a účty</h1>
+          <Link className="btn btn-gold" href="/admin/makleri/novy">
+            <IconPlus /> Přidat makléře
+          </Link>
         </div>
-        <div className="adm-table-wrap">
-          <table className="adm-table tnum">
-            <thead>
-              <tr>
-                <th scope="col">Makléř</th>
-                <th scope="col">Kontakt</th>
-                <th scope="col">Role</th>
-                <th scope="col">Úroveň a podíl</th>
-                <th scope="col" className="c">
-                  Aktivní inzeráty
-                </th>
-                <th scope="col">Účet</th>
-                <th scope="col">
-                  <span className="sr-only">Úpravy</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <Link href={`/admin/makleri/${u.id}`} className="adm-title">
+
+        <section className="adm-sec" aria-labelledby="hlavni-h">
+          <h2 id="hlavni-h">Hlavní účty</h2>
+          <ul className="adm-main-accounts">
+            {MAIN.map(({ role, text }) => {
+              const who = users.filter((u) => u.role === role && u.active);
+              return (
+                <li key={role}>
+                  <h3>{ROLES[role]}</h3>
+                  <p className="adm-hint">{text}</p>
+                  {who.map((u) => (
+                    <div key={u.id} className="adm-account">
                       {u.photo_url ? <img src={u.photo_url} alt="" className="adm-avatar" /> : <span className="adm-noimg adm-avatar" />}
-                      <span>
-                        {u.name}
-                        <small>{u.title}</small>
-                      </span>
+                      <div>
+                        <strong>{u.name}</strong>
+                        <span>{u.email}</span>
+                        <span>{twoFactorOn(u.id) ? "Dvoufázové ověření zapnuté" : "Přihlašuje se jen heslem"}</span>
+                      </div>
+                      {canManageUser(me, u) ? (
+                        <Link className="btn btn-line adm-sm" href={`/admin/makleri/${u.id}`} aria-label={`Upravit účet ${u.name}`}>
+                          Upravit
+                        </Link>
+                      ) : null}
+                    </div>
+                  ))}
+                  {!who.length ? (
+                    <Link className="btn btn-gold adm-sm" href={`/admin/makleri/novy?role=${role}`}>
+                      <IconPlus /> Založit účet {role === "admin" ? "admina" : "majitele"}
                     </Link>
-                  </td>
-                  <td>
-                    {u.email}
-                    <br />
-                    <span className="adm-hint">{u.phone}</span>
-                  </td>
-                  <td>
-                    {u.role === "owner" ? "Majitel" : "Makléř"}
-                    <br />
-                    <span className="adm-hint">{twoFactorOn(u.id) ? "Dvoufázové ověření" : "Jen heslo"}</span>
-                  </td>
-                  <td className="tnum">
-                    {u.level_name ?? "Individuální"} · {u.commission_share} %
-                  </td>
-                  <td className="c">
-                    <Link href={`/admin?makler=${u.id}`}>{u.listings}</Link>
-                  </td>
-                  <td>
-                    <span className="adm-status" data-status={u.active ? "active" : "archived"}>
-                      {u.active ? "Aktivní" : "Vypnutý"}
-                    </span>
-                    {u.active && !u.public ? <span className="adm-hint"> · skrytý na webu</span> : null}
-                    {u.active
-                      ? paperWarnings(u).map((w) => (
-                          <span key={w} className="adm-paperwarn">
-                            {w}
-                          </span>
-                        ))
-                      : null}
-                  </td>
-                  <td className="r">
-                    <Link className="btn btn-line btn-sm" href={`/admin/makleri/${u.id}`}>
-                      Upravit
-                    </Link>
-                  </td>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="adm-sec" aria-labelledby="vsichni-h">
+          <h2 id="vsichni-h">Všechny účty</h2>
+          <div className="adm-table-wrap">
+            <table className="adm-table adm-cards tnum">
+              <thead>
+                <tr>
+                  <th scope="col">Jméno</th>
+                  <th scope="col">Kontakt</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Úroveň a podíl</th>
+                  <th scope="col">Inzeráty</th>
+                  <th scope="col">Účet</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td data-l="">
+                      <Link href={`/admin/makleri/${u.id}`} className="adm-title">
+                        {u.photo_url ? <img src={u.photo_url} alt="" className="adm-avatar" /> : <span className="adm-noimg adm-avatar" />}
+                        <span>
+                          {u.name}
+                          <small>{u.title}</small>
+                        </span>
+                      </Link>
+                    </td>
+                    <td data-l="Kontakt">
+                      <span>
+                        {u.email}
+                        {u.phone ? <small>{u.phone}</small> : null}
+                      </span>
+                    </td>
+                    <td data-l="Role">
+                      <span>
+                        {ROLES[u.role]}
+                        <small>{twoFactorOn(u.id) ? "Dvoufázové ověření" : "Jen heslo"}</small>
+                      </span>
+                    </td>
+                    <td data-l="Podíl">
+                      {u.level_name ?? "Individuální"} · {u.commission_share} %
+                    </td>
+                    <td data-l="Aktivní inzeráty">
+                      <Link href={`/admin/inzeraty?makler=${u.id}`}>{u.listings}</Link>
+                    </td>
+                    <td data-l="Účet">
+                      <span>
+                        <span className="adm-status" data-status={u.active ? "active" : "archived"}>
+                          {u.active ? "Aktivní" : "Vypnutý"}
+                        </span>
+                        {u.active && !u.public ? <small>Na webu skrytý</small> : null}
+                        {u.active
+                          ? paperWarnings(u).map((w) => (
+                              <span key={w} className="adm-paperwarn">
+                                {w}
+                              </span>
+                            ))
+                          : null}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="adm-hint">Účet makléře, který odešel, vypněte a jeho inzeráty převeďte na kolegu. Nic se tím nesmaže.</p>
+        </section>
+
         <section className="adm-sec adm-levels-sec" aria-labelledby="urovne-h">
           <h2 id="urovne-h">Úrovně a podíly z provize</h2>
           <p className="adm-hint">
-            Kolik procent z čisté provize dostane makléř na dané úrovni. Zbytek zůstává kanceláři. Změna platí pro nové obchody všech makléřů na
-            úrovni; zapsané obchody se nepřepočítají. Výjimku nastavíte makléři v jeho profilu jako individuální podíl.
+            Kolik procent z čisté provize dostane makléř na dané úrovni. Změna platí pro nové obchody, zapsané se nepřepočítají. Výjimku nastavíte
+            v účtu makléře jako individuální podíl.
           </p>
           <LevelsEditor levels={allLevels()} />
         </section>
-        <p className="adm-hint" style={{ marginTop: 16 }}>
-          Makléř vidí a upravuje jen své inzeráty a poptávky k nim. Majitel vidí všechno, přiděluje inzeráty a zakládá účty. Účet
-          makléře, který odešel, vypněte a jeho inzeráty převeďte na kolegu; nic se tím nesmaže.
-        </p>
       </main>
     </>
   );

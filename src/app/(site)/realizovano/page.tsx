@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Rich } from "@/components/Rich";
+import { t } from "@/lib/texts";
 import { photoMark, previewOf } from "@/lib/preview";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
@@ -62,8 +64,10 @@ export default async function Realizovano() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <h1>Realizované obchody</h1>
-        <p className="lede">Nemovitosti, které už mají nové majitele nebo nájemníky.</p>
+        <h1>{t("done.h")}</h1>
+        <p className="lede">
+          <Rich k="done.p" />
+        </p>
       </header>
       {spots.length ? <DealsMap pins={spots} /> : null}
       <div className="cards">
