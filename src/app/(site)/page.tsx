@@ -73,10 +73,9 @@ function Places({ path, id, country, items }: { path: string; id: string; countr
 export default function Home() {
   const cz = countListings({ country: "CZ" });
   const eg = countListings({ country: "EG" });
-  // Both markets in every row: two Czech, two Egyptian, newest first.
+  // Two Czech and two Egyptian in every row with a line between them; on narrow screens Czech first, then the line, then Egypt.
   const czNew = findListings({ country: "CZ", limit: 4 });
   const egNew = findListings({ country: "EG", limit: 4 });
-  const newest = [czNew.slice(0, 2), egNew.slice(0, 2), czNew.slice(2, 4), egNew.slice(2, 4)].flat();
   const czPlaces = places("CZ");
   const egPlaces = places("EG");
 
@@ -123,10 +122,18 @@ export default function Home() {
               Zobrazit všechny nabídky <IconArrow />
             </Link>
           </div>
-          <div className="cards">
-            {newest.map((l, i) => (
-              <ListingCard key={l.id} l={l} priority={i < 4} />
-            ))}
+          <div className="newest">
+            <div className="newest-group">
+              {czNew.map((l, i) => (
+                <ListingCard key={l.id} l={l} priority={i < 2} />
+              ))}
+            </div>
+            {czNew.length && egNew.length ? <span className="newest-line" aria-hidden="true" /> : null}
+            <div className="newest-group">
+              {egNew.map((l, i) => (
+                <ListingCard key={l.id} l={l} priority={i < 2} />
+              ))}
+            </div>
           </div>
         </div>
       </section>

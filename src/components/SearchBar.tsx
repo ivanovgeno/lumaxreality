@@ -39,7 +39,7 @@ export function SearchBar({
           <IconTag />
           <span className="sr-only">Typ obchodu</span>
           <select name="offer" defaultValue={values.offer ?? "sale"} id={`${id}-offer`}>
-            <option value="sale">Koupit</option>
+            <option value="sale">Koupě</option>
             <option value="rent">Pronájem</option>
           </select>
         </label>

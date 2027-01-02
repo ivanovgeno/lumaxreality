@@ -832,6 +832,47 @@ p {
   }
 }
 
+/* ---------- home: newest offers, Czech | Egypt ---------- */
+
+.newest {
+  --g: clamp(16px, 1.7vw, 28px);
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: var(--g);
+}
+.newest-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g);
+}
+.newest-line {
+  background: var(--gold-deep);
+}
+@media (min-width: 1101px) {
+  /* both sides share their rows, so Czech and Egyptian cards stay level */
+  .newest-group,
+  .newest-line {
+    grid-row: span 2;
+  }
+  .newest-group {
+    grid-template-rows: subgrid;
+  }
+}
+@media (max-width: 1100px) {
+  .newest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .newest-line {
+    height: 1px;
+  }
+}
+@media (max-width: 620px) {
+  .newest-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- home: sell band, about, two markets detail ---------- */
 
 .band {
