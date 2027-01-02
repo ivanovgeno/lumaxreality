@@ -4681,23 +4681,106 @@ p {
 .stars svg[data-on="false"] {
   color: var(--text-3);
 }
+.reviews-slider {
+  position: relative;
+}
 .reviews {
+  --n: 3;
+  --g: var(--s-4);
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
-  columns: 3 280px; /* lengths differ a lot, so cards stack tightly instead of leaving holes in rows */
-  column-gap: var(--s-4);
+  display: flex;
+  gap: var(--g);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.reviews::-webkit-scrollbar {
+  display: none;
 }
 .reviews li {
-  break-inside: avoid;
-  margin-bottom: var(--s-4);
-  display: grid;
+  flex: 0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n));
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--s-3);
-  align-content: start;
   padding: var(--s-5);
   background: var(--ink-2);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
+}
+.reviews-more {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reviews-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reviews-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 1px solid var(--gold-deep);
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--gold);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.reviews-arrow:hover {
+  background: var(--gold);
+  color: #000;
+}
+.reviews-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+.reviews-arrow[data-dir="prev"] {
+  left: -58px;
+}
+.reviews-arrow[data-dir="next"] {
+  right: -58px;
+}
+@media (max-width: 1320px) {
+  /* no room beside the cards: both arrows stand under them */
+  .reviews-slider {
+    padding-bottom: 60px;
+  }
+  .reviews-arrow {
+    top: auto;
+    bottom: 0;
+    margin: 0;
+  }
+  .reviews-arrow[data-dir="prev"] {
+    left: calc(50% - 50px);
+  }
+  .reviews-arrow[data-dir="next"] {
+    right: calc(50% - 50px);
+  }
+}
+@media (max-width: 1000px) {
+  .reviews {
+    --n: 2;
+  }
 }
 .reviews blockquote {
   margin: 0;
@@ -4705,13 +4788,21 @@ p {
   font-size: 15px;
   line-height: 1.6;
   color: var(--text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+}
+.reviews blockquote[data-open="true"] {
+  display: block;
 }
 .reviews-note {
-  margin: var(--s-2) 0 0;
+  margin: var(--s-4) 0 0;
   font-size: 13px;
   color: var(--text-3);
 }
 .reviews footer {
+  margin-top: auto;
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -4722,20 +4813,9 @@ p {
   color: var(--text-2);
 }
 @media (max-width: 700px) {
-  /* nine full reviews under each other would be an endless scroll: swipe through them instead */
   .reviews {
-    columns: auto;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: var(--s-3);
-  }
-  .reviews li {
-    flex: 0 0 86%;
-    margin-bottom: 0;
-    scroll-snap-align: start;
+    --n: 1;
+    --g: 12px;
   }
 }
 
@@ -6481,7 +6561,7 @@ article.card[data-reserved]:hover .card-media img {
     align-items: center;
   }
   #obsah .reviews li {
-    justify-items: center;
+    align-items: center;
   }
 
   /* the offer: the counter and both switches under each other */
@@ -6566,10 +6646,6 @@ article.card[data-reserved]:hover .card-media img {
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: calc(var(--gutter) + 10px);
     scroll-padding-inline: calc(var(--gutter) + 10px);
-  }
-  #obsah .reviews li {
-    flex-basis: 100%;
-    scroll-snap-align: center;
   }
 }
 

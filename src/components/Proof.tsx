@@ -2,7 +2,8 @@ import Link from "next/link";
 import { t } from "@/lib/texts";
 import { getContent, reelSource } from "@/lib/content";
 import { Reels, type ReelItem } from "./Reels";
-import { IconArrow, IconExternal, IconStar } from "./icons";
+import { ReviewsSlider, Stars } from "./ReviewsSlider";
+import { IconArrow, IconExternal } from "./icons";
 
 /* Trust blocks filled in by the office (Administrace → Web). Each renders nothing until it has real content. */
 
@@ -18,16 +19,6 @@ export function Stats({ className = "" }: { className?: string }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="stars" aria-label={`${value.toLocaleString("cs-CZ")} z 5`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <IconStar key={i} data-on={value >= i - 0.25 ? "true" : "false"} />
-      ))}
-    </span>
   );
 }
 
@@ -55,17 +46,7 @@ export function ReviewsSection({ id = "recenze" }: { id?: string }) {
           </p>
         ) : null}
         {items.length ? (
-          <ul className="reviews">
-            {items.map((x, i) => (
-              <li key={i}>
-                <Stars value={x.rating || 5} />
-                <blockquote>{x.text}</blockquote>
-                <footer>
-                  <strong>{x.author}</strong>
-                </footer>
-              </li>
-            ))}
-          </ul>
+          <ReviewsSlider items={items.map(({ author, text, rating }) => ({ author, text, rating }))} />
         ) : null}
         {r.url ? <p className="reviews-note">Recenze jsou převzaté doslova z našeho profilu na Googlu. Google ani my neověřujeme, zda je napsali skuteční klienti.</p> : null}
       </div>
